@@ -141,6 +141,8 @@ The site reads like a good GitHub Actions run: honest, sequential, and terse. Ev
 
 Density is moderate. Sections breathe (6rem vertical rhythm) and type does the hierarchy work, while code panels stay full-width and readable. Interactive elements are tactile and confident: they respond to hover and press with visible depth and motion, while static surfaces stay flat. Light and dark themes are equal citizens. The site follows the system setting, and a manual toggle stores an explicit choice.
 
+Motion has one authored moment: the hero's example run plays like a real GitHub run (spinner, log lines streaming in, status check, summary unfolding) and can be replayed from the play button. Everything else is feedback on interaction. Sections do not animate in on scroll.
+
 **Key Characteristics:**
 - Code as hero imagery, highlighted at build time, always copyable.
 - One accent, Compiler Violet, reserved for action and current state.

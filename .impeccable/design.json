@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T19:23:20.671Z",
+  "generatedAt": "2026-12-01T20:08:35.943Z",
   "title": "Design System: ActionsToolkit for .NET",
   "extensions": {
     "colorMeta": {
@@ -161,24 +161,19 @@
         "purpose": "Entrances, reveals, button press, tab panel swap."
       },
       {
-        "name": "hero-rise",
-        "value": "rise 0.7s, 80ms stagger",
-        "purpose": "Hero copy entrance; code panel follows at 0.2s."
-      },
-      {
-        "name": "reveal",
-        "value": "opacity + translateY(18px), 0.7s",
-        "purpose": "Section content on first intersection. Disabled under reduced motion."
-      },
-      {
         "name": "press",
         "value": "translateY(1px) scale(0.98), 0.15s",
         "purpose": "Button :active feedback."
       },
       {
         "name": "run-sequence",
-        "value": "play connector 0.7s, step log 0.95s, job summary 1.25s",
-        "purpose": "Hero only: the workflow runs and its output arrives in order. Disabled under reduced motion."
+        "value": "spinner, log lines typed in with clip-path steps(), status pops to check, summary unfolds via clip-path (about 2.2s); replayable",
+        "purpose": "The one authored moment: the hero example run plays like a real GitHub run. Web Animations API in site.js; finished state is the default markup. Reduced motion: no autoplay, replay crossfades."
+      },
+      {
+        "name": "hero-rise",
+        "value": "rise 0.7s, 80ms stagger",
+        "purpose": "Hero copy and workflow panel entrance only. No section scroll reveals."
       }
     ],
     "breakpoints": [

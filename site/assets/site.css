@@ -143,6 +143,13 @@ pre, .tablist { scrollbar-width: thin; scrollbar-color: var(--border) transparen
   border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-size: 1.25rem; box-shadow: var(--lift);
 }
 .hero-output { margin: 0; display: grid; gap: 0.85rem; }
+button.run-link { padding: 0; cursor: pointer; font: inherit; transition: transform 0.18s var(--ease), box-shadow 0.25s var(--ease), background 0.2s; }
+button.run-link:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: var(--lift-hi); }
+button.run-link:active { transform: scale(0.92); }
+.log-line { display: inline-block; }
+.run-status { transition: color 0.2s; }
+.run-status.is-running { color: var(--muted); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .hero-output > figcaption { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .run-log { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
 .run-log-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 0.925rem; }
@@ -350,8 +357,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .run-grid:has(.step:last-child.is-done) .summary-card { transform: translateY(-3px); box-shadow: var(--lift-hi); }
 @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 
-/* Motion: entrance and scroll reveal, gated on reduced motion */
-@keyframes run-tick { 0% { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
+/* Motion: hero entrance; the example run sequence lives in site.js. Gated on reduced motion. */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -359,12 +365,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
   .hero-copy > :nth-child(2) { --i: 1; }
   .hero-copy > :nth-child(3) { --i: 2; }
   .hero-code { animation: rise 0.8s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .run-link { animation: run-tick 0.6s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .run-log { animation: rise 0.7s 0.95s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .hero-output .summary-card { animation: rise 0.7s 1.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .hero-output > figcaption { animation: rise 0.6s 1.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-  .js .reveal.in { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -153,16 +153,74 @@ if (tryRoot) {
   actionsLink.addEventListener("click", () => setStep(steps.length));
 }
 
-const revealed = document.querySelectorAll(".section .wrap > *");
-const observer = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("in");
-      observer.unobserve(entry.target);
+// The hero's example run plays like a real one: spinner, streamed log lines, check, then the summary.
+// Markup ships in its finished state, so content stays visible if this never runs.
+const runButton = document.querySelector("button.run-link");
+const heroOutput = document.querySelector(".hero-output");
+if (runButton && heroOutput && "animate" in Element.prototype) {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const status = heroOutput.querySelector(".run-status");
+  const lines = [...heroOutput.querySelectorAll(".log-line")];
+  const summary = heroOutput.querySelector(".summary-card");
+  const caption = heroOutput.querySelector("figcaption");
+  const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
+  let playing = [];
+  let generation = 0;
+
+  const setStatus = running => {
+    status.classList.toggle("is-running", running);
+    status.classList.toggle("ph-circle-notch", running);
+    status.classList.toggle("ph-check-circle", !running);
+  };
+
+  const play = (element, keyframes, options) => {
+    const animation = element.animate(keyframes, { fill: "both", ...options });
+    playing.push(animation);
+    return animation.finished;
+  };
+
+  const run = async () => {
+    const current = ++generation;
+    playing.forEach(animation => animation.cancel());
+    playing = [];
+    const still = () => current === generation;
+    const hidden = [{ opacity: 0 }, { opacity: 0 }];
+
+    setStatus(true);
+    lines.forEach(line => play(line, hidden, { duration: 1 }));
+    play(summary, hidden, { duration: 1 });
+    play(caption, hidden, { duration: 1 });
+
+    try {
+      if (reduce.matches) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        if (!still()) return;
+        setStatus(false);
+        for (const element of [...lines, summary, caption])
+          play(element, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        return;
+      }
+
+      play(runButton, [{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 420, easing: ease, fill: "none" });
+      await play(lines[0], [{ opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 520, delay: 200, easing: "steps(28, end)" });
+      if (!still()) return;
+      await new Promise(resolve => setTimeout(resolve, 450));
+      if (!still()) return;
+      await play(lines[1], [{ opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 260, easing: "steps(14, end)" });
+      if (!still()) return;
+      setStatus(false);
+      play(status, [{ transform: "scale(0.6)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 320, easing: ease, fill: "none" });
+      await play(summary, [
+        { opacity: 0, clipPath: "inset(0 0 100% 0 round 12px)", transform: "translateY(-6px)" },
+        { opacity: 1, clipPath: "inset(0 0 0 0 round 12px)", transform: "none" },
+      ], { duration: 560, delay: 120, easing: ease });
+      if (!still()) return;
+      await play(caption, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    } catch {
+      // Interrupted by a replay; the newer run owns the state.
     }
-  }
-}, { rootMargin: "0px 0px -10% 0px" });
-revealed.forEach(element => {
-  element.classList.add("reveal");
-  observer.observe(element);
-});
+  };
+
+  runButton.addEventListener("click", run);
+  if (!reduce.matches) setTimeout(run, 650);
+}
