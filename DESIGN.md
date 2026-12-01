@@ -53,6 +53,19 @@ typography:
     fontSize: "1.15rem"
     fontWeight: 400
     lineHeight: 1.6
+  small:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "0.925rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  summary-heading:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "1.4rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  icon:
+    fontSize: "1.25rem"
+    lineHeight: 1
   label:
     fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "0.85rem"
@@ -177,7 +190,10 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 - **Title**: step names, sub-headings inside sections.
 - **Lede**: hero and section lead paragraphs, capped at about 62ch.
 - **Body**: running text, capped at 52 to 65ch.
+- **Small**: nav links, table cells, flow captions, footer, summary header.
 - **Label**: form labels, figcaptions, table headers.
+- **Summary Heading**: only inside the job summary preview, mirroring how GitHub renders a summary heading.
+- **Icon**: Phosphor glyph size in nav buttons, list markers, and flow arrows.
 - **Code**: all code, paths, commands, and inputs that take code-like values. Ligatures are off.
 
 ### Named Rules

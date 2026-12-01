@@ -4,40 +4,187 @@
   "title": "Design System: ActionsToolkit for .NET",
   "extensions": {
     "colorMeta": {
-      "compiler-violet": { "role": "primary", "displayName": "Compiler Violet", "canonical": "#5b3cc4", "tonalRamp": ["#1d1240", "#2e1d66", "#40298c", "#5b3cc4", "#7a5fe0", "#a891ff", "#cdc0ff", "#ece6ff"] },
-      "compiler-violet-night": { "role": "primary", "displayName": "Compiler Violet Night", "canonical": "#a891ff" },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#fafafa", "tonalRamp": ["#17171c", "#2a2a33", "#5b5b66", "#a0a0ad", "#e3e3e8", "#f3f3f5", "#fafafa", "#ffffff"] },
-      "night": { "role": "neutral", "displayName": "Night", "canonical": "#0c0c10", "tonalRamp": ["#0c0c10", "#101015", "#14141a", "#1a1a21", "#2a2a33", "#767684", "#a0a0ad", "#ececf1"] },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#e3e3e8" },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#17171c" },
-      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#5b5b66" },
-      "code-bed": { "role": "neutral", "displayName": "Code Bed", "canonical": "#f6f6f8" },
-      "run-success": { "role": "semantic", "displayName": "Run Success", "canonical": "#1a7f37" },
-      "run-failure": { "role": "semantic", "displayName": "Run Failure", "canonical": "#b42318" }
+      "compiler-violet": {
+        "role": "primary",
+        "displayName": "Compiler Violet",
+        "canonical": "#5b3cc4",
+        "tonalRamp": [
+          "#1d1240",
+          "#2e1d66",
+          "#40298c",
+          "#5b3cc4",
+          "#7a5fe0",
+          "#a891ff",
+          "#cdc0ff",
+          "#ece6ff"
+        ]
+      },
+      "compiler-violet-night": {
+        "role": "primary",
+        "displayName": "Compiler Violet Night",
+        "canonical": "#a891ff"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#17171c",
+          "#2a2a33",
+          "#5b5b66",
+          "#a0a0ad",
+          "#e3e3e8",
+          "#f3f3f5",
+          "#fafafa",
+          "#ffffff"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#0c0c10",
+        "tonalRamp": [
+          "#0c0c10",
+          "#101015",
+          "#14141a",
+          "#1a1a21",
+          "#2a2a33",
+          "#767684",
+          "#a0a0ad",
+          "#ececf1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3e3e8"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17171c"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#5b5b66"
+      },
+      "code-bed": {
+        "role": "neutral",
+        "displayName": "Code Bed",
+        "canonical": "#f6f6f8"
+      },
+      "run-success": {
+        "role": "semantic",
+        "displayName": "Run Success",
+        "canonical": "#1a7f37"
+      },
+      "run-failure": {
+        "role": "semantic",
+        "displayName": "Run Failure",
+        "canonical": "#b42318"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The single hero headline." },
-      "headline": { "displayName": "Headline", "purpose": "One plain statement per section, no eyebrow." },
-      "title": { "displayName": "Title", "purpose": "Step names and sub-headings." },
-      "lede": { "displayName": "Lede", "purpose": "Hero and section lead paragraphs, about 62ch." },
-      "body": { "displayName": "Body", "purpose": "Running text, 52 to 65ch." },
-      "label": { "displayName": "Label", "purpose": "Form labels, figcaptions, table headers." },
-      "code": { "displayName": "Code", "purpose": "All code, paths, commands, code-like inputs. Ligatures off." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "The single hero headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One plain statement per section, no eyebrow."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step names and sub-headings."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Hero and section lead paragraphs, about 62ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, 52 to 65ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, figcaptions, table headers."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "All code, paths, commands, code-like inputs. Ligatures off."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Nav links, table cells, flow captions, footer, summary header."
+      },
+      "summary-heading": {
+        "displayName": "Summary Heading",
+        "purpose": "Only inside the job summary preview, mirroring GitHub."
+      },
+      "icon": {
+        "displayName": "Icon",
+        "purpose": "Phosphor glyph size."
+      }
     },
     "shadows": [
-      { "name": "panel-lift", "value": "0 1px 0 rgb(23 23 28 / 0.04), 0 12px 32px -12px rgb(40 30 90 / 0.14)", "purpose": "Hero code panel and job summary card (light)." },
-      { "name": "panel-lift-night", "value": "0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -16px rgb(0 0 0 / 0.6)", "purpose": "Hero code panel and job summary card (night)." },
-      { "name": "focus-halo", "value": "0 0 0 3px rgb(91 60 196 / 0.09)", "purpose": "Focused text inputs." }
+      {
+        "name": "panel-lift",
+        "value": "0 1px 0 rgb(23 23 28 / 0.04), 0 12px 32px -12px rgb(40 30 90 / 0.14)",
+        "purpose": "Hero code panel and job summary card (light)."
+      },
+      {
+        "name": "panel-lift-night",
+        "value": "0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -16px rgb(0 0 0 / 0.6)",
+        "purpose": "Hero code panel and job summary card (night)."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px rgb(91 60 196 / 0.09)",
+        "purpose": "Focused text inputs."
+      },
+      {
+        "name": "control-lift",
+        "value": "0 1px 1px var(--shade), 0 8px 18px -8px var(--shade)",
+        "purpose": "Primary buttons at rest; ghost/copy buttons and selected tab on hover or selection."
+      },
+      {
+        "name": "control-lift-hi",
+        "value": "0 2px 2px var(--shade), 0 14px 28px -10px var(--shade)",
+        "purpose": "Primary button hover; job summary card once onboarding completes."
+      }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrances, reveals, button press, tab panel swap." },
-      { "name": "hero-rise", "value": "rise 0.7s, 80ms stagger", "purpose": "Hero copy entrance; code panel follows at 0.2s." },
-      { "name": "reveal", "value": "opacity + translateY(18px), 0.7s", "purpose": "Section content on first intersection. Disabled under reduced motion." },
-      { "name": "press", "value": "translateY(1px) scale(0.98), 0.15s", "purpose": "Button :active feedback." }
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances, reveals, button press, tab panel swap."
+      },
+      {
+        "name": "hero-rise",
+        "value": "rise 0.7s, 80ms stagger",
+        "purpose": "Hero copy entrance; code panel follows at 0.2s."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity + translateY(18px), 0.7s",
+        "purpose": "Section content on first intersection. Disabled under reduced motion."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px) scale(0.98), 0.15s",
+        "purpose": "Button :active feedback."
+      }
     ],
     "breakpoints": [
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" }
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
     ]
   },
   "components": [
@@ -108,12 +255,36 @@
       "No Node, no client framework: native CSS custom properties and a small vanilla script."
     ],
     "rules": [
-      { "name": "The One Signal Rule", "body": "Compiler Violet is the only accent. Green and red appear only for real run outcomes and validation, never for decoration.", "section": "colors" },
-      { "name": "The Twin Theme Rule", "body": "Every color token has a light and a night value. A component is not done until it has been checked in both themes.", "section": "colors" },
-      { "name": "The Literal Code Rule", "body": "Code ligatures are disabled everywhere (font-variant-ligatures: none). << must read as two characters because visitors copy it.", "section": "typography" },
-      { "name": "The No Eyebrow Rule", "body": "Section headlines stand alone. No small uppercase labels above them.", "section": "typography" },
-      { "name": "The Earned Depth Rule", "body": "A shadow means \"this is the artifact\" or \"this responds to you.\" Static containers never get one.", "section": "elevation" },
-      { "name": "The Press Rule", "body": "Buttons acknowledge a press with translateY(1px) scale(0.98) on :active. Interactive elements always show a visible response to hover and press.", "section": "elevation" }
+      {
+        "name": "The One Signal Rule",
+        "body": "Compiler Violet is the only accent. Green and red appear only for real run outcomes and validation, never for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Twin Theme Rule",
+        "body": "Every color token has a light and a night value. A component is not done until it has been checked in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Literal Code Rule",
+        "body": "Code ligatures are disabled everywhere (font-variant-ligatures: none). << must read as two characters because visitors copy it.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "Section headlines stand alone. No small uppercase labels above them.",
+        "section": "typography"
+      },
+      {
+        "name": "The Earned Depth Rule",
+        "body": "A shadow means \"this is the artifact\" or \"this responds to you.\" Static containers never get one.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Press Rule",
+        "body": "Buttons acknowledge a press with translateY(1px) scale(0.98) on :active. Interactive elements always show a visible response to hover and press.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do source every snippet from a tested sample or site/snippets and render it through the build-time highlighter.",
