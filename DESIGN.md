@@ -33,7 +33,7 @@ colors:
 typography:
   display:
     fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "clamp(2.6rem, 6.2vw, 4.75rem)"
+    fontSize: "clamp(2.6rem, 4.4vw, 3.75rem)"
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.035em"
@@ -220,7 +220,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 
 A single centered column, `min(1200px, 100% - 3rem)`, with sections separated by 6rem (4rem under 768px). Sections alternate between paper and surface bands with hairline borders to mark rhythm. The page uses no cards for that.
 
-Two-column compositions use asymmetric fractional grids. The hero stacks a full-width headline over a lede and CTA row, then shows a run: workflow panel (7fr), a play connector, and the step log plus job summary (5fr). Onboarding is 6fr/5fr (steps / sticky summary preview), Docker 6fr/5fr. The module explorer is a 240px vertical tablist beside the panel. The file-based comparison is code, arrow, code.
+Two-column compositions use asymmetric fractional grids. The hero is two columns (11fr/13fr): headline, lede and CTAs on the left, sticky beside the taller demo; on the right a segmented switch between "Inline step" and "C# file", the matching code, and a compact example-run card (step output beside the job summary). Onboarding is 6fr/5fr (steps / sticky summary preview), Docker 6fr/5fr. The module explorer is a 240px vertical tablist beside the panel. The file-based comparison is code, arrow, code.
 
 Below 1024px every grid collapses to one column, the nav links hide, and the tablist becomes a horizontally scrolling row. Below 768px the flow and comparison stack vertically, with arrows rotated downward.
 

@@ -37,41 +37,52 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="wrap">
+      <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
-          <div class="hero-sub">
-            <p class="lede">Set a step's shell to <code>dotnet run --file {0}</code> and write C# in <code>run</code>. One <code>#:sdk</code> line brings the whole Actions toolkit.</p>
-            <div class="cta-row">
-              <button class="btn btn-primary" type="button" data-copy-target="#quick-start"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
-              <a class="btn btn-ghost" href="#run">Run it in your repo</a>
-            </div>
+          <p class="lede">Write C# inline in a workflow step, or check in a <code>.cs</code> file and run it. One <code>#:sdk</code> line brings the whole Actions toolkit.</p>
+          <div class="cta-row">
+            <button class="btn btn-primary" type="button" data-copy-active><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
+            <a class="btn btn-ghost" href="#run">Run it in your repo</a>
           </div>
         </div>
-        <div class="hero-run">
-          <div class="hero-code" id="quick-start">
-            {{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}
+        <div class="hero-demo" data-modes>
+          <div class="mode-switch" role="tablist" aria-label="How to run C#">
+            <button role="tab" id="mode-inline" aria-controls="mode-panel-inline" aria-selected="true" data-mode="inline"><i class="ph ph-brackets-curly" aria-hidden="true"></i>Inline step</button>
+            <button role="tab" id="mode-file" aria-controls="mode-panel-file" aria-selected="false" data-mode="file"><i class="ph ph-file-code" aria-hidden="true"></i>C# file</button>
           </div>
-          <button class="run-link" type="button" aria-label="Replay the example run"><i class="ph ph-play" aria-hidden="true"></i></button>
-          <figure class="hero-output" aria-label="Example output of the workflow">
-            <div class="run-log">
-              <div class="run-log-head"><i class="ph ph-check-circle run-status" aria-hidden="true"></i><span>Run inline C#</span></div>
-              <pre><code><span class="log-line tok-c">dotnet run --file /home/runner/work/_temp/1f0c2e</span>
-<span class="log-line">Hello from C#!</span></code></pre>
+          <div class="mode-panel" role="tabpanel" id="mode-panel-inline" aria-labelledby="mode-inline">
+            <div id="quick-start" data-workflow>
+              {{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}
             </div>
-            <div class="summary-card">
-              <div class="summary-head"><i class="ph ph-list-checks" aria-hidden="true"></i><span>hello summary</span></div>
-              <div class="summary-body">
+          </div>
+          <div class="mode-panel" role="tabpanel" id="mode-panel-file" aria-labelledby="mode-file" hidden>
+            <div class="file-pair">
+              {{code csharp site/snippets/hello.cs ".github/scripts/hello.cs"}}
+              <div data-workflow>
+                {{code yaml site/snippets/quickstart-file.yml ".github/workflows/hello.yml"}}
+              </div>
+            </div>
+          </div>
+          <figure class="run-result" aria-label="Example output of the workflow">
+            <div class="run-result-head">
+              <i class="ph ph-check-circle run-status" aria-hidden="true"></i>
+              <span class="run-step" data-inline="Run inline C#" data-file="Run hello.cs">Run inline C#</span>
+              <span class="muted run-note">example run</span>
+              <button class="run-replay icon-btn" type="button" aria-label="Replay the example run"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
+            </div>
+            <div class="run-result-body">
+              <pre class="run-log"><code><span class="log-line">Hello from C#!</span></code></pre>
+              <div class="run-summary">
+                <span class="run-summary-label"><i class="ph ph-list-checks" aria-hidden="true"></i>Job summary</span>
                 <p class="summary-title">Hello from C#</p>
                 <p>Ran on .NET <code>11.0.0</code>.</p>
               </div>
             </div>
-            <figcaption>Step log and job summary <span class="muted">(example)</span></figcaption>
           </figure>
         </div>
       </div>
     </section>
-
     <section class="section section-wash" id="run">
       <div class="wrap run-grid">
         <div>

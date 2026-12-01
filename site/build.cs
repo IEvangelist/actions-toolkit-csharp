@@ -48,6 +48,12 @@ void Build()
     foreach (var page in Directory.GetFiles(siteDir, "*.html"))
     {
         var html = Template.Render(File.ReadAllText(page), repoRoot, sdkVersion);
+        foreach (var asset in new[] { "assets/site.css", "assets/site.js" })
+        {
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(siteDir, asset))))[..10].ToLowerInvariant();
+            html = html.Replace($"\"{asset}\"", $"\"{asset}?v={hash}\"", StringComparison.Ordinal);
+        }
+
         File.WriteAllText(Path.Combine(outDir, Path.GetFileName(page)), html);
     }
 

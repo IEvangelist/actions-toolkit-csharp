@@ -1,5 +1,13 @@
 document.documentElement.classList.add("js");
 
+// Resolves which code block a copy button refers to: its own panel, an explicit target, or the visible hero workflow.
+const copySource = button => {
+  if (button.hasAttribute("data-copy-active"))
+    return document.querySelector(".mode-panel:not([hidden]) [data-workflow] pre code");
+  const scope = button.dataset.copyTarget ? document.querySelector(button.dataset.copyTarget) : button.closest(".code");
+  return scope?.querySelector("pre code");
+};
+
 const copyText = async (text, button) => {
   const label = button.querySelector("span");
   const icon = button.querySelector("i");
@@ -9,7 +17,7 @@ const copyText = async (text, button) => {
     await navigator.clipboard.writeText(text);
   } catch {
     copied = false;
-    const code = (button.dataset.copyTarget ? document.querySelector(button.dataset.copyTarget) : button.closest(".code"))?.querySelector("pre code");
+    const code = copySource(button);
     if (code) getSelection().selectAllChildren(code);
   }
   button.classList.toggle("copied", copied);
@@ -23,13 +31,10 @@ const copyText = async (text, button) => {
 };
 
 document.addEventListener("click", event => {
-  const button = event.target.closest(".copy, [data-copy-target]");
+  const button = event.target.closest(".copy, [data-copy-target], [data-copy-active]");
   if (!button) return;
-  const scope = button.dataset.copyTarget
-    ? document.querySelector(button.dataset.copyTarget)
-    : button.closest(".code");
-  const code = scope?.querySelector("pre code");
-  if (code) copyText(code.innerText, button);
+  const code = copySource(button);
+  if (code) copyText(code.textContent, button);
 });
 
 const themeButton = document.getElementById("theme");
@@ -83,7 +88,7 @@ if (tryRoot) {
   const actionsLink = document.getElementById("actions-link");
   const actionsHelp = document.getElementById("actions-help");
   const steps = [...tryRoot.querySelectorAll(".step")];
-  const workflow = () => `${document.querySelector("#quick-start pre code").innerText.trimEnd()}\n`;
+  const workflow = () => `${document.querySelector("#quick-start pre code").textContent.trimEnd()}\n`;
 
   // Accepts owner/name, a pasted github.com URL, or a .git clone URL.
   const parseRepo = value => {
@@ -153,16 +158,15 @@ if (tryRoot) {
   actionsLink.addEventListener("click", () => setStep(steps.length));
 }
 
-// The hero's example run plays like a real one: spinner, streamed log lines, check, then the summary.
+// The hero's example run plays like a real one: spinner, streamed output, check, then the summary.
 // Markup ships in its finished state, so content stays visible if this never runs.
-const runButton = document.querySelector("button.run-link");
-const heroOutput = document.querySelector(".hero-output");
-if (runButton && heroOutput && "animate" in Element.prototype) {
+const runResult = document.querySelector(".run-result");
+const replay = (() => {
+  if (!runResult || !("animate" in Element.prototype)) return () => {};
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const status = heroOutput.querySelector(".run-status");
-  const lines = [...heroOutput.querySelectorAll(".log-line")];
-  const summary = heroOutput.querySelector(".summary-card");
-  const caption = heroOutput.querySelector("figcaption");
+  const status = runResult.querySelector(".run-status");
+  const line = runResult.querySelector(".log-line");
+  const summary = runResult.querySelector(".run-summary");
   const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
   let playing = [];
   let generation = 0;
@@ -179,7 +183,7 @@ if (runButton && heroOutput && "animate" in Element.prototype) {
     return animation.finished;
   };
 
-  const run = async () => {
+  return async () => {
     const current = ++generation;
     playing.forEach(animation => animation.cancel());
     playing = [];
@@ -187,40 +191,63 @@ if (runButton && heroOutput && "animate" in Element.prototype) {
     const hidden = [{ opacity: 0 }, { opacity: 0 }];
 
     setStatus(true);
-    lines.forEach(line => play(line, hidden, { duration: 1 }));
+    play(line, hidden, { duration: 1 });
     play(summary, hidden, { duration: 1 });
-    play(caption, hidden, { duration: 1 });
 
     try {
+      await new Promise(resolve => setTimeout(resolve, reduce.matches ? 300 : 700));
+      if (!still()) return;
       if (reduce.matches) {
-        await new Promise(resolve => setTimeout(resolve, 400));
-        if (!still()) return;
         setStatus(false);
-        for (const element of [...lines, summary, caption])
-          play(element, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        play(line, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        play(summary, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
         return;
       }
 
-      play(runButton, [{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 420, easing: ease, fill: "none" });
-      await play(lines[0], [{ opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 520, delay: 200, easing: "steps(28, end)" });
-      if (!still()) return;
-      await new Promise(resolve => setTimeout(resolve, 450));
-      if (!still()) return;
-      await play(lines[1], [{ opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 260, easing: "steps(14, end)" });
+      await play(line, [{ opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 320, easing: "steps(14, end)" });
       if (!still()) return;
       setStatus(false);
       play(status, [{ transform: "scale(0.6)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 320, easing: ease, fill: "none" });
       await play(summary, [
-        { opacity: 0, clipPath: "inset(0 0 100% 0 round 12px)", transform: "translateY(-6px)" },
-        { opacity: 1, clipPath: "inset(0 0 0 0 round 12px)", transform: "none" },
-      ], { duration: 560, delay: 120, easing: ease });
-      if (!still()) return;
-      await play(caption, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+        { opacity: 0, clipPath: "inset(0 0 100% 0)", transform: "translateY(-4px)" },
+        { opacity: 1, clipPath: "inset(0 0 0 0)", transform: "none" },
+      ], { duration: 520, delay: 100, easing: ease });
     } catch {
-      // Interrupted by a replay; the newer run owns the state.
+      // Interrupted by a newer run; it owns the state.
     }
   };
+})();
+runResult?.querySelector(".run-replay")?.addEventListener("click", replay);
 
-  runButton.addEventListener("click", run);
-  if (!reduce.matches) setTimeout(run, 650);
+// Hero mode switch: inline step vs. checked-in C# file. The choice persists and replays the example run.
+const modeSwitch = document.querySelector(".mode-switch");
+if (modeSwitch) {
+  const tabs = [...modeSwitch.querySelectorAll('[role="tab"]')];
+  const stepLabel = document.querySelector(".run-step");
+  const select = (tab, { focus = false, animate = true } = {}) => {
+    for (const other of tabs) {
+      const selected = other === tab;
+      other.setAttribute("aria-selected", String(selected));
+      other.tabIndex = selected ? 0 : -1;
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
+    }
+    if (stepLabel) stepLabel.textContent = stepLabel.dataset[tab.dataset.mode];
+    localStorage.setItem("hero-mode", tab.dataset.mode);
+    if (focus) tab.focus();
+    if (animate) replay();
+  };
+  tabs.forEach(tab => tab.addEventListener("click", () => {
+    if (tab.getAttribute("aria-selected") !== "true") select(tab);
+  }));
+  modeSwitch.addEventListener("keydown", event => {
+    const index = tabs.indexOf(document.activeElement);
+    if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    select(tabs[next], { focus: true });
+  });
+  const saved = tabs.find(tab => tab.dataset.mode === localStorage.getItem("hero-mode"));
+  select(saved ?? tabs[0], { animate: false });
 }
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(replay, 600);

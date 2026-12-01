@@ -1,0 +1,14 @@
+name: Hello from C#
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Run hello.cs
+        run: dotnet run --file .github/scripts/hello.cs
