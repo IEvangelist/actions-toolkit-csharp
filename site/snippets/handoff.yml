@@ -1,0 +1,17 @@
+steps:
+  - id: producer
+    shell: bash
+    run: |
+      dotnet run - <<'CSHARP'
+      #:sdk ActionsToolkit.Sdk@{{version}}
+      await Core.SetOutputAsync("message", "Hello from step one");
+      CSHARP
+  - shell: bash
+    env:
+      INPUT_MESSAGE: ${{ steps.producer.outputs.message }}
+    run: |
+      dotnet run - <<'CSHARP'
+      #:sdk ActionsToolkit.Sdk@{{version}}
+      var message = Core.GetInput("message", required: true);
+      Core.Info($"Step two received: {message}");
+      CSHARP

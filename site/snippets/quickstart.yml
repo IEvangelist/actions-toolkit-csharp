@@ -1,0 +1,23 @@
+name: Hello from C#
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Run inline C#
+        shell: bash
+        run: |
+          dotnet run - <<'CSHARP'
+          #:sdk ActionsToolkit.Sdk@{{version}}
+          Core.Info("Hello from C#!");
+          await Core.Summary
+              .AddMarkdownHeading("Hello from C#")
+              .AddNewLine()
+              .AddRawMarkdown($"Ran on .NET `{Environment.Version}`.", true)
+              .WriteAsync();
+          CSHARP

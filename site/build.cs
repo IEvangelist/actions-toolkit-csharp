@@ -1,0 +1,277 @@
+#!/usr/bin/env -S dotnet --
+// Builds the GitHub Pages site into artifacts/site.
+//   dotnet run --file site/build.cs                 Build once.
+//   dotnet run --file site/build.cs -- --serve      Build and preview at http://localhost:5179/, rebuilding on each page load.
+// Set SITE_SDK_VERSION to the published ActionsToolkit.Sdk version shown in snippets.
+
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+
+var siteDir = Path.GetFullPath(AppContext.GetData("EntryPointFileDirectoryPath") as string ?? "site");
+var repoRoot = Path.GetFullPath(Path.Combine(siteDir, ".."));
+var outDir = Path.Combine(repoRoot, "artifacts", "site");
+var sdkVersion = Environment.GetEnvironmentVariable("SITE_SDK_VERSION") is { Length: > 0 } v ? v : "1.0.0";
+
+Build();
+
+if (args.Contains("--serve"))
+{
+    const string prefix = "http://localhost:5179/";
+    using var listener = new HttpListener();
+    listener.Prefixes.Add(prefix);
+    listener.Start();
+    Console.WriteLine($"Previewing {prefix} (rebuilds on each page load, Ctrl+C to stop)");
+    while (true)
+    {
+        var context = await listener.GetContextAsync();
+        try
+        {
+            Serve(context);
+        }
+        catch (Exception ex) when (ex is IOException or HttpListenerException)
+        {
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
+}
+
+void Build()
+{
+    if (Directory.Exists(outDir))
+        Directory.Delete(outDir, recursive: true);
+    Directory.CreateDirectory(outDir);
+    CopyDirectory(Path.Combine(siteDir, "assets"), Path.Combine(outDir, "assets"));
+    File.WriteAllText(Path.Combine(outDir, ".nojekyll"), "");
+
+    foreach (var page in Directory.GetFiles(siteDir, "*.html"))
+    {
+        var html = Template.Render(File.ReadAllText(page), repoRoot, sdkVersion);
+        File.WriteAllText(Path.Combine(outDir, Path.GetFileName(page)), html);
+    }
+
+    Console.WriteLine($"Built {outDir} (SDK {sdkVersion})");
+}
+
+void Serve(HttpListenerContext context)
+{
+    var path = Uri.UnescapeDataString(context.Request.Url?.AbsolutePath ?? "/").TrimStart('/');
+    if (path.Length == 0 || path.EndsWith('/'))
+        path += "index.html";
+    if (path.EndsWith(".html", StringComparison.Ordinal))
+    {
+        try
+        {
+            Build();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        {
+            Write(context.Response, 500, "text/plain", Encoding.UTF8.GetBytes(ex.ToString()));
+            return;
+        }
+    }
+
+    var file = Path.GetFullPath(Path.Combine(outDir, path));
+    if (!file.StartsWith(outDir, StringComparison.OrdinalIgnoreCase) || !File.Exists(file))
+    {
+        Write(context.Response, 404, "text/plain", "Not found"u8.ToArray());
+        return;
+    }
+
+    var type = Path.GetExtension(file) switch
+    {
+        ".html" => "text/html; charset=utf-8",
+        ".css" => "text/css; charset=utf-8",
+        ".js" => "text/javascript; charset=utf-8",
+        ".svg" => "image/svg+xml",
+        ".png" => "image/png",
+        _ => "application/octet-stream",
+    };
+    Write(context.Response, 200, type, File.ReadAllBytes(file));
+}
+
+static void Write(HttpListenerResponse response, int status, string type, byte[] body)
+{
+    response.StatusCode = status;
+    response.ContentType = type;
+    response.Headers["Cache-Control"] = "no-store";
+    response.OutputStream.Write(body);
+    response.Close();
+}
+
+static void CopyDirectory(string source, string destination)
+{
+    foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+    {
+        var target = Path.Combine(destination, Path.GetRelativePath(source, file));
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(file, target, overwrite: true);
+    }
+}
+
+/// <summary>Expands {{version}} and {{code lang path "title"}} tokens.</summary>
+internal static partial class Template
+{
+    public static string Render(string html, string repoRoot, string version)
+    {
+        html = CodeToken().Replace(html, match =>
+        {
+            var lang = match.Groups["lang"].Value;
+            var relative = match.Groups["path"].Value;
+            var title = match.Groups["title"].Success ? match.Groups["title"].Value : Path.GetFileName(relative);
+            var file = Path.Combine(repoRoot, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(file))
+                throw new InvalidOperationException($"Snippet not found: {relative}");
+            var source = Snippet.Prepare(File.ReadAllText(file), version);
+            var body = lang switch
+            {
+                "csharp" => Highlighter.CSharp(source),
+                "yaml" => Highlighter.Yaml(source),
+                _ => WebUtility.HtmlEncode(source),
+            };
+            var encodedTitle = WebUtility.HtmlEncode(title);
+            var link = relative.StartsWith("site/", StringComparison.Ordinal)
+                ? ""
+                : $"""<a class="code-source" href="https://github.com/IEvangelist/actions-toolkit-csharp/blob/main/{relative}">Source<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>""";
+            return $"""<figure class="code" data-lang="{lang}"><figcaption><span class="code-title">{encodedTitle}</span>{link}<button class="copy" type="button" aria-label="Copy {encodedTitle}"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy</span></button></figcaption><pre><code>{body}</code></pre></figure>""";
+        });
+        return html.Replace("{{version}}", WebUtility.HtmlEncode(version), StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("""\{\{\s*code\s+(?<lang>\w+)\s+(?<path>[^\s}]+)(?:\s+"(?<title>[^"]*)")?\s*\}\}""")]
+    private static partial Regex CodeToken();
+}
+
+/// <summary>Turns repository samples into consumer-facing snippets.</summary>
+internal static class Snippet
+{
+    public static string Prepare(string source, string version)
+    {
+        var lines = source.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n').Split('\n')
+            .Where(line => !line.StartsWith("#!", StringComparison.Ordinal))
+            .Select(line => line.TrimEnd() == "#:sdk ActionsToolkit.Sdk" ? $"#:sdk ActionsToolkit.Sdk@{version}" : line);
+        return string.Join('\n', lines).Replace("{{version}}", version, StringComparison.Ordinal);
+    }
+}
+
+/// <summary>Small build-time highlighter so the site ships no client-side highlighting code.</summary>
+internal static partial class Highlighter
+{
+    private static readonly HashSet<string> Keywords =
+    [
+        "abstract", "and", "as", "async", "await", "base", "bool", "break", "case", "catch", "char", "class",
+        "const", "continue", "default", "do", "double", "else", "enum", "false", "finally", "for", "foreach", "if",
+        "in", "int", "interface", "internal", "is", "long", "namespace", "new", "not", "null", "or", "override",
+        "partial", "private", "protected", "public", "readonly", "record", "return", "sealed", "static", "string",
+        "struct", "switch", "this", "throw", "true", "try", "typeof", "using", "var", "void", "when", "while", "with",
+    ];
+
+    private static readonly HashSet<string> Modules =
+        ["Core", "Exec", "IO", "Glob", "Http", "GitHubApi", "ToolCache", "Cache", "Artifact", "Attest"];
+
+    public static string CSharp(string source)
+    {
+        var builder = new StringBuilder();
+        var position = 0;
+        foreach (Match match in CSharpToken().Matches(source))
+        {
+            builder.Append(WebUtility.HtmlEncode(source[position..match.Index]));
+            var text = match.Value;
+            var groups = match.Groups;
+            var kind =
+                groups["comment"].Success ? "c" :
+                groups["directive"].Success ? "d" :
+                groups["str"].Success ? "s" :
+                groups["num"].Success ? "n" :
+                Keywords.Contains(text) ? "k" :
+                Modules.Contains(text) ? "m" :
+                char.IsUpper(text[0]) ? "t" :
+                null;
+            builder.Append(kind is null
+                ? WebUtility.HtmlEncode(text)
+                : $"""<span class="tok-{kind}">{WebUtility.HtmlEncode(text)}</span>""");
+            position = match.Index + match.Length;
+        }
+
+        builder.Append(WebUtility.HtmlEncode(source[position..]));
+        return builder.ToString();
+    }
+
+    public static string Yaml(string source)
+    {
+        var builder = new StringBuilder();
+        string? csharpEnd = null;
+        var embedded = new List<string>();
+        foreach (var line in source.Split('\n'))
+        {
+            if (csharpEnd is not null)
+            {
+                if (line.Trim() == csharpEnd)
+                {
+                    builder.Append(CSharp(string.Join('\n', embedded))).Append('\n');
+                    embedded.Clear();
+                    csharpEnd = null;
+                    builder.Append(YamlLine(line)).Append('\n');
+                }
+                else
+                {
+                    embedded.Add(line);
+                }
+
+                continue;
+            }
+
+            builder.Append(YamlLine(line)).Append('\n');
+            if (line.Contains("<<'CSHARP'", StringComparison.Ordinal))
+                csharpEnd = "CSHARP";
+            else if (line.TrimEnd().EndsWith("@'", StringComparison.Ordinal))
+                csharpEnd = "'@ | dotnet run -";
+        }
+
+        if (embedded.Count > 0)
+            builder.Append(CSharp(string.Join('\n', embedded))).Append('\n');
+        return builder.ToString().TrimEnd('\n');
+    }
+
+    private static string YamlLine(string line)
+    {
+        var comment = YamlComment().Match(line);
+        var code = comment.Success ? line[..comment.Index] : line;
+        var builder = new StringBuilder();
+        var key = YamlKey().Match(code);
+        var rest = code;
+        if (key.Success)
+        {
+            builder.Append(WebUtility.HtmlEncode(key.Groups["lead"].Value))
+                .Append(CultureInfo.InvariantCulture, $"""<span class="tok-k">{WebUtility.HtmlEncode(key.Groups["key"].Value)}</span>:""");
+            rest = code[key.Length..];
+        }
+
+        var position = 0;
+        foreach (Match match in YamlValue().Matches(rest))
+        {
+            builder.Append(WebUtility.HtmlEncode(rest[position..match.Index]));
+            var kind = match.Groups["expr"].Success ? "m" : "s";
+            builder.Append(CultureInfo.InvariantCulture, $"""<span class="tok-{kind}">{WebUtility.HtmlEncode(match.Value)}</span>""");
+            position = match.Index + match.Length;
+        }
+
+        builder.Append(WebUtility.HtmlEncode(rest[position..]));
+        if (comment.Success)
+            builder.Append(CultureInfo.InvariantCulture, $"""<span class="tok-c">{WebUtility.HtmlEncode(line[comment.Index..])}</span>""");
+        return builder.ToString();
+    }
+
+    [GeneratedRegex("""(?<comment>//[^\n]*)|(?<directive>^[ \t]*#:[^\n]*)|(?<str>\$?@?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)')|(?<num>\b\d[\d_.]*\b)|(?<word>\b[A-Za-z_]\w*\b)""", RegexOptions.Multiline)]
+    private static partial Regex CSharpToken();
+
+    [GeneratedRegex("""(?<=^|\s)#(?!:).*$""")]
+    private static partial Regex YamlComment();
+
+    [GeneratedRegex("""^(?<lead>\s*(?:-\s+)?)(?<key>[\w.-]+):(?=\s|$)""")]
+    private static partial Regex YamlKey();
+
+    [GeneratedRegex(@"(?<expr>\$\{\{.*?\}\})|'[^']*'|""[^""]*""")]
+    private static partial Regex YamlValue();
+}
