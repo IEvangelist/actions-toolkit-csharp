@@ -37,17 +37,37 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="wrap hero-grid">
+      <div class="wrap">
         <div class="hero-copy">
           <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
-          <p class="lede">Pipe top-level C# into <code>dotnet run -</code>. One <code>#:sdk</code> line brings the whole Actions toolkit. No project file.</p>
-          <div class="cta-row">
-            <button class="btn btn-primary" type="button" data-copy-target="#quick-start"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
-            <a class="btn btn-ghost" href="#run">Run it in your repo</a>
+          <div class="hero-sub">
+            <p class="lede">Pipe top-level C# into <code>dotnet run -</code>. One <code>#:sdk</code> line brings the whole Actions toolkit. No project file.</p>
+            <div class="cta-row">
+              <button class="btn btn-primary" type="button" data-copy-target="#quick-start"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
+              <a class="btn btn-ghost" href="#run">Run it in your repo</a>
+            </div>
           </div>
         </div>
-        <div class="hero-code" id="quick-start">
-          {{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}
+        <div class="hero-run">
+          <div class="hero-code" id="quick-start">
+            {{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}
+          </div>
+          <div class="run-link" aria-hidden="true"><i class="ph ph-play"></i></div>
+          <figure class="hero-output" aria-label="Example output of the workflow">
+            <div class="run-log">
+              <div class="run-log-head"><i class="ph ph-check-circle" aria-hidden="true"></i><span>Run inline C#</span></div>
+              <pre><code><span class="tok-c">dotnet run - &lt;&lt;'CSHARP'</span>
+Hello from C#!</code></pre>
+            </div>
+            <div class="summary-card">
+              <div class="summary-head"><i class="ph ph-list-checks" aria-hidden="true"></i><span>hello summary</span></div>
+              <div class="summary-body">
+                <p class="summary-title">Hello from C#</p>
+                <p>Ran on .NET <code>11.0.0</code>.</p>
+              </div>
+            </div>
+            <figcaption>Step log and job summary <span class="muted">(example)</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>

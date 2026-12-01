@@ -27,10 +27,10 @@ colors:
 typography:
   display:
     fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "clamp(2.4rem, 4.6vw, 3.6rem)"
+    fontSize: "clamp(2.6rem, 6.2vw, 4.75rem)"
     fontWeight: 700
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "clamp(1.8rem, 3vw, 2.4rem)"
@@ -205,7 +205,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 
 A single centered column, `min(1200px, 100% - 3rem)`, with sections separated by 6rem (4rem under 768px). Sections alternate between paper and surface bands with hairline borders to mark rhythm. The page uses no cards for that.
 
-Two-column compositions use asymmetric fractional grids: hero 5fr/7fr (copy/code), onboarding 6fr/5fr (steps / sticky summary preview), Docker 6fr/5fr. The module explorer is a 240px vertical tablist beside the panel. The file-based comparison is code, arrow, code.
+Two-column compositions use asymmetric fractional grids. The hero stacks a full-width headline over a lede and CTA row, then shows a run: workflow panel (7fr), a play connector, and the step log plus job summary (5fr). Onboarding is 6fr/5fr (steps / sticky summary preview), Docker 6fr/5fr. The module explorer is a 240px vertical tablist beside the panel. The file-based comparison is code, arrow, code.
 
 Below 1024px every grid collapses to one column, the nav links hide, and the tablist becomes a horizontally scrolling row. Below 768px the flow and comparison stack vertically, with arrows rotated downward.
 
