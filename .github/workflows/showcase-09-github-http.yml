@@ -20,11 +20,9 @@ jobs:
         working-directory: .showcase
         env:
           INPUT_REPOSITORY: ${{ steps.producer.outputs.repository }}
-        shell: bash
+        shell: dotnet run --file {0}
         run: |
-          dotnet run - <<'CSHARP'
           #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
           if (Core.GetInput("repository", required: true) != Environment.GetEnvironmentVariable("GITHUB_REPOSITORY"))
               throw new InvalidOperationException("The API returned an unexpected repository.");
           Core.Info("GitHub API identity verified by the receiving C# step.");
-          CSHARP

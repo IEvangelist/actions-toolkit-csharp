@@ -19,11 +19,9 @@ jobs:
         env:
           INPUT_NOTICES: ${{ steps.producer.outputs.notices }}
           INPUT_WARNINGS: ${{ steps.producer.outputs.warnings }}
-        shell: bash
+        shell: dotnet run --file {0}
         run: |
-          dotnet run - <<'CSHARP'
           #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
           if (Core.GetInput("notices") != "1" || Core.GetInput("warnings") != "1")
               throw new InvalidOperationException("Diagnostic results were not passed to this C# step.");
           await Core.Summary.AddMarkdownHeading("Actionable diagnostics").AddNewLine().AddRawMarkdown("One source-linked notice and one intentional warning; inspect the grouped validation log.", true).WriteAsync();
-          CSHARP

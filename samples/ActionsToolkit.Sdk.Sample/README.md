@@ -50,49 +50,36 @@ with the library release; publication and tagging are separate release actions.
 
 ## Inline C# and standard step wiring
 
-After checkout and `actions/setup-dotnet`, a host step can use a quoted Bash
-heredoc. Stdin scripts use an exact package version in `#:sdk`; this repository's
-setup action exports the staged version as `ACTIONS_TOOLKIT_SDK_VERSION` and
-preloads its package into the local NuGet cache:
+After checkout and `actions/setup-dotnet`, set the step's `shell` to
+`dotnet run --file {0}`. GitHub writes `run` to a temporary file and substitutes
+its path for `{0}`, so the step body is just C#. Inline scripts use an exact
+package version in `#:sdk`; this repository's setup action exports the staged
+version as `ACTIONS_TOOLKIT_SDK_VERSION` and preloads its package into the local
+NuGet cache:
 
 ```yaml
 - id: producer
-  shell: bash
+  shell: dotnet run --file {0}
   run: |
-    dotnet run - <<'CSHARP'
     #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
     await Core.SetOutputAsync("message", "Hello from C#!");
-    CSHARP
-- shell: bash
+- shell: dotnet run --file {0}
   env:
     INPUT_MESSAGE: ${{ steps.producer.outputs.message }}
   run: |
-    dotnet run - <<'CSHARP'
     #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
     Core.Info(Core.GetInput("message", required: true));
-    CSHARP
 ```
 
-The PowerShell equivalent is a single-quoted here-string:
+This works on Linux, Windows, and macOS runners. Use
+`dotnet run --file script.cs -- arguments` for checked-in scripts, and native
+`#:include helpers.cs` for shared declarations. The process runs in the step's
+working directory, but the temporary source file lives elsewhere; resolve
+repository paths from the working directory, not the script location.
+`dotnet run -` remains available when you need to pipe generated source.
 
-```yaml
-- shell: pwsh
-  run: |
-    @'
-    #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
-    Core.Info("Hello from PowerShell stdin");
-    '@ | dotnet run -
-    if ($LASTEXITCODE) { exit $LASTEXITCODE }
-```
-
-Use `dotnet run --file script.cs -- arguments` for checked-in scripts, and native
-`#:include helpers.cs` for shared declarations. Stdin is consumed as source and
-cannot simultaneously supply interactive input. Its working directory is the
-build/run context; do not assume there is an original `.cs` file directory.
-Repository MSBuild/NuGet/global.json configuration still applies.
-
-Never inject untrusted GitHub expressions into C# source. Quoted heredocs prevent
-shell expansion, not GitHub expression evaluation. Pass data through `env`,
+Never inject untrusted GitHub expressions into C# source. GitHub evaluates
+expressions before writing the script. Pass data through `env`,
 inputs, or arguments. Outputs are strings; use explicit source-generated JSON
 metadata for structures and files/artifacts for larger payloads. Normal GitHub
 output size limits and secret filtering apply.

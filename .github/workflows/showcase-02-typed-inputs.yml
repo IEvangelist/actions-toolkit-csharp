@@ -44,13 +44,11 @@ jobs:
           INPUT_ITEMS: ${{ steps.producer.outputs.items }}
           EXPECTED_NAME: ${{ inputs.name }}
           EXPECTED_ENABLED: ${{ inputs.enabled }}
-        shell: bash
+        shell: dotnet run --file {0}
         run: |
-          dotnet run - <<'CSHARP'
           #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
           if (Core.GetInput("name") != Environment.GetEnvironmentVariable("EXPECTED_NAME")?.Trim() ||
               Core.GetBoolInput("enabled") != bool.Parse(Environment.GetEnvironmentVariable("EXPECTED_ENABLED")!) ||
               Core.GetInput("items") != "2")
               throw new InvalidOperationException("Validated inputs changed between steps.");
           await Core.Summary.AddMarkdownHeading("Typed inputs verified").AddNewLine().AddRawMarkdown("String, Boolean, and multiline input values survived the handoff.", true).WriteAsync();
-          CSHARP
