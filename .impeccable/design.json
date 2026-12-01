@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T20:11:19.779Z",
+  "generatedAt": "2026-12-01T20:14:38.653Z",
   "title": "Design System: ActionsToolkit for .NET",
   "extensions": {
     "colorMeta": {
@@ -299,6 +299,11 @@
         "name": "The Press Rule",
         "body": "Buttons acknowledge a press with translateY(1px) scale(0.98) on :active. Interactive elements always show a visible response to hover and press.",
         "section": "elevation"
+      },
+      {
+        "name": "The Distinct Step Rule",
+        "body": "Adjacent roles differ by at least one clear step: body and buttons 1rem, small 0.925rem, label 0.85rem, code 0.84rem. Headings use 1.3 line height or tighter, never the body's 1.6. Selected state adds weight (600), not just color. Inputs stay at 1rem so mobile browsers do not zoom on focus.",
+        "section": "typography"
       }
     ],
     "dos": [

@@ -35,7 +35,7 @@ typography:
     fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
     fontSize: "clamp(2.6rem, 6.2vw, 4.75rem)"
     fontWeight: 700
-    lineHeight: 1.02
+    lineHeight: 1.05
     letterSpacing: "-0.035em"
   headline:
     fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
@@ -211,6 +211,8 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 
 ### Named Rules
 **The Literal Code Rule.** Code ligatures are disabled everywhere (`font-variant-ligatures: none`). `<<` must read as two characters because visitors copy it.
+
+**The Distinct Step Rule.** Adjacent roles differ by at least one clear step: body and buttons 1rem, small 0.925rem, label 0.85rem, code 0.84rem. Headings use 1.3 line height or tighter, never the body's 1.6. Selected state adds weight (600), not just color. Inputs stay at 1rem so mobile browsers do not zoom on focus.
 
 **The No Eyebrow Rule.** Section headlines stand alone. No small uppercase labels above them.
 
