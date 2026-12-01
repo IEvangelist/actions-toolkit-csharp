@@ -10,9 +10,8 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - name: Run inline C#
-        shell: bash
+        shell: dotnet run --file {0}
         run: |
-          dotnet run - <<'CSHARP'
           #:sdk ActionsToolkit.Sdk@{{version}}
           Core.Info("Hello from C#!");
           await Core.Summary
@@ -20,4 +19,3 @@ jobs:
               .AddNewLine()
               .AddRawMarkdown($"Ran on .NET `{Environment.Version}`.", true)
               .WriteAsync();
-          CSHARP

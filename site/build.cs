@@ -198,40 +198,48 @@ internal static partial class Highlighter
         return builder.ToString();
     }
 
+    // A `run: |` block is highlighted as C# when its step sets `shell: dotnet run --file {0}`.
     public static string Yaml(string source)
     {
+        var lines = source.Split('\n');
         var builder = new StringBuilder();
-        string? csharpEnd = null;
-        var embedded = new List<string>();
-        foreach (var line in source.Split('\n'))
+        for (var i = 0; i < lines.Length; i++)
         {
-            if (csharpEnd is not null)
-            {
-                if (line.Trim() == csharpEnd)
-                {
-                    builder.Append(CSharp(string.Join('\n', embedded))).Append('\n');
-                    embedded.Clear();
-                    csharpEnd = null;
-                    builder.Append(YamlLine(line)).Append('\n');
-                }
-                else
-                {
-                    embedded.Add(line);
-                }
-
+            builder.Append(YamlLine(lines[i])).Append('\n');
+            var run = RunBlock().Match(lines[i]);
+            if (!run.Success || !StepUsesDotnetShell(lines, i, run.Groups["indent"].Length))
                 continue;
-            }
 
-            builder.Append(YamlLine(line)).Append('\n');
-            if (line.Contains("<<'CSHARP'", StringComparison.Ordinal))
-                csharpEnd = "CSHARP";
-            else if (line.TrimEnd().EndsWith("@'", StringComparison.Ordinal))
-                csharpEnd = "'@ | dotnet run -";
+            var embedded = new List<string>();
+            while (i + 1 < lines.Length && (lines[i + 1].Trim().Length == 0 || Indent(lines[i + 1]) > run.Groups["indent"].Length))
+                embedded.Add(lines[++i]);
+            builder.Append(CSharp(string.Join('\n', embedded))).Append('\n');
         }
 
-        if (embedded.Count > 0)
-            builder.Append(CSharp(string.Join('\n', embedded))).Append('\n');
         return builder.ToString().TrimEnd('\n');
+    }
+
+    private static int Indent(string line) => line.Length - line.TrimStart().Length;
+
+    // Scans the sibling keys of the step that owns the `run:` key at the given indent.
+    private static bool StepUsesDotnetShell(string[] lines, int runLine, int keyIndent)
+    {
+        bool IsShell(string line) => line.TrimStart().TrimStart('-').TrimStart().StartsWith("shell: dotnet run", StringComparison.Ordinal);
+        for (var j = runLine - 1; j >= 0 && Indent(lines[j]) >= keyIndent - 2; j--)
+        {
+            if (Indent(lines[j]) <= keyIndent && IsShell(lines[j]))
+                return true;
+            if (lines[j].TrimStart().StartsWith('-') && Indent(lines[j]) < keyIndent)
+                break;
+        }
+
+        for (var j = runLine + 1; j < lines.Length && (lines[j].Trim().Length == 0 || Indent(lines[j]) >= keyIndent); j++)
+        {
+            if (Indent(lines[j]) == keyIndent && IsShell(lines[j]))
+                return true;
+        }
+
+        return false;
     }
 
     private static string YamlLine(string line)
@@ -265,6 +273,9 @@ internal static partial class Highlighter
 
     [GeneratedRegex("""(?<comment>//[^\n]*)|(?<directive>^[ \t]*#:[^\n]*)|(?<str>\$?@?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)')|(?<num>\b\d[\d_.]*\b)|(?<word>\b[A-Za-z_]\w*\b)""", RegexOptions.Multiline)]
     private static partial Regex CSharpToken();
+
+    [GeneratedRegex("""^(?<indent>\s*(?:-\s+)?)run:\s*\|\s*$""")]
+    private static partial Regex RunBlock();
 
     [GeneratedRegex("""(?<=^|\s)#(?!:).*$""")]
     private static partial Regex YamlComment();

@@ -41,7 +41,7 @@
         <div class="hero-copy">
           <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
           <div class="hero-sub">
-            <p class="lede">Pipe top-level C# into <code>dotnet run -</code>. One <code>#:sdk</code> line brings the whole Actions toolkit. No project file.</p>
+            <p class="lede">Set <code>shell: dotnet run --file {0}</code> and the <code>run</code> block is C#. One <code>#:sdk</code> line brings the whole Actions toolkit.</p>
             <div class="cta-row">
               <button class="btn btn-primary" type="button" data-copy-target="#quick-start"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
               <a class="btn btn-ghost" href="#run">Run it in your repo</a>
@@ -56,7 +56,7 @@
           <figure class="hero-output" aria-label="Example output of the workflow">
             <div class="run-log">
               <div class="run-log-head"><i class="ph ph-check-circle" aria-hidden="true"></i><span>Run inline C#</span></div>
-              <pre><code><span class="tok-c">dotnet run - &lt;&lt;'CSHARP'</span>
+              <pre><code><span class="tok-c">dotnet run --file /home/runner/work/_temp/1f0c2e</span>
 Hello from C#!</code></pre>
             </div>
             <div class="summary-card">
@@ -111,14 +111,14 @@ Hello from C#!</code></pre>
             </details>
             <details>
               <summary>New to C# scripts?</summary>
-              <p><code>dotnet run -</code> compiles and runs C# piped in on stdin, no <code>.csproj</code> needed. The <code>#:sdk</code> line pulls in <code>ActionsToolkit.Sdk</code>, which imports <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules as top-level names.</p>
+              <p>A custom <code>shell</code> runs each step's <code>run</code> block through a command. With <code>dotnet run --file {0}</code>, GitHub saves the block to a temp file and .NET compiles and runs it as a file-based app, no <code>.csproj</code> needed. The <code>#:sdk</code> line pulls in <code>ActionsToolkit.Sdk</code>, which imports <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules as top-level names.</p>
             </details>
           </div>
           <h3 class="needs-title">What the workflow needs</h3>
           <dl class="needs">
             <div>
               <dt><i class="ph ph-download-simple" aria-hidden="true"></i>.NET 11 SDK</dt>
-              <dd><code>actions/setup-dotnet</code> installs it. Stdin apps and <code>#:sdk</code> need .NET 11 or later.</dd>
+              <dd><code>actions/setup-dotnet</code> installs it. File-based apps and <code>#:sdk</code> need .NET 11 or later.</dd>
             </div>
             <div>
               <dt><i class="ph ph-push-pin" aria-hidden="true"></i>A pinned SDK version</dt>
@@ -229,7 +229,7 @@ Hello from C#!</code></pre>
 
     <section class="section section-alt" id="file-based">
       <div class="wrap">
-        <h2>Outgrow the heredoc. Keep the code.</h2>
+        <h2>Outgrow the inline step. Keep the code.</h2>
         <p class="section-lede">When a script earns a file, move it as is. Same directives, same modules, now with editor support and <code>#:include</code> for shared helpers.</p>
         <div class="compare">
           {{code csharp site/snippets/hello.cs ".github/scripts/hello.cs"}}
@@ -249,7 +249,7 @@ Hello from C#!</code></pre>
             <tbody>
               <tr><th scope="row">Runners</th><td>Windows, Linux, macOS</td><td>Linux with Docker</td></tr>
               <tr><th scope="row">.NET SDK</th><td>You choose the version</td><td>Bundled in the image</td></tr>
-              <tr><th scope="row">Inline stdin</th><td>Yes</td><td>File-based only</td></tr>
+              <tr><th scope="row">Inline <code>run</code> block</th><td>Yes</td><td>Checked-in file only</td></tr>
               <tr><th scope="row">Cold start</th><td>SDK install</td><td>Image build</td></tr>
             </tbody>
           </table>
