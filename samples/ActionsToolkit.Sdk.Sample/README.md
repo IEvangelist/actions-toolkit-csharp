@@ -1,5 +1,28 @@
 # C# Actions showcase
 
+## Tiny samples
+
+Each sample is a manual-only workflow with one small inline C# example. Choose
+**Run workflow** in the repository's **Actions** tab; they never run on push,
+pull request, or schedule.
+
+| Workflow | Shows |
+| --- | --- |
+| [Hello, C#](../../.github/workflows/sample-hello.yml) | Logging and notices |
+| [Workflow inputs](../../.github/workflows/sample-inputs.yml) | Reading manual-run inputs |
+| [Pass data between C# steps](../../.github/workflows/sample-step-outputs.yml) | Output from one step, input to the next |
+| [Share environment variables](../../.github/workflows/sample-environment.yml) | Exporting a variable for later steps |
+| [Write a job summary](../../.github/workflows/sample-job-summary.yml) | A Markdown table and list |
+| [Run a process](../../.github/workflows/sample-run-process.yml) | Capturing command output |
+| [Find files](../../.github/workflows/sample-find-files.yml) | Glob patterns |
+| [Call the GitHub API](../../.github/workflows/sample-github-api.yml) | A typed GitHub client |
+
+Until `ActionsToolkit.Sdk` is published, each sample uses this repository's
+`setup-showcase` action to build the SDK and set `ACTIONS_TOOLKIT_SDK_VERSION`.
+GitHub lists manual workflows only after they reach the default branch.
+
+## Showcase workflows
+
 Thirteen independent workflows demonstrate real C# automation and step-to-step
 results. Each has a manual **Run workflow** trigger. None of the workflows has
 been run merely by checking out this source; inspect actual run results in Actions.

@@ -1,0 +1,20 @@
+name: "Sample: Call the GitHub API"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/setup-showcase
+      - shell: dotnet run --file {0}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          var client = GitHubApi.CreateClient(Environment.GetEnvironmentVariable("GITHUB_TOKEN")!);
+          var (owner, repo) = (GitHubApi.Context.Repo.Owner, GitHubApi.Context.Repo.Repo);
+          var repository = await client.Repos[owner][repo].GetAsync();
+          Core.Info($"{repository?.FullName} has {repository?.StargazersCount} stars.");
