@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T20:08:35.943Z",
+  "generatedAt": "2026-12-01T20:11:19.779Z",
   "title": "Design System: ActionsToolkit for .NET",
   "extensions": {
     "colorMeta": {
@@ -83,6 +83,16 @@
         "role": "semantic",
         "displayName": "Run Failure",
         "canonical": "#b42318"
+      },
+      "violet-wash": {
+        "role": "tertiary",
+        "displayName": "Violet Wash",
+        "canonical": "#f3f0fd"
+      },
+      "violet-wash-night": {
+        "role": "tertiary",
+        "displayName": "Violet Wash Night",
+        "canonical": "#14111f"
       }
     },
     "typographyMeta": {
@@ -258,6 +268,11 @@
       {
         "name": "The One Signal Rule",
         "body": "Compiler Violet is the only accent. Green and red appear only for real run outcomes and validation, never for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Region Rule",
+        "body": "Violet may own exactly one band of the page, the place where the visitor acts. Headings inside it stay ink; the tint marks the region, violet text still means \"act here\".",
         "section": "colors"
       },
       {

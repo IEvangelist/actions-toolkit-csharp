@@ -13,6 +13,12 @@ colors:
   ink: "#17171c"
   ink-muted: "#5b5b66"
   code-bed: "#f6f6f8"
+  violet-wash: "#f3f0fd"
+  violet-wash-border: "#c9bff0"
+  violet-wash-ink-muted: "#544d70"
+  violet-wash-night: "#14111f"
+  violet-wash-border-night: "#3a3256"
+  violet-wash-ink-muted-night: "#aaa3c4"
   night: "#0c0c10"
   night-surface: "#14141a"
   night-sunken: "#1a1a21"
@@ -170,11 +176,16 @@ A cool zinc neutral world with a single violet signal that echoes C# and .NET wi
 - **Run Success**: only for real success state (the job summary check, the Copied confirmation).
 - **Run Failure**: only for validation errors and invalid inputs.
 
+### Violet Wash
+- **Violet Wash / Violet Wash Night**: the background of the one region violet owns, the "See it run in your own repo" band where the primary form lives. Inside it, hairlines and secondary text remap to violet-derived values (**Violet Wash Border**, **Violet Wash Ink Muted**) instead of generic grey, so the band reads as one tinted material. Secondary text stays at 7:1 or better in both themes.
+
 ### Syntax
 Code highlighting uses a fixed token palette defined in `site/assets/site.css` (`--tok-*`): keywords share Compiler Violet, toolkit modules (`Core`, `Exec`, ...) are teal and semibold, types and numbers amber, strings green, `#:` directives rose, comments muted italic.
 
 ### Named Rules
 **The One Signal Rule.** Compiler Violet is the only accent. Green and red appear only for real run outcomes and validation, never for decoration.
+
+**The One Region Rule.** Violet may own exactly one band of the page, the place where the visitor acts. Headings inside it stay ink; the tint marks the region, violet text still means "act here".
 
 **The Twin Theme Rule.** Every color token has a light and a night value. A component is not done until it has been checked in both themes.
 

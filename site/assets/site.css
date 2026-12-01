@@ -12,6 +12,9 @@
   --ok: #1a7f37;
   --danger: #b42318;
   --shade: rgb(30 22 70 / 0.16);
+  --wash: #f3f0fd;
+  --wash-border: #c9bff0;
+  --wash-muted: #544d70;
   --code-bg: #f6f6f8;
   --tok-k: #5b3cc4;
   --tok-m: #0b6e78;
@@ -42,6 +45,9 @@
     --ok: #3fb950;
     --danger: #ff8a80;
     --shade: rgb(0 0 0 / 0.55);
+    --wash: #14111f;
+    --wash-border: #3a3256;
+    --wash-muted: #aaa3c4;
     --code-bg: #101015;
     --tok-k: #b7a3ff;
     --tok-m: #6cd3dc;
@@ -68,6 +74,9 @@
   --ok: #3fb950;
     --danger: #ff8a80;
     --shade: rgb(0 0 0 / 0.55);
+    --wash: #14111f;
+    --wash-border: #3a3256;
+    --wash-muted: #aaa3c4;
   --code-bg: #101015;
   --tok-k: #b7a3ff;
   --tok-m: #6cd3dc;
@@ -199,6 +208,8 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 
 /* Sections */
 .section { padding: 6rem 0; }
+/* Violet owns one region: the run-it-yourself band. Neutral roles remap to the violet hue inside it. */
+.section-wash { --border: var(--wash-border); --muted: var(--wash-muted); --surface-2: color-mix(in srgb, var(--wash) 60%, var(--surface)); background: var(--wash); border-block: 1px solid var(--wash-border); }
 .section-alt { background: var(--surface); border-block: 1px solid var(--border); }
 .section-lede { color: var(--muted); font-size: 1.075rem; max-width: 62ch; margin: 1rem 0 2.5rem; }
 
