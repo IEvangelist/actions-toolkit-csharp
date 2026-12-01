@@ -67,6 +67,82 @@ for (const tabs of document.querySelectorAll("[data-tabs]")) {
   select(list.find(tab => tab.getAttribute("aria-selected") === "true") ?? list[0], false);
 }
 
+const tryRoot = document.getElementById("try");
+if (tryRoot) {
+  const form = tryRoot.querySelector(".repo-form");
+  const repoInput = form.querySelector("#repo");
+  const branchInput = form.querySelector("#branch");
+  const error = form.querySelector("#repo-error");
+  const actionsLink = document.getElementById("actions-link");
+  const steps = [...tryRoot.querySelectorAll(".step")];
+  const workflow = () => `${document.querySelector("#quick-start pre code").innerText.trimEnd()}\n`;
+
+  // Accepts owner/name, a pasted github.com URL, or a .git clone URL.
+  const parseRepo = value => {
+    const match = value.trim()
+      .replace(/^https?:\/\/github\.com\//i, "")
+      .replace(/\.git$|\/$/g, "")
+      .match(/^([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})(?:\/.*)?$/);
+    return match ? `${match[1]}/${match[2]}` : null;
+  };
+
+  const setStep = done => {
+    steps.forEach((step, index) => {
+      step.classList.toggle("is-done", index < done);
+      step.classList.toggle("is-current", index === done);
+    });
+    localStorage.setItem("try-step", String(done));
+  };
+
+  const syncActions = () => {
+    const repo = parseRepo(repoInput.value);
+    if (repo) {
+      actionsLink.href = `https://github.com/${repo}/actions/workflows/hello.yml`;
+      actionsLink.removeAttribute("aria-disabled");
+    } else {
+      actionsLink.href = "#run";
+      actionsLink.setAttribute("aria-disabled", "true");
+    }
+    return repo;
+  };
+
+  const showError = show => {
+    error.hidden = !show;
+    repoInput.setAttribute("aria-invalid", String(show));
+  };
+
+  repoInput.value = localStorage.getItem("try-repo") ?? "";
+  branchInput.value = localStorage.getItem("try-branch") || "main";
+  syncActions();
+  setStep(Math.min(Number(localStorage.getItem("try-step")) || 0, steps.length));
+
+  repoInput.addEventListener("input", () => {
+    if (!error.hidden && parseRepo(repoInput.value)) showError(false);
+    syncActions();
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const repo = parseRepo(repoInput.value);
+    if (!repo) {
+      showError(true);
+      repoInput.focus();
+      return;
+    }
+    showError(false);
+    const branch = branchInput.value.trim() || "main";
+    repoInput.value = repo;
+    localStorage.setItem("try-repo", repo);
+    localStorage.setItem("try-branch", branch);
+    const url = `https://github.com/${repo}/new/${encodeURIComponent(branch)}` +
+      `?filename=${encodeURIComponent(".github/workflows/hello.yml")}&value=${encodeURIComponent(workflow())}`;
+    window.open(url, "_blank", "noopener");
+    setStep(Math.max(1, Number(localStorage.getItem("try-step")) || 0));
+  });
+
+  actionsLink.addEventListener("click", () => setStep(steps.length));
+}
+
 const revealed = document.querySelectorAll(".section .wrap > *");
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) {

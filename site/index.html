@@ -21,7 +21,7 @@
       </a>
       <nav aria-label="Primary">
         <ul class="nav-links">
-          <li><a href="#run">Quick start</a></li>
+          <li><a href="#run">Try it</a></li>
           <li><a href="#handoff">Step outputs</a></li>
           <li><a href="#modules">Modules</a></li>
           <li><a href="#file-based">File-based apps</a></li>
@@ -43,7 +43,7 @@
           <p class="lede">Pipe top-level C# into <code>dotnet run -</code>. One <code>#:sdk</code> line brings the whole Actions toolkit. No project file.</p>
           <div class="cta-row">
             <button class="btn btn-primary" type="button" data-copy-target="#quick-start"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
-            <a class="btn btn-ghost" href="#run">How it runs</a>
+            <a class="btn btn-ghost" href="#run">Run it in your repo</a>
           </div>
         </div>
         <div class="hero-code" id="quick-start">
@@ -55,7 +55,46 @@
     <section class="section" id="run">
       <div class="wrap run-grid">
         <div>
-          <h2>Three things make it run.</h2>
+          <h2>See it run in your own repo.</h2>
+          <p class="section-lede">Three steps, nothing to install locally. GitHub shows you the file before anything is committed.</p>
+          <ol class="steps" id="try" data-state="start">
+            <li class="step" data-step="create">
+              <h3>Create the workflow</h3>
+              <form class="repo-form" novalidate>
+                <div class="field">
+                  <label for="repo">Repository</label>
+                  <input id="repo" name="repo" type="text" placeholder="owner/name" autocomplete="off" spellcheck="false" aria-describedby="repo-help repo-error" required>
+                </div>
+                <div class="field field-branch">
+                  <label for="branch">Branch</label>
+                  <input id="branch" name="branch" type="text" value="main" autocomplete="off" spellcheck="false">
+                </div>
+                <button class="btn btn-primary" type="submit"><i class="ph ph-github-logo" aria-hidden="true"></i><span>Open in GitHub</span></button>
+                <p class="field-help" id="repo-help">Opens GitHub's editor with <code>.github/workflows/hello.yml</code> filled in. You need write access to the repository.</p>
+                <p class="field-error" id="repo-error" role="alert" hidden>Enter a repository as owner/name, for example <code>contoso/build-tools</code>.</p>
+              </form>
+            </li>
+            <li class="step" data-step="commit">
+              <h3>Commit it</h3>
+              <p>The <code>push</code> trigger starts a run right away. You can rerun it later with <strong>Run workflow</strong>.</p>
+            </li>
+            <li class="step" data-step="open">
+              <h3>Open the run</h3>
+              <p>Your C# heading appears in the job summary. The log shows <code>Hello from C#!</code></p>
+              <a class="btn btn-ghost" id="actions-link" href="#run" target="_blank" rel="noopener" aria-disabled="true"><i class="ph ph-play-circle" aria-hidden="true"></i><span>Open Actions</span></a>
+            </li>
+          </ol>
+          <div class="primers">
+            <details>
+              <summary>New to GitHub Actions?</summary>
+              <p>A workflow is a YAML file in <code>.github/workflows</code>. Each <code>run</code> step executes on a fresh runner, and anything it writes to the job summary shows on the run page. Pushing the file is all it takes to start it.</p>
+            </details>
+            <details>
+              <summary>New to C# scripts?</summary>
+              <p><code>dotnet run -</code> compiles and runs C# piped in on stdin, no <code>.csproj</code> needed. The <code>#:sdk</code> line pulls in <code>ActionsToolkit.Sdk</code>, which imports <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules as top-level names.</p>
+            </details>
+          </div>
+          <h3 class="needs-title">What the workflow needs</h3>
           <dl class="needs">
             <div>
               <dt><i class="ph ph-download-simple" aria-hidden="true"></i>.NET 11 SDK</dt>
@@ -72,7 +111,7 @@
           </dl>
         </div>
         <figure class="summary-preview">
-          <figcaption>Job summary from the workflow above <span class="muted">(example)</span></figcaption>
+          <figcaption>What you'll see on the run page <span class="muted">(example)</span></figcaption>
           <div class="summary-card">
             <div class="summary-head"><i class="ph ph-check-circle" aria-hidden="true"></i><span>hello summary</span></div>
             <div class="summary-body">
