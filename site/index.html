@@ -21,7 +21,7 @@
       </a>
       <nav aria-label="Primary">
         <ul class="nav-links">
-          <li><a href="#run">Try it</a></li>
+          <li><a href="#run">Run it</a></li>
           <li><a href="#handoff">Step outputs</a></li>
           <li><a href="#modules">Modules</a></li>
           <li><a href="#file-based">File-based apps</a></li>
@@ -41,7 +41,7 @@
         <div class="hero-copy">
           <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
           <div class="hero-sub">
-            <p class="lede">Set <code>shell: dotnet run --file {0}</code> and the <code>run</code> block is C#. One <code>#:sdk</code> line brings the whole Actions toolkit.</p>
+            <p class="lede">Set a step's shell to <code>dotnet run --file {0}</code> and write C# in <code>run</code>. One <code>#:sdk</code> line brings the whole Actions toolkit.</p>
             <div class="cta-row">
               <button class="btn btn-primary" type="button" data-copy-target="#quick-start"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy workflow</span></button>
               <a class="btn btn-ghost" href="#run">Run it in your repo</a>
@@ -96,12 +96,13 @@ Hello from C#!</code></pre>
             </li>
             <li class="step" data-step="commit">
               <h3>Commit it</h3>
-              <p>The <code>push</code> trigger starts a run right away. You can rerun it later with <strong>Run workflow</strong>.</p>
+              <p>Choose <strong>Commit changes</strong> in GitHub's editor. The <code>push</code> trigger starts the first run.</p>
             </li>
             <li class="step" data-step="open">
               <h3>Open the run</h3>
-              <p>Your C# heading appears in the job summary. The log shows <code>Hello from C#!</code></p>
-              <a class="btn btn-ghost" id="actions-link" href="#run" target="_blank" rel="noopener" aria-disabled="true"><i class="ph ph-play-circle" aria-hidden="true"></i><span>Open Actions</span></a>
+              <p>Open the latest <strong>Hello from C#</strong> run. Its job summary shows your heading, and the step log shows <code>Hello from C#!</code></p>
+              <a class="btn btn-ghost" id="actions-link" href="#run" target="_blank" rel="noopener" aria-disabled="true" aria-describedby="actions-help"><i class="ph ph-play-circle" aria-hidden="true"></i><span>Open workflow runs</span></a>
+              <p class="field-help" id="actions-help">Available after you enter a repository in step 1.</p>
             </li>
           </ol>
           <div class="primers">
@@ -111,7 +112,7 @@ Hello from C#!</code></pre>
             </details>
             <details>
               <summary>New to C# scripts?</summary>
-              <p>A custom <code>shell</code> runs each step's <code>run</code> block through a command. With <code>dotnet run --file {0}</code>, GitHub saves the block to a temp file and .NET compiles and runs it as a file-based app, no <code>.csproj</code> needed. The <code>#:sdk</code> line pulls in <code>ActionsToolkit.Sdk</code>, which imports <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules as top-level names.</p>
+              <p><code>shell: dotnet run --file {0}</code> tells the runner to save the <code>run</code> block to a temporary file and run it with .NET as a file-based app. There is no <code>.csproj</code>, and <code>#:</code> lines at the top work like project settings.</p>
             </details>
           </div>
           <h3 class="needs-title">What the workflow needs</h3>
@@ -121,8 +122,8 @@ Hello from C#!</code></pre>
               <dd><code>actions/setup-dotnet</code> installs it. File-based apps and <code>#:sdk</code> need .NET 11 or later.</dd>
             </div>
             <div>
-              <dt><i class="ph ph-push-pin" aria-hidden="true"></i>A pinned SDK version</dt>
-              <dd><code>#:sdk ActionsToolkit.Sdk@{{version}}</code> restores from NuGet. It imports <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules for you.</dd>
+              <dt><i class="ph ph-push-pin" aria-hidden="true"></i>A pinned toolkit version</dt>
+              <dd><code>#:sdk ActionsToolkit.Sdk@{{version}}</code> restores the toolkit from NuGet and makes <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules available by name. Always pin an exact version.</dd>
             </div>
             <div>
               <dt><i class="ph ph-shield-check" aria-hidden="true"></i>Least privilege</dt>
@@ -150,10 +151,10 @@ Hello from C#!</code></pre>
     <section class="section section-alt" id="handoff">
       <div class="wrap">
         <h2>Pass values between C# steps.</h2>
-        <p class="section-lede">Each step is its own process. Write an output, map it in YAML, read it as an input in the next step.</p>
+        <p class="section-lede">Each step runs in its own process, so nothing in memory carries over. Values move through step outputs.</p>
         <ol class="flow" aria-label="How a value moves between steps">
-          <li><code>Core.SetOutputAsync("message", ...)</code><span>Step one writes to the runner</span></li>
-          <li><code>INPUT_MESSAGE: ${{ steps.producer.outputs.message }}</code><span>YAML maps it forward</span></li>
+          <li><code>Core.SetOutputAsync("message", ...)</code><span>Step one sets an output</span></li>
+          <li><code>INPUT_MESSAGE: ${{ steps.producer.outputs.message }}</code><span>YAML passes it as an input</span></li>
           <li><code>Core.GetInput("message")</code><span>Step two reads it</span></li>
         </ol>
         {{code yaml site/snippets/handoff.yml "Producer and consumer steps"}}
@@ -230,7 +231,7 @@ Hello from C#!</code></pre>
     <section class="section section-alt" id="file-based">
       <div class="wrap">
         <h2>Outgrow the inline step. Keep the code.</h2>
-        <p class="section-lede">When a script earns a file, move it as is. Same directives, same modules, now with editor support and <code>#:include</code> for shared helpers.</p>
+        <p class="section-lede">When a step grows, move its <code>run</code> block into a <code>.cs</code> file unchanged. Same directives and modules, plus editor support and <code>#:include</code> for shared helpers.</p>
         <div class="compare">
           {{code csharp site/snippets/hello.cs ".github/scripts/hello.cs"}}
           <div class="compare-arrow" aria-hidden="true"><i class="ph ph-arrow-right"></i></div>
@@ -243,7 +244,7 @@ Hello from C#!</code></pre>
       <div class="wrap docker-grid">
         <div>
           <h2>Prefer a container? Same script.</h2>
-          <p class="section-lede">The <code>run-csharp</code> Docker action bundles the .NET SDK and runs the same file on Linux runners. Use it when you want no host setup.</p>
+          <p class="section-lede">The <code>run-csharp</code> Docker action bundles the .NET SDK and runs the same file on Linux runners. Use it when you'd rather not install .NET on the runner.</p>
           <table class="compare-table">
             <thead><tr><th scope="col"></th><th scope="col">Host + setup-dotnet</th><th scope="col">Docker action</th></tr></thead>
             <tbody>
@@ -262,7 +263,7 @@ Hello from C#!</code></pre>
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <p>ActionsToolkit for .NET. MIT licensed.</p>
+      <p>ActionsToolkit for .NET is a community project by David Pine, not an official GitHub or Microsoft product. MIT licensed.</p>
       <ul>
         <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp">Repository</a></li>
         <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples/ActionsToolkit.Sdk.Sample">Samples</a></li>

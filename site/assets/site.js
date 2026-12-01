@@ -1,18 +1,25 @@
 document.documentElement.classList.add("js");
 
 const copyText = async (text, button) => {
-  await navigator.clipboard.writeText(text);
   const label = button.querySelector("span");
   const icon = button.querySelector("i");
   const previous = label?.textContent;
-  button.classList.add("copied");
-  if (label) label.textContent = "Copied";
-  icon?.classList.replace("ph-copy", "ph-check");
+  let copied = true;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    copied = false;
+    const code = (button.dataset.copyTarget ? document.querySelector(button.dataset.copyTarget) : button.closest(".code"))?.querySelector("pre code");
+    if (code) getSelection().selectAllChildren(code);
+  }
+  button.classList.toggle("copied", copied);
+  if (label) label.textContent = copied ? "Copied" : "Selected, press Ctrl+C";
+  if (copied) icon?.classList.replace("ph-copy", "ph-check");
   setTimeout(() => {
     button.classList.remove("copied");
     if (label) label.textContent = previous;
     icon?.classList.replace("ph-check", "ph-copy");
-  }, 1600);
+  }, copied ? 1600 : 3200);
 };
 
 document.addEventListener("click", event => {
@@ -74,6 +81,7 @@ if (tryRoot) {
   const branchInput = form.querySelector("#branch");
   const error = form.querySelector("#repo-error");
   const actionsLink = document.getElementById("actions-link");
+  const actionsHelp = document.getElementById("actions-help");
   const steps = [...tryRoot.querySelectorAll(".step")];
   const workflow = () => `${document.querySelector("#quick-start pre code").innerText.trimEnd()}\n`;
 
@@ -99,9 +107,11 @@ if (tryRoot) {
     if (repo) {
       actionsLink.href = `https://github.com/${repo}/actions/workflows/hello.yml`;
       actionsLink.removeAttribute("aria-disabled");
+      actionsHelp.hidden = true;
     } else {
       actionsLink.href = "#run";
       actionsLink.setAttribute("aria-disabled", "true");
+      actionsHelp.hidden = false;
     }
     return repo;
   };

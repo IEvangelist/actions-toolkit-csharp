@@ -232,6 +232,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .field input[aria-invalid="true"] { border-color: var(--danger); }
 .field-help, .field-error { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; }
 .field-help { color: var(--muted); }
+.step > .field-help { margin-top: 0.5rem; }
 .field-error { color: var(--danger); }
 .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 
