@@ -1,0 +1,257 @@
+---
+name: ActionsToolkit for .NET
+description: Write GitHub Actions steps in top-level C#.
+colors:
+  compiler-violet: "#5b3cc4"
+  compiler-violet-night: "#a891ff"
+  violet-ink: "#ffffff"
+  violet-ink-night: "#120d24"
+  paper: "#fafafa"
+  surface: "#ffffff"
+  surface-sunken: "#f3f3f5"
+  hairline: "#e3e3e8"
+  ink: "#17171c"
+  ink-muted: "#5b5b66"
+  code-bed: "#f6f6f8"
+  night: "#0c0c10"
+  night-surface: "#14141a"
+  night-sunken: "#1a1a21"
+  night-hairline: "#2a2a33"
+  night-ink: "#ececf1"
+  night-ink-muted: "#a0a0ad"
+  night-code-bed: "#101015"
+  run-success: "#1a7f37"
+  run-success-night: "#3fb950"
+  run-failure: "#b42318"
+  run-failure-night: "#ff8a80"
+typography:
+  display:
+    fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "clamp(2.4rem, 4.6vw, 3.6rem)"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "clamp(1.8rem, 3vw, 2.4rem)"
+    fontWeight: 650
+    lineHeight: 1.08
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "1.1rem"
+    fontWeight: 650
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
+  body:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.6
+  lede:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "1.15rem"
+    fontWeight: 400
+    lineHeight: 1.6
+  label:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontSize: "0.85rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  code:
+    fontFamily: "Cascadia Code, JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "0.84rem"
+    fontWeight: 400
+    lineHeight: 1.65
+    fontFeature: "\"calt\" 0, \"liga\" 0"
+rounded:
+  inline: "5px"
+  control: "8px"
+  panel: "12px"
+  step: "50%"
+spacing:
+  xs: "0.5rem"
+  sm: "0.75rem"
+  md: "1rem"
+  lg: "2rem"
+  xl: "4rem"
+  section: "6rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.compiler-violet}"
+    textColor: "{colors.violet-ink}"
+    rounded: "{rounded.control}"
+    padding: "0 1.1rem"
+    height: "44px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "0 1.1rem"
+    height: "44px"
+  input:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.code}"
+    rounded: "{rounded.control}"
+    padding: "0 0.85rem"
+    height: "44px"
+  code-panel:
+    backgroundColor: "{colors.code-bed}"
+    textColor: "{colors.ink}"
+    typography: "{typography.code}"
+    rounded: "{rounded.panel}"
+    padding: "1rem 1.1rem 1.15rem"
+  inline-code:
+    backgroundColor: "{colors.surface-sunken}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.inline}"
+    padding: "0.05em 0.35em"
+  tab:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.control}"
+    padding: "0.55rem 0.85rem"
+  nav:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-muted}"
+    height: "64px"
+---
+
+# Design System: ActionsToolkit for .NET
+
+## Overview
+
+**Creative North Star: "The Runner Log"**
+
+The site reads like a good GitHub Actions run: honest, sequential, and terse. Every visual earns its place the way a log line does. Real, copyable code is the main imagery, and the job summary a visitor will see in their own run is the proof. Chrome stays quiet so the code can be read, and the single violet accent marks what to act on next.
+
+Density is moderate. Sections breathe (6rem vertical rhythm) and type does the hierarchy work, while code panels stay full-width and readable. Interactive elements are tactile and confident: they respond to hover and press with visible depth and motion, while static surfaces stay flat. Light and dark themes are equal citizens. The site follows the system setting, and a manual toggle stores an explicit choice.
+
+**Key Characteristics:**
+- Code as hero imagery, highlighted at build time, always copyable.
+- One accent, Compiler Violet, reserved for action and current state.
+- Flat surfaces at rest; depth belongs to code panels and to interaction.
+- Real sequence shown honestly (numbered steps, step-to-step flow), never decorative numbering.
+- No Node, no client framework: native CSS custom properties and a small vanilla script.
+
+## Colors
+
+A cool zinc neutral world with a single violet signal that echoes C# and .NET without leaning on gradients.
+
+### Primary
+- **Compiler Violet**: primary buttons, focus rings, links, the current onboarding step, completed-step checks, flow arrows, and C# keywords in code. In dark mode it lifts to **Compiler Violet Night** so it keeps contrast on near-black. Ink on the accent is `violet-ink` / `violet-ink-night`.
+
+### Neutral
+- **Paper / Night**: page background.
+- **Surface / Night Surface**: raised bands (alternate sections, figcaptions, inputs, summary card).
+- **Surface Sunken / Night Sunken**: inline code chips, hover fills, copy buttons.
+- **Hairline / Night Hairline**: every border and divider. One weight (1px) only.
+- **Ink / Night Ink**: primary text.
+- **Ink Muted / Night Ink Muted**: secondary text, helper text, inactive tabs and nav links.
+- **Code Bed / Night Code Bed**: background of code panels and the log preview.
+
+### Semantic
+- **Run Success**: only for real success state (the job summary check, the Copied confirmation).
+- **Run Failure**: only for validation errors and invalid inputs.
+
+### Syntax
+Code highlighting uses a fixed token palette defined in `site/assets/site.css` (`--tok-*`): keywords share Compiler Violet, toolkit modules (`Core`, `Exec`, ...) are teal and semibold, types and numbers amber, strings green, `#:` directives rose, comments muted italic.
+
+### Named Rules
+**The One Signal Rule.** Compiler Violet is the only accent. Green and red appear only for real run outcomes and validation, never for decoration.
+
+**The Twin Theme Rule.** Every color token has a light and a night value. A component is not done until it has been checked in both themes.
+
+## Typography
+
+**Display Font:** Segoe UI Variable Display (with system-ui fallback)
+**Body Font:** Segoe UI Variable Text (with system-ui fallback)
+**Mono Font:** Cascadia Code (with JetBrains Mono, ui-monospace fallback)
+
+**Character:** A native, unbranded sans that feels at home next to Windows Terminal and VS Code, paired with the mono most .NET developers already read every day.
+
+### Hierarchy
+- **Display**: the single hero headline. Tight tracking, two lines max.
+- **Headline**: one per section. A plain statement, never an eyebrow above it.
+- **Title**: step names, sub-headings inside sections.
+- **Lede**: hero and section lead paragraphs, capped at about 62ch.
+- **Body**: running text, capped at 52 to 65ch.
+- **Label**: form labels, figcaptions, table headers.
+- **Code**: all code, paths, commands, and inputs that take code-like values. Ligatures are off.
+
+### Named Rules
+**The Literal Code Rule.** Code ligatures are disabled everywhere (`font-variant-ligatures: none`). `<<` must read as two characters because visitors copy it.
+
+**The No Eyebrow Rule.** Section headlines stand alone. No small uppercase labels above them.
+
+## Layout
+
+A single centered column, `min(1200px, 100% - 3rem)`, with sections separated by 6rem (4rem under 768px). Sections alternate between paper and surface bands with hairline borders to mark rhythm. The page uses no cards for that.
+
+Two-column compositions use asymmetric fractional grids: hero 5fr/7fr (copy/code), onboarding 6fr/5fr (steps / sticky summary preview), Docker 6fr/5fr. The module explorer is a 240px vertical tablist beside the panel. The file-based comparison is code, arrow, code.
+
+Below 1024px every grid collapses to one column, the nav links hide, and the tablist becomes a horizontally scrolling row. Below 768px the flow and comparison stack vertically, with arrows rotated downward.
+
+The sticky nav is 64px; anchor targets use `scroll-padding-top: 88px`.
+
+## Elevation & Depth
+
+Surfaces are flat at rest and get their structure from hairlines and tonal bands. Depth appears in two places only: lifted code panels and the job summary preview, which carry a soft offset shadow, and interactive controls, which respond to hover and press with color, shadow, and movement.
+
+### Shadow Vocabulary
+- **Panel lift** (`0 1px 0 rgb(23 23 28 / 0.04), 0 12px 32px -12px rgb(40 30 90 / 0.14)`; night `0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -16px rgb(0 0 0 / 0.6)`): the hero code panel and job summary card.
+- **Focus halo** (`0 0 0 3px` accent at 9 to 12% alpha): focused text inputs.
+
+### Named Rules
+**The Earned Depth Rule.** A shadow means "this is the artifact" or "this responds to you." Static containers never get one.
+
+**The Press Rule.** Buttons acknowledge a press with `translateY(1px) scale(0.98)` on `:active`. Interactive elements always show a visible response to hover and press.
+
+## Shapes
+
+A three-step radius scale applied by role: **panels** 12px (code panels, summary card, log), **controls** 8px (buttons, inputs, tabs, icon buttons, the brand mark), **inline** 5px (inline code chips). Onboarding step markers are the only circles. Borders are 1px hairlines throughout. Accent edges use inset box-shadows (2px), never thick colored borders.
+
+## Components
+
+### Buttons
+- **Shape:** gently rounded controls (8px), 44px tall, never wrapping.
+- **Primary:** Compiler Violet with violet ink, semibold label, optional leading Phosphor icon.
+- **Ghost:** transparent with a hairline border; border darkens on hover.
+- **Hover / Press:** primary mixes 12% ink on hover; all buttons press down on `:active`. Disabled links use `aria-disabled` at 45% opacity.
+
+### Code Panel (signature)
+- Figure with a caption bar (path or title in mono, optional Source link, Copy button) and a highlighted `pre`.
+- Highlighting happens at build time in `site/build.cs`; snippets are pulled from real samples via `{{code lang path "title"}}` and the `#:sdk` line is rewritten to the pinned version.
+- Copy swaps its icon to a check and its label to "Copied" in Run Success for 1.6s.
+
+### Inputs / Fields
+- **Style:** surface background, hairline border, 8px radius, 44px tall, mono text. Label above, helper text below.
+- **Focus:** accent border plus focus halo.
+- **Error:** Run Failure border and an inline `role="alert"` message that names the expected format.
+
+### Navigation
+- Sticky 64px bar, translucent paper with blur, hairline bottom border. Brand mark is a violet "C#" tile. Links are muted and turn to ink on hover. A theme toggle and GitHub icon sit at the far right.
+
+### Onboarding Steps
+- Ordered list with 2rem circular markers joined by a 1px hairline. Current step: accent ring and tint. Done step: filled accent with a check. Progress persists in `localStorage`.
+
+### Module Explorer
+- Vertical tablist with roving keyboard focus (arrows, Home, End). Selected tab gets an accent tint and a 2px inset accent edge (bottom edge on mobile). Each panel holds a one-line description, module chips, and a sourced code panel.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** source every snippet from a tested sample or `site/snippets` and render it through the build-time highlighter.
+- **Do** use Compiler Violet only for actions, focus, and current state.
+- **Do** give every interactive element a visible hover and press response, and gate motion behind `prefers-reduced-motion: no-preference`.
+- **Do** verify every change in both light and night themes and at 1024px and 768px breakpoints.
+- **Do** use Phosphor icons only.
+
+### Don't:
+- **Don't** add Node, a JS framework, or client-side syntax highlighting.
+- **Don't** use eyebrows, decorative section numbers, gradient text, or glows.
+- **Don't** add shadows to static containers or wrap sections in cards.
+- **Don't** enable code ligatures.
+- **Don't** introduce a second accent color or use green and red decoratively.
+- **Don't** imply Microsoft or GitHub authorship through logos, badges, or wording.

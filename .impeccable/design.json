@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T13:20:00-06:00",
+  "title": "Design System: ActionsToolkit for .NET",
+  "extensions": {
+    "colorMeta": {
+      "compiler-violet": { "role": "primary", "displayName": "Compiler Violet", "canonical": "#5b3cc4", "tonalRamp": ["#1d1240", "#2e1d66", "#40298c", "#5b3cc4", "#7a5fe0", "#a891ff", "#cdc0ff", "#ece6ff"] },
+      "compiler-violet-night": { "role": "primary", "displayName": "Compiler Violet Night", "canonical": "#a891ff" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#fafafa", "tonalRamp": ["#17171c", "#2a2a33", "#5b5b66", "#a0a0ad", "#e3e3e8", "#f3f3f5", "#fafafa", "#ffffff"] },
+      "night": { "role": "neutral", "displayName": "Night", "canonical": "#0c0c10", "tonalRamp": ["#0c0c10", "#101015", "#14141a", "#1a1a21", "#2a2a33", "#767684", "#a0a0ad", "#ececf1"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#e3e3e8" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#17171c" },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#5b5b66" },
+      "code-bed": { "role": "neutral", "displayName": "Code Bed", "canonical": "#f6f6f8" },
+      "run-success": { "role": "semantic", "displayName": "Run Success", "canonical": "#1a7f37" },
+      "run-failure": { "role": "semantic", "displayName": "Run Failure", "canonical": "#b42318" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The single hero headline." },
+      "headline": { "displayName": "Headline", "purpose": "One plain statement per section, no eyebrow." },
+      "title": { "displayName": "Title", "purpose": "Step names and sub-headings." },
+      "lede": { "displayName": "Lede", "purpose": "Hero and section lead paragraphs, about 62ch." },
+      "body": { "displayName": "Body", "purpose": "Running text, 52 to 65ch." },
+      "label": { "displayName": "Label", "purpose": "Form labels, figcaptions, table headers." },
+      "code": { "displayName": "Code", "purpose": "All code, paths, commands, code-like inputs. Ligatures off." }
+    },
+    "shadows": [
+      { "name": "panel-lift", "value": "0 1px 0 rgb(23 23 28 / 0.04), 0 12px 32px -12px rgb(40 30 90 / 0.14)", "purpose": "Hero code panel and job summary card (light)." },
+      { "name": "panel-lift-night", "value": "0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -16px rgb(0 0 0 / 0.6)", "purpose": "Hero code panel and job summary card (night)." },
+      { "name": "focus-halo", "value": "0 0 0 3px rgb(91 60 196 / 0.09)", "purpose": "Focused text inputs." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrances, reveals, button press, tab panel swap." },
+      { "name": "hero-rise", "value": "rise 0.7s, 80ms stagger", "purpose": "Hero copy entrance; code panel follows at 0.2s." },
+      { "name": "reveal", "value": "opacity + translateY(18px), 0.7s", "purpose": "Section content on first intersection. Disabled under reduced motion." },
+      { "name": "press", "value": "translateY(1px) scale(0.98), 0.15s", "purpose": "Button :active feedback." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action per moment: copy the workflow, open in GitHub.",
+      "html": "<button class=\"ds-btn-primary\">Copy workflow</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; height: 44px; padding: 0 1.1rem; border-radius: 8px; border: 1px solid transparent; background: #5b3cc4; color: #ffffff; font: 600 0.95rem/1 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s; } .ds-btn-primary:hover { background: #50369f; } .ds-btn-primary:active { transform: translateY(1px) scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #5b3cc4; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary navigation-style action.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Run it in your repo</a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; height: 44px; padding: 0 1.1rem; border-radius: 8px; border: 1px solid #e3e3e8; background: transparent; color: #17171c; font: 600 0.95rem/1 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; text-decoration: none; white-space: nowrap; transition: border-color 0.2s, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ghost:hover { border-color: #5b5b66; } .ds-btn-ghost:active { transform: translateY(1px) scale(0.98); } .ds-btn-ghost:focus-visible { outline: 2px solid #5b3cc4; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, mono value, accent focus halo.",
+      "html": "<label class=\"ds-field\"><span>Repository</span><input class=\"ds-input\" placeholder=\"owner/name\"></label>",
+      "css": ".ds-field { display: grid; gap: 0.35rem; font: 600 0.85rem 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; color: #17171c; } .ds-input { height: 44px; padding: 0 0.85rem; border-radius: 8px; border: 1px solid #e3e3e8; background: #ffffff; color: #17171c; font: 0.95rem 'Cascadia Code', ui-monospace, monospace; font-variant-ligatures: none; transition: border-color 0.2s, box-shadow 0.2s; } .ds-input::placeholder { color: #5b5b66; } .ds-input:focus { outline: none; border-color: #5b3cc4; box-shadow: 0 0 0 3px rgb(91 60 196 / 0.09); }"
+    },
+    {
+      "name": "Code Panel",
+      "kind": "custom",
+      "refersTo": "code-panel",
+      "description": "Signature component: captioned, build-time highlighted, copyable code.",
+      "html": "<figure class=\"ds-code\"><figcaption><span>inputs.cs</span><button class=\"ds-copy\">Copy</button></figcaption><pre><code><span class=\"k\">var</span> name = <span class=\"m\">Core</span>.GetInput(<span class=\"s\">\"name\"</span>);</code></pre></figure>",
+      "css": ".ds-code { margin: 0; background: #f6f6f8; border: 1px solid #e3e3e8; border-radius: 12px; overflow: hidden; } .ds-code figcaption { display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.6rem 0.55rem 1rem; border-bottom: 1px solid #e3e3e8; background: #ffffff; color: #5b5b66; font: 0.82rem 'Cascadia Code', ui-monospace, monospace; } .ds-copy { height: 28px; padding: 0 0.6rem; border-radius: 8px; border: 1px solid #e3e3e8; background: #f3f3f5; color: #5b5b66; cursor: pointer; } .ds-copy:hover { color: #17171c; } .ds-code pre { margin: 0; padding: 1rem 1.1rem; font: 0.84rem/1.65 'Cascadia Code', ui-monospace, monospace; font-variant-ligatures: none; color: #17171c; } .ds-code .k { color: #5b3cc4; } .ds-code .m { color: #0b6e78; font-weight: 600; } .ds-code .s { color: #1f6f3a; }"
+    },
+    {
+      "name": "Inline Code",
+      "kind": "chip",
+      "refersTo": "inline-code",
+      "description": "Commands and identifiers inside prose.",
+      "html": "<code class=\"ds-inline\">dotnet run -</code>",
+      "css": ".ds-inline { background: #f3f3f5; border: 1px solid #e3e3e8; border-radius: 5px; padding: 0.05em 0.35em; font: 0.9em 'Cascadia Code', ui-monospace, monospace; font-variant-ligatures: none; color: #17171c; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Sticky translucent bar with brand tile and muted links.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-mark\">C#</span><strong>ActionsToolkit<span>.Sdk</span></strong><a href=\"#\">Try it</a><a href=\"#\">Modules</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1.5rem; height: 64px; padding: 0 1.5rem; background: rgb(250 250 250 / 0.82); backdrop-filter: blur(12px); border-bottom: 1px solid #e3e3e8; font: 0.925rem 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; color: #17171c; } .ds-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #5b3cc4; color: #fff; font: 700 13px 'Cascadia Code', monospace; margin-right: -0.9rem; } .ds-nav strong span { color: #5b5b66; font-weight: 500; } .ds-nav a { color: #5b5b66; text-decoration: none; transition: color 0.2s; } .ds-nav a:hover { color: #17171c; }"
+    },
+    {
+      "name": "Onboarding Step",
+      "kind": "custom",
+      "description": "Numbered marker joined by a hairline; accent ring when current, filled check when done.",
+      "html": "<ol class=\"ds-steps\"><li class=\"done\">Create the workflow</li><li class=\"current\">Commit it</li><li>Open the run</li></ol>",
+      "css": ".ds-steps { list-style: none; margin: 0; padding: 0; counter-reset: s; font: 650 1.05rem 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; color: #17171c; } .ds-steps li { position: relative; padding: 0.25rem 0 1.5rem 3rem; counter-increment: s; } .ds-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid #e3e3e8; background: #fff; color: #5b5b66; font-size: 0.85rem; } .ds-steps li.current::before { border-color: #5b3cc4; color: #5b3cc4; background: rgb(91 60 196 / 0.09); } .ds-steps li.done::before { content: '\\2713'; background: #5b3cc4; border-color: #5b3cc4; color: #fff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Runner Log",
+    "overview": "The site reads like a good GitHub Actions run: honest, sequential, and terse. Every visual earns its place the way a log line does. Real, copyable code is the main imagery, and the job summary a visitor will see in their own run is the proof. Chrome stays quiet so the code can be read, and the single violet accent marks what to act on next. Density is moderate. Sections breathe (6rem vertical rhythm) and type does the hierarchy work, while code panels stay full-width and readable. Interactive elements are tactile and confident: they respond to hover and press with visible depth and motion, while static surfaces stay flat. Light and dark themes are equal citizens. The site follows the system setting, and a manual toggle stores an explicit choice.",
+    "keyCharacteristics": [
+      "Code as hero imagery, highlighted at build time, always copyable.",
+      "One accent, Compiler Violet, reserved for action and current state.",
+      "Flat surfaces at rest; depth belongs to code panels and to interaction.",
+      "Real sequence shown honestly (numbered steps, step-to-step flow), never decorative numbering.",
+      "No Node, no client framework: native CSS custom properties and a small vanilla script."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "Compiler Violet is the only accent. Green and red appear only for real run outcomes and validation, never for decoration.", "section": "colors" },
+      { "name": "The Twin Theme Rule", "body": "Every color token has a light and a night value. A component is not done until it has been checked in both themes.", "section": "colors" },
+      { "name": "The Literal Code Rule", "body": "Code ligatures are disabled everywhere (font-variant-ligatures: none). << must read as two characters because visitors copy it.", "section": "typography" },
+      { "name": "The No Eyebrow Rule", "body": "Section headlines stand alone. No small uppercase labels above them.", "section": "typography" },
+      { "name": "The Earned Depth Rule", "body": "A shadow means \"this is the artifact\" or \"this responds to you.\" Static containers never get one.", "section": "elevation" },
+      { "name": "The Press Rule", "body": "Buttons acknowledge a press with translateY(1px) scale(0.98) on :active. Interactive elements always show a visible response to hover and press.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do source every snippet from a tested sample or site/snippets and render it through the build-time highlighter.",
+      "Do use Compiler Violet only for actions, focus, and current state.",
+      "Do give every interactive element a visible hover and press response, and gate motion behind prefers-reduced-motion: no-preference.",
+      "Do verify every change in both light and night themes and at 1024px and 768px breakpoints.",
+      "Do use Phosphor icons only."
+    ],
+    "donts": [
+      "Don't add Node, a JS framework, or client-side syntax highlighting.",
+      "Don't use eyebrows, decorative section numbers, gradient text, or glows.",
+      "Don't add shadows to static containers or wrap sections in cards.",
+      "Don't enable code ligatures.",
+      "Don't introduce a second accent color or use green and red decoratively.",
+      "Don't imply Microsoft or GitHub authorship through logos, badges, or wording."
+    ]
+  }
+}
