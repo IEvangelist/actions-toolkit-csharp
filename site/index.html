@@ -40,8 +40,8 @@
           <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
           <p class="lede">The whole Actions toolkit, typed, in a <code>run</code> block. No project, no JavaScript, no bash.</p>
           <div class="cta-row">
-            <button class="btn btn-primary" type="button" data-copy-target="#quick-start">{{icon copy-16}}{{icon check-16}}<span>Copy workflow</span></button>
-            <a class="btn btn-ghost" href="#run">Run it in your repo</a>
+            <a class="btn btn-primary" href="#run">Run it in your repo</a>
+            <a class="btn btn-ghost" href="#recipes">Browse recipes</a>
           </div>
         </div>
         <div class="hero-demo">
@@ -56,7 +56,7 @@
               <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{{icon sync-16}}</button>
             </div>
             <div class="run-result-body">
-              <pre class="run-log"><code><span class="log-line run-warning">Warning: This PR changes 734 lines. Consider splitting it up.</span></code></pre>
+              <pre class="run-log"><code><span class="log-line run-warning">{{icon alert-16}}<span>This PR changes 734 lines. Consider splitting it up.</span></span></code></pre>
               <div class="run-summary">
                 <span class="run-summary-label">{{icon checklist-16}}Job summary</span>
                 <p class="summary-title">12 files, 734 lines changed</p>
@@ -67,8 +67,6 @@
         </div>
       </div>
     </section>
-    <div id="starter-workflow" hidden>{{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}</div>
-
     <section class="section section-wash" id="run">
       <div class="wrap run-grid">
         <div>
@@ -129,17 +127,9 @@
           </dl>
         </div>
         <figure class="summary-preview">
-          <figcaption>What you'll see on the run page <span class="muted">(example)</span></figcaption>
-          <div class="summary-card">
-            <div class="summary-head">{{icon check-circle-fill-16}}<span>hello summary</span></div>
-            <div class="summary-body">
-              <h3>Hello from C#</h3>
-              <p>Run #42 of <code>octocat/hello</code> at <code>1f0c2e7</code>.</p>
-            </div>
-          </div>
-          <div class="log" role="img" aria-label="Step log output">
-            <span class="log-step">Run inline C#</span>
-            <span>Hello from C#, octocat!</span>
+          <figcaption>The file GitHub opens for you</figcaption>
+          <div id="starter-workflow">
+            {{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}
           </div>
         </figure>
       </div>
@@ -174,7 +164,7 @@
         <h2>Real jobs, in a page of C#.</h2>
         <p class="section-lede">Each recipe is one file. Drop it in <code>.github/scripts</code> and run it with <code>dotnet run --file</code>.</p>
         <div class="explorer" data-tabs>
-          <div class="tablist" role="tablist" aria-label="Recipes" aria-orientation="vertical">
+          <div class="tablist" role="tablist" aria-label="Recipes">
             <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="true">Test report</button>
             <button role="tab" id="tab-pr" aria-controls="panel-pr" aria-selected="false">PR comment</button>
             <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Release notes</button>
@@ -185,22 +175,27 @@
           <div class="panel" role="tabpanel" id="panel-tests" aria-labelledby="tab-tests">
             <p>Turn test failures into annotations on the run page and a pass/fail summary. <span class="chips"><code>Exec</code><code>Core</code></span></p>
             {{code csharp site/recipes/test-report.cs ".github/scripts/test-report.cs"}}
+            <p class="recipe-wire">{{icon workflow-16}}<span>Run it with <code>dotnet run --file .github/scripts/test-report.cs</code>. Needs <code>contents: read</code>.</span></p>
           </div>
           <div class="panel" role="tabpanel" id="panel-pr" aria-labelledby="tab-pr" hidden>
             <p>Comment on a pull request with every file it changes. <span class="chips"><code>Exec</code><code>GitHubApi</code></span></p>
             {{code csharp site/recipes/pr-comment.cs ".github/scripts/pr-comment.cs"}}
+            <p class="recipe-wire">{{icon workflow-16}}<span>Run it with <code>dotnet run --file .github/scripts/pr-comment.cs</code>. Needs <code>pull-requests: write</code> and <code>GITHUB_TOKEN</code>.</span></p>
           </div>
           <div class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
             <p>Group conventional commits since the last tag into release notes. <span class="chips"><code>Exec</code><code>Core</code></span></p>
             {{code csharp site/recipes/release-notes.cs ".github/scripts/release-notes.cs"}}
+            <p class="recipe-wire">{{icon workflow-16}}<span>Run it with <code>dotnet run --file .github/scripts/release-notes.cs</code>. Needs <code>contents: read</code> and checkout with <code>fetch-depth: 0</code>.</span></p>
           </div>
           <div class="panel" role="tabpanel" id="panel-size" aria-labelledby="tab-size" hidden>
             <p>Fail the build when the published app outgrows its budget. <span class="chips"><code>Exec</code><code>Core</code></span></p>
             {{code csharp site/recipes/size-budget.cs ".github/scripts/size-budget.cs"}}
+            <p class="recipe-wire">{{icon workflow-16}}<span>Run it with <code>dotnet run --file .github/scripts/size-budget.cs</code>. Needs <code>contents: read</code>.</span></p>
           </div>
           <div class="panel" role="tabpanel" id="panel-attest" aria-labelledby="tab-attest" hidden>
             <p>Sign build provenance for a binary with the job's OIDC identity. <span class="chips"><code>Attest</code><code>Core</code></span></p>
             {{code csharp site/recipes/attest.cs ".github/scripts/attest.cs"}}
+            <p class="recipe-wire">{{icon workflow-16}}<span>Run it with <code>dotnet run --file .github/scripts/attest.cs</code>. Needs <code>id-token: write</code>, <code>attestations: write</code> and <code>GITHUB_TOKEN</code>.</span></p>
           </div>
         </div>
         <a class="text-link" href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">Every toolkit module, with tested samples{{icon link-external-16}}</a>

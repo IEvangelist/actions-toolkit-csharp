@@ -175,6 +175,7 @@ A cool zinc neutral world with a single violet signal that echoes C# and .NET wi
 ### Semantic
 - **Run Success**: only for real success state (the job summary check, the Copied confirmation).
 - **Run Failure**: only for validation errors and invalid inputs.
+- **Run Warning** (`#9a6700` light / `#d29922` night): only for warning annotations in run previews, mirroring GitHub.
 
 ### Violet Wash
 - **Violet Wash / Violet Wash Night**: the background of the one region violet owns, the "See it run in your own repo" band where the primary form lives. Inside it, hairlines and secondary text remap to violet-derived values (**Violet Wash Border**, **Violet Wash Ink Muted**) instead of generic grey, so the band reads as one tinted material. Secondary text stays at 7:1 or better in both themes.
@@ -220,7 +221,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 
 A single centered column, `min(1200px, 100% - 3rem)`, with sections separated by 6rem (4rem under 768px). Sections alternate between paper and surface bands with hairline borders to mark rhythm. The page uses no cards for that.
 
-Two-column compositions use asymmetric fractional grids. The hero stacks a full-width headline over a lede and right-aligned CTAs, then a 2fr/1fr row: one canonical workflow (a PR size check) with its YAML scaffolding dimmed so the C# reads first, beside a sticky example-run card (warning annotation over the job summary). Code blocks never scroll: long lines wrap, and copy takes the original text. Tabs wrap rather than scroll on narrow screens. Onboarding is 6fr/5fr (steps / sticky summary preview). The module explorer is a 240px vertical tablist beside the panel. The file-based comparison is code, arrow, code.
+Two-column compositions use asymmetric fractional grids. The hero stacks a full-width headline over a lede and right-aligned CTAs, then a 2fr/1fr row: one canonical workflow (a PR size check) with its YAML scaffolding dimmed so the C# reads first, beside a sticky example-run card (warning annotation over the job summary). Code blocks never scroll: long lines wrap, and copy takes the original text. Tabs wrap rather than scroll on narrow screens. Onboarding is 6fr/5fr (steps / sticky summary preview). The recipe explorer is a wrapping tab row above full-width code; each recipe ends with the exact run command and permissions it needs. The onboarding column shows the actual workflow file GitHub will open. The file-based comparison is code, arrow, code.
 
 Below 1024px every grid collapses to one column, the nav links hide, and the tablist becomes a horizontally scrolling row. Below 768px the flow and comparison stack vertically, with arrows rotated downward.
 
