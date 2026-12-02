@@ -45,10 +45,13 @@
           </div>
         </div>
         <div class="hero-demo" data-tabs data-carousel>
+          <div class="hero-tabs-row">
           <div class="tablist hero-tabs" role="tablist" aria-label="Example workflows">
             <button role="tab" id="ex-size-tab" aria-controls="ex-size" aria-selected="true"><span class="tab-outcome tab-warn">{% icon "alert-16" %}</span>Review PR size<span class="tab-progress" aria-hidden="true"></span></button>
             <button role="tab" id="ex-notes-tab" aria-controls="ex-notes" aria-selected="false"><span class="tab-outcome tab-ok">{% icon "check-circle-fill-16" %}</span>Draft release notes<span class="tab-progress" aria-hidden="true"></span></button>
             <button role="tab" id="ex-budget-tab" aria-controls="ex-budget" aria-selected="false"><span class="tab-outcome tab-fail">{% icon "x-circle-fill-16" %}</span>Enforce a size budget<span class="tab-progress" aria-hidden="true"></span></button>
+          </div>
+            <button class="hero-pause" type="button" aria-pressed="false" aria-label="Pause the examples">{% icon "pause-16" %}{% icon "triangle-right-16" %}<span class="pause-label" aria-hidden="true">Pause</span><span class="play-label" aria-hidden="true">Play</span></button>
           </div>
           <div class="hero-slides" id="quick-start" data-workflow>
             <div class="hero-slide" role="tabpanel" id="ex-size" aria-labelledby="ex-size-tab">

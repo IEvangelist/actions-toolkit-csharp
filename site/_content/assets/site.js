@@ -161,28 +161,62 @@ if (tryRoot) {
   actionsLink.addEventListener("click", () => setStep(steps.length));
 }
 
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+// The hero's pause button holds every part of its story: waits stop counting, typing stops between characters,
+// and running animations freeze where they are. The choice is remembered.
+const hold = {
+  on: localStorage.getItem("hero-paused") === "1",
+  waiters: [],
+  animations: new Set(),
+  gate() {
+    return this.on ? new Promise(resolve => this.waiters.push(resolve)) : Promise.resolve();
+  },
+  track(animation) {
+    this.animations.add(animation);
+    animation.finished.finally(() => this.animations.delete(animation)).catch(() => {});
+    if (this.on) animation.pause();
+    return animation;
+  },
+  set(on) {
+    this.on = on;
+    localStorage.setItem("hero-paused", on ? "1" : "0");
+    for (const animation of this.animations) on ? animation.pause() : animation.play();
+    if (!on) this.waiters.splice(0).forEach(resolve => resolve());
+  },
+};
+const wait = async ms => {
+  for (let left = ms; left > 0; left -= 50) {
+    await hold.gate();
+    await new Promise(resolve => setTimeout(resolve, Math.min(50, left)));
+  }
+};
+const animate = (element, keyframes, options) => hold.track(element.animate(keyframes, options));
+
 // Each hero example run plays like a real one: spinner, streamed output, status, then the summary.
 // Markup ships in its finished state, so content stays visible if this never runs.
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const createReplay = runResult => {
-  if (!("animate" in Element.prototype)) return () => {};
+  if (!("animate" in Element.prototype)) return () => Promise.resolve();
   const status = runResult.querySelector(".run-status");
   const line = runResult.querySelector(".log-line");
   const summary = runResult.querySelector(".run-summary");
-  const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
   let playing = [];
   let generation = 0;
 
   const play = (element, keyframes, options) => {
-    const animation = element.animate(keyframes, { fill: "both", ...options });
+    const animation = animate(element, keyframes, { fill: "both", ...options });
     playing.push(animation);
     return animation.finished;
   };
 
-  return async () => {
+  // instant: show the finished run without playing it.
+  return async ({ instant = false } = {}) => {
     const current = ++generation;
     playing.forEach(animation => animation.cancel());
     playing = [];
+    status.classList.remove("is-running");
+    if (instant) return;
     const still = () => current === generation;
     const hidden = [{ opacity: 0 }, { opacity: 0 }];
 
@@ -191,12 +225,12 @@ const createReplay = runResult => {
     play(summary, hidden, { duration: 1 });
 
     try {
-      await new Promise(resolve => setTimeout(resolve, reduceMotion.matches ? 300 : 700));
+      await wait(reduceMotion.matches ? 300 : 700);
       if (!still()) return;
       if (reduceMotion.matches) {
         status.classList.remove("is-running");
         play(line, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-        play(summary, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        await play(summary, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
         return;
       }
 
@@ -218,40 +252,36 @@ const replays = new Map();
 for (const runResult of document.querySelectorAll(".run-result")) {
   const replay = createReplay(runResult);
   replays.set(runResult, replay);
-  runResult.querySelector(".run-replay")?.addEventListener("click", replay);
+  runResult.querySelector(".run-replay")?.addEventListener("click", () => replay());
 }
 
-// Folds and unfolds collapsed code: the lines shrink away while the "collapsed lines" bar grows in, and back.
+// Folds and unfolds collapsed code: the lines shrink away while the summary bar grows in, and back.
 const foldEase = "cubic-bezier(0.65, 0, 0.35, 1)";
-const setFolded = async (details, folded) => {
+const setFolded = async (details, folded, { instant = false } = {}) => {
   const body = details.querySelector(".collapse-body");
   const summary = details.querySelector("summary");
-  if (!body || reduceMotion.matches || !("animate" in Element.prototype)) {
+  details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+  if (instant || !body || reduceMotion.matches || !("animate" in Element.prototype)) {
     details.open = !folded;
     return;
   }
-  details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
   if (folded) {
     const height = body.offsetHeight;
     const summaryHeight = summary.offsetHeight;
     await Promise.all([
-      body.animate(
+      animate(body,
         [{ height: `${height}px`, opacity: 1, filter: "blur(0)" }, { height: "0px", opacity: 0, filter: "blur(2px)" }],
-        { duration: 700, easing: foldEase },
-      ).finished,
-      summary.animate(
+        { duration: 700, easing: foldEase }).finished,
+      animate(summary,
         [{ height: "0px", opacity: 0, marginBlock: "0px" }, { height: `${summaryHeight}px`, opacity: 1 }],
-        { duration: 700, easing: foldEase },
-      ).finished,
+        { duration: 700, easing: foldEase }).finished,
     ]).catch(() => {});
     details.open = false;
   } else {
     details.open = true;
     const height = body.scrollHeight;
-    await body.animate(
-      [{ height: "0px", opacity: 0 }, { height: `${height}px`, opacity: 1 }],
-      { duration: 550, easing: foldEase },
-    ).finished.catch(() => {});
+    await animate(body, [{ height: "0px", opacity: 0 }, { height: `${height}px`, opacity: 1 }], { duration: 550, easing: foldEase })
+      .finished.catch(() => {});
   }
 };
 for (const details of document.querySelectorAll(".code-collapse")) {
@@ -260,15 +290,16 @@ for (const details of document.querySelectorAll(".code-collapse")) {
     setFolded(details, details.open);
   });
 }
-// The hero cycles through its examples. Each one types its workflow, folds the YAML before the C# step into a
-// "collapsed lines" bar, then plays its example run; only then does the tab's progress bar start timing it.
-// Hovering, focusing or scrolling away pauses; choosing an example yourself stops the cycle. Reduced motion never
-// cycles or types.
+
+// The hero cycles through its examples. Each one types its workflow, folds the YAML before the C# step, and tells
+// the story beside it: committed, triggered, then the run. Only then does the tab's progress bar start timing it.
+// Hovering, focusing or scrolling away pauses the timer; the pause button holds everything; choosing an example
+// yourself stops the cycle. Reduced motion never cycles or types.
 const carousel = document.querySelector("[data-carousel]");
 if (carousel) {
   const tabs = [...carousel.querySelectorAll('[role="tab"]')];
+  const pauseButton = carousel.querySelector(".hero-pause");
   const panelOf = tab => document.getElementById(tab.getAttribute("aria-controls"));
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const pauses = new Set();
   const pause = (reason, paused) => {
     paused ? pauses.add(reason) : pauses.delete(reason);
@@ -282,6 +313,7 @@ if (carousel) {
     lines.forEach(line => line.classList.remove("is-typed"));
     figure.classList.add("is-typing");
     for (const line of lines) {
+      await hold.gate();
       if (!still()) return false;
       line.classList.add("is-typed");
       const chars = line.textContent.trim().length;
@@ -290,9 +322,8 @@ if (carousel) {
         continue;
       }
       range.selectNodeContents(line);
-      const box = line.getBoundingClientRect();
-      const end = Math.max(0, box.right - range.getBoundingClientRect().right);
-      await line.animate(
+      const end = Math.max(0, line.getBoundingClientRect().right - range.getBoundingClientRect().right);
+      await animate(line,
         [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: `inset(0 ${end}px 0 0)` }],
         { duration: Math.min(160, 20 + chars * 3), easing: `steps(${Math.min(chars, 30)}, end)` },
       ).finished.catch(() => {});
@@ -309,42 +340,57 @@ if (carousel) {
     const figure = panel.querySelector(".code");
     const details = figure.querySelector(".code-collapse");
     const run = panel.querySelector(".run-result");
-    carousel.classList.remove("is-ready");
-
-    // The activity beside the code tells the story: committed, then triggered, then the run.
-    const [committed, triggered, running] = ["commit", "trigger", "run"].map(name => panel.querySelector(`.tl-event[data-event="${name}"]`));
+    const events = ["commit", "trigger", "run"].map(name => panel.querySelector(`.tl-event[data-event="${name}"]`));
+    const [committed, triggered, running] = events;
     const reveal = event => {
       if (!event) return Promise.resolve();
       event.classList.remove("is-pending");
-      return event.animate(
+      return animate(event,
         [{ opacity: 0, transform: "translateY(10px) scale(0.98)" }, { opacity: 1, transform: "none" }],
-        { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
-      ).finished.catch(() => {});
+        { duration: 450, easing: ease }).finished.catch(() => {});
     };
+    carousel.classList.remove("is-ready");
 
-    if (!reduceMotion.matches) {
-      [committed, triggered, running].forEach(event => event?.classList.add("is-pending"));
-      run.classList.add("is-pending");
-      if (details) {
-        details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
-        details.open = true;
-      }
-      if (!await typeIn(figure, still)) return;
-      await reveal(committed);
-      // Give readers a moment with the whole workflow before folding the scaffolding away.
-      await wait(2000);
-      if (!still()) return;
-      if (details) await setFolded(details, true);
-      if (!still()) return;
-      await reveal(triggered);
-      await wait(700);
-      if (!still()) return;
-      await reveal(running);
+    // Held or reduced motion: show the example finished, folded, with its whole story.
+    if (hold.on || reduceMotion.matches) {
+      figure.classList.remove("is-typing");
+      events.forEach(event => event?.classList.remove("is-pending"));
       run.classList.remove("is-pending");
+      if (details) setFolded(details, true, { instant: true });
+      await replays.get(run)?.({ instant: hold.on });
+      if (still()) carousel.classList.add("is-ready");
+      return;
     }
+
+    events.forEach(event => event?.classList.add("is-pending"));
+    run.classList.add("is-pending");
+    if (details) setFolded(details, false, { instant: true });
+    if (!await typeIn(figure, still)) return;
+    await reveal(committed);
+    // Give readers a moment with the whole workflow before folding the scaffolding away.
+    await wait(2000);
+    if (!still()) return;
+    if (details) await setFolded(details, true);
+    if (!still()) return;
+    await reveal(triggered);
+    await wait(700);
+    if (!still()) return;
+    await reveal(running);
+    run.classList.remove("is-pending");
     await replays.get(run)?.();
     if (still()) carousel.classList.add("is-ready");
   };
+
+  const setHeld = on => {
+    hold.set(on);
+    pause("held", on);
+    pauseButton.setAttribute("aria-pressed", String(on));
+    const label = on ? "Play the examples" : "Pause the examples";
+    pauseButton.setAttribute("aria-label", label);
+  };
+  pauseButton.addEventListener("click", () => setHeld(!hold.on));
+  pauseButton.hidden = reduceMotion.matches;
+  setHeld(hold.on);
 
   carousel.addEventListener("tabselect", event => {
     if (event.detail.user) carousel.classList.remove("is-autoplay");
@@ -357,7 +403,9 @@ if (carousel) {
   });
   carousel.addEventListener("pointerenter", () => pause("hover", true));
   carousel.addEventListener("pointerleave", () => pause("hover", false));
-  carousel.addEventListener("focusin", () => pause("focus", true));
+  carousel.addEventListener("focusin", event => {
+    if (event.target !== pauseButton) pause("focus", true);
+  });
   carousel.addEventListener("focusout", event => {
     if (!carousel.contains(event.relatedTarget)) pause("focus", false);
   });

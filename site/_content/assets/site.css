@@ -576,3 +576,17 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .code-collapse > summary > .collapse-closed { min-width: 0; }
 .collapse-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .collapse-count { color: var(--text); font-weight: 600; }
+/* The hero's tab row carries a pause button at its end. */
+.hero-tabs-row { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); }
+.hero-tabs-row .hero-tabs { flex: 1; border-bottom: 0; }
+.hero-pause {
+  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; height: 30px; padding: 0 0.7rem 0 0.55rem;
+  border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--muted); font: 500 0.85rem/1 var(--font-sans); cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.hero-pause:hover { color: var(--text); border-color: var(--muted); background: var(--surface); }
+.hero-pause:active { transform: scale(0.96); }
+.hero-pause .icon-triangle-right, .hero-pause .play-label,
+.hero-pause[aria-pressed="true"] .icon-pause, .hero-pause[aria-pressed="true"] .pause-label { display: none; }
+.hero-pause[aria-pressed="true"] .icon-triangle-right, .hero-pause[aria-pressed="true"] .play-label { display: inline; }
+.hero-pause[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
