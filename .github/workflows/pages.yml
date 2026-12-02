@@ -1,0 +1,76 @@
+name: pages
+
+# Builds the landing site (site/, a Douze project) and deploys it to GitHub Pages:
+# https://ievangelist.github.io/actions-toolkit-csharp/
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push supersedes a queued one, but never cancels one in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DOUZE_VERSION: '0.5.3'
+  DOUZE_SHA256: 'f0593f84b49d99e709e9c3f94ae6249f94561cb93c12d3212f999cf1885f436b'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # Douze ships as a self-contained binary; pin the exact release and verify its checksum.
+      - name: Install Douze ${{ env.DOUZE_VERSION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="douze-${DOUZE_VERSION}-linux-x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/sebastienros/douze/releases/download/v${DOUZE_VERSION}/${archive}"
+          echo "${DOUZE_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/douze"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/douze"
+          douze="$(find "$RUNNER_TEMP/douze" -type f -name douze | head -n 1)"
+          chmod +x "$douze"
+          echo "$(dirname "$douze")" >> "$GITHUB_PATH"
+
+      # site_url comes from Pages itself, so canonical, Open Graph and sitemap URLs follow a custom domain too.
+      - name: Build site
+        shell: bash
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: douze -s site --var "commit=${GITHUB_SHA}" --var "site_url=${SITE_URL%/}/"
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: artifacts/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
