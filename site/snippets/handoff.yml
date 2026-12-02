@@ -1,16 +1,29 @@
-steps:
-  - id: producer
-    shell: dotnet run --file {0}
-    run: |
-      #:sdk ActionsToolkit.Sdk
+name: Handoff
+on: push
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
 
-      await Core.SetOutputAsync("message", "Hello from step one");
+      - name: Produce a message
+        id: producer
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk
 
-  - shell: dotnet run --file {0}
-    env:
-      INPUT_MESSAGE: ${{ steps.producer.outputs.message }}
-    run: |
-      #:sdk ActionsToolkit.Sdk
+          await Core.SetOutputAsync("message", "Hello from step one");
 
-      var message = Core.GetInput("message", required: true);
-      Core.Info($"Step two received: {message}");
+      - name: Consume it
+        shell: dotnet run --file {0}
+        env:
+          INPUT_MESSAGE: ${{ steps.producer.outputs.message }}
+        run: |
+          #:sdk ActionsToolkit.Sdk
+
+          var message = Core.GetInput("message", required: true);
+          Core.Info($"Step two received: {message}");

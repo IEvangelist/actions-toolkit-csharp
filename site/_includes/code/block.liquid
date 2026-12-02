@@ -13,7 +13,7 @@
 {%- for row in code.rows -%}
 {%- if row.section %}<details class="code-collapse"><summary><span class="collapse-closed">{% include "icons/unfold-16.svg" %}<span class="collapse-text"><span class="collapse-count">{{ row.lines.size }} lines</span>{% if code.options.folded %}<span class="collapse-sep" aria-hidden="true"> · </span>{{ code.options.folded }}{% else %} collapsed{% endif %}</span></span><span class="collapse-open">{% include "icons/fold-16.svg" %}Collapse {{ row.lines.size }} lines</span></summary><span class="collapse-body">{% endif -%}
 {%- for line in row.lines -%}
-<span class="ln"{% if line.label %} data-mark="{{ line.label }}"{% endif %}>{{ line.html }}</span>
+<span class="ln" style="--indent: {{ line.indent | default: 0 }}"{% if line.label %} data-mark="{{ line.label }}"{% endif %}>{{ line.html }}</span>
 {%- endfor -%}
 {%- if row.section %}</span></details>{% endif -%}
 {%- endfor -%}

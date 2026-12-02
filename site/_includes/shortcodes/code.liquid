@@ -55,7 +55,7 @@ args: [path]
   {%- assign probe = "|" | append: mark | append: "|" -%}
   {%- unless used_marks contains probe -%}{%- error "code mark not found in " | append: path | append: ": " | append: mark -%}{%- endunless -%}
 {%- endfor -%}
-{%- assign meta = 'title="' | append: title | append: '"' | append: mark_meta -%}
+{%- assign meta = 'title="' | append: title | append: '" wrap hangingIndent=2' | append: mark_meta -%}
 {%- if fold and collapse_end > 1 -%}{%- assign meta = meta | append: " collapse={1-" | append: collapse_end | append: "}" -%}{%- endif -%}
 {%- if folded -%}{%- assign meta = meta | append: ' folded="' | append: folded | append: '"' -%}{%- endif -%}
 <pre data-lang="{{ lang }}" data-meta="{{ meta }}"><code class="language-{{ lang }}">{{ text | raw }}</code></pre>

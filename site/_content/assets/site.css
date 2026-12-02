@@ -254,10 +254,15 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .copy.copied { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
 /* Code never scrolls: long lines wrap; copy still takes the original text. */
 .code pre code { display: block; }
-.ln { display: block; min-height: 1.6em; }
+/* Wrapped lines hang two characters inside their own indentation instead of snapping back to column 0.
+   --pad is the gutter a context adds (marks, collapsed sections); --indent comes from the highlighter per line (leading spaces plus a 2-character hang). */
+.ln {
+  display: block; min-height: 1.6em; --pad: 0px; --hang: calc(var(--indent, 0) * 1ch);
+  padding-left: calc(var(--pad) + var(--hang)); text-indent: calc(-1 * var(--hang));
+}
 .code.has-marks pre { padding-left: 2.75rem; }
 .ln[data-mark] {
-  position: relative; margin: 0 -1.1rem 0 -2.75rem; padding: 0 1.1rem 0 2.75rem;
+  position: relative; margin: 0 -1.1rem 0 -2.75rem; padding-right: 1.1rem; --pad: 2.75rem;
   background: var(--accent-soft); transition: background 0.25s var(--ease);
 }
 .ln[data-mark]::before {
@@ -278,7 +283,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
   content: attr(data-mark); position: absolute; left: 1rem; top: 0.85rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); font: 600 0.85rem/1.5rem var(--font-sans); text-align: center; font-variant-numeric: tabular-nums;
 }
-.handoff-notes li:hover, .handoff-notes li:focus-visible { background: var(--accent-soft); }
+.handoff-notes li:hover, .handoff-notes li:focus-visible, .handoff-notes li.is-active { background: var(--accent-soft); }
 .handoff-notes strong { font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
 .handoff-notes span { color: var(--muted); }
 .code pre { margin: 0; padding: 1rem 1.1rem 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.95rem/1.6 var(--font-mono); tab-size: 4; }
@@ -541,7 +546,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .code-collapse > summary > span { display: inline-flex; align-items: center; gap: 0.6rem; }
 .code-collapse .collapse-open, .code-collapse[open] .collapse-closed { display: none; }
 .code-collapse[open] .collapse-open { display: inline-flex; }
-.code-collapse .ln { padding: 0 1.1rem; }
+.code-collapse .ln { padding-right: 1.1rem; --pad: 1.1rem; }
 .collapse-body { display: block; overflow: hidden; }
 /* While the hero types its workflow, the section stays open with no bar; lines appear as they are typed. */
 .is-typing .code-collapse > summary { display: none; }
@@ -601,3 +606,17 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .primer-more a { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--accent); font-weight: 600; text-decoration: none; }
 .primer-more a:hover { text-decoration: underline; }
 .primer-more a .icon { width: 0.85em; height: 0.85em; }
+
+/* Step outputs: the notes column ends with what step two actually logs. */
+.handoff-side { display: grid; gap: 1.25rem; align-content: center; min-width: 0; }
+.handoff-result { margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.handoff-result figcaption { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--border); font-size: 0.925rem; font-weight: 600; }
+.handoff-result figcaption .icon { color: var(--ok); }
+.handoff-result figcaption .muted { font-size: 0.85rem; font-weight: 400; }
+.handoff-result .run-log { margin: 0; padding: 0.8rem 0.9rem; background: var(--code-bg); font: 0.95rem/1.6 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* With a mark gutter, a collapsed section still spans the whole panel and its lines keep the gutter. */
+.code.has-marks .code-collapse { margin-left: -2.75rem; }
+.code.has-marks .code-collapse > summary { padding-left: 2.75rem; }
+.code.has-marks .code-collapse .ln { --pad: 2.75rem; }
+.ln[data-mark] { cursor: default; }
+.ln[data-mark]::before { text-indent: 0; }

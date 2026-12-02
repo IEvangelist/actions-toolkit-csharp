@@ -449,13 +449,18 @@ if (carousel) {
   if (!reduceMotion.matches) carousel.classList.add("is-autoplay");
   setTimeout(() => show(tabs.find(tab => tab.getAttribute("aria-selected") === "true") ?? tabs[0]), 400);
 }
-// Handoff notes light up their numbered line in the code on hover or focus.
+// Handoff notes and their numbered lines light each other up on hover or focus, in either direction.
 for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
   const line = note.closest(".handoff")?.querySelector(`.ln[data-mark="${note.dataset.mark}"]`);
   if (!line) continue;
-  const toggle = on => () => line.classList.toggle("is-active", on);
-  note.addEventListener("mouseenter", toggle(true));
-  note.addEventListener("mouseleave", toggle(false));
+  const toggle = on => () => {
+    line.classList.toggle("is-active", on);
+    note.classList.toggle("is-active", on);
+  };
+  for (const target of [note, line]) {
+    target.addEventListener("mouseenter", toggle(true));
+    target.addEventListener("mouseleave", toggle(false));
+  }
   note.addEventListener("focusin", toggle(true));
   note.addEventListener("focusout", toggle(false));
 }

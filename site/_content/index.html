@@ -212,7 +212,8 @@
         <h2>Pass values between C# steps.</h2>
         <p class="section-lede">Each step runs in its own process, so nothing in memory carries over. Values move through step outputs.</p>
         <div class="handoff">
-          {% code "snippets/handoff.yml", title: ".github/workflows/handoff.yml", marks: "SetOutputAsync|INPUT_MESSAGE|GetInput" %}
+          {% code "snippets/handoff.yml", title: ".github/workflows/handoff.yml", marks: "SetOutputAsync|INPUT_MESSAGE|GetInput", fold: true, folded: "Runs on push with read access, with .NET 11" %}
+          <div class="handoff-side">
           <ol class="handoff-notes">
             <li data-mark="1" tabindex="0">
               <strong>Step one sets an output.</strong>
@@ -227,6 +228,11 @@
               <span><code>Core.GetInput("message")</code> picks it up like any action input.</span>
             </li>
           </ol>
+          <figure class="handoff-result" aria-label="Example log of the second step">
+            <figcaption>{% icon "check-circle-fill-16" %}<span>Consume it</span><span class="muted">example log</span></figcaption>
+            <pre class="run-log"><code>Step two received: Hello from step one</code></pre>
+          </figure>
+          </div>
         </div>
       </div>
     </section>
