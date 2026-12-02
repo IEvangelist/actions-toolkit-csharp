@@ -1,0 +1,23 @@
+name: "Sample: Pass data between C# steps"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/setup-showcase
+      - id: producer
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          await Core.SetOutputAsync("answer", 42);
+      - shell: dotnet run --file {0}
+        env:
+          INPUT_ANSWER: ${{ steps.producer.outputs.answer }}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          var answer = int.Parse(Core.GetInput("answer", required: true));
+          Core.Info($"The previous C# step said {answer}.");

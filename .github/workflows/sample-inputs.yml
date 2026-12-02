@@ -1,0 +1,28 @@
+name: "Sample: Workflow inputs"
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who should we greet?
+        default: Octocat
+      excited:
+        description: Add some excitement?
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/setup-showcase
+      - shell: dotnet run --file {0}
+        env:
+          INPUT_NAME: ${{ inputs.name }}
+          INPUT_EXCITED: ${{ inputs.excited }}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          var name = Core.GetInput("name", required: true);
+          var punctuation = Core.GetBoolInput("excited") ? "!" : ".";
+          Core.Info($"Hello, {name}{punctuation}");

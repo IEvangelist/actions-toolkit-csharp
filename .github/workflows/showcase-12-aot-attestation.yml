@@ -46,9 +46,8 @@ jobs:
           # Script-defined action outputs are dynamic, unlike declared action metadata.
           INPUT_SHA256: ${{ fromJSON(toJSON(steps.attestation.outputs)).sha256 }}
           INPUT_MESSAGE: ${{ steps.native.outputs.message }}
-        shell: bash
+        shell: dotnet run --file {0}
         run: |
-          dotnet run - <<'CSHARP'
           #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
           using System.Security.Cryptography;
           var digest = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync("native/aot-app"))).ToLowerInvariant();
@@ -58,4 +57,3 @@ jobs:
           if (new FileInfo("attestation-verification.json").Length == 0)
               throw new InvalidOperationException("Missing independent provenance verification.");
           await Core.Summary.AddMarkdownHeading("Provenance verified").AddNewLine().AddRawMarkdown($"Native executable ran successfully; GitHub CLI verified signer identity and SHA-256 `{digest}`.", true).WriteAsync();
-          CSHARP

@@ -26,6 +26,11 @@ public static class Http
         return Create(factory => factory.CreateBearerTokenClient(token), userAgent);
     }
 
+    /// <summary>Creates a bearer-token client using the <c>GITHUB_TOKEN</c> environment variable.</summary>
+    /// <remarks>Actions does not set <c>GITHUB_TOKEN</c> automatically; map it with <c>env: GITHUB_TOKEN: ${{ github.token }}</c>.</remarks>
+    /// <exception cref="InvalidOperationException"><c>GITHUB_TOKEN</c> is missing or empty.</exception>
+    public static HttpScriptClient CreateBearerTokenClient() => CreateBearerTokenClient(GitHubToken.Get());
+
     /// <summary>Creates a client authenticated with an explicit personal access token.</summary>
     public static HttpScriptClient CreatePersonalAccessTokenClient(string pat, string? userAgent = "actions-toolkit-csharp")
     {

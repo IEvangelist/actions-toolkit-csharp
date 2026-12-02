@@ -19,9 +19,8 @@ jobs:
         env:
           INPUT_SDK: ${{ steps.producer.outputs.sdk }}
           INPUT_EXIT: ${{ steps.producer.outputs.negativeExit }}
-        shell: bash
+        shell: dotnet run --file {0}
         run: |
-          dotnet run - <<'CSHARP'
           #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
           if (!Core.GetInput("sdk", required: true).StartsWith("11.", StringComparison.Ordinal) ||
               Core.GetInput("exit", required: true) == "0")
@@ -30,4 +29,3 @@ jobs:
           if (tool.Stdout.Trim() != "CSharpPathReady")
               throw new InvalidOperationException("The built tool returned the wrong result.");
           Core.Info("The next C# step verified and executed the previous step's build.");
-          CSHARP

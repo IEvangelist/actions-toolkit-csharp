@@ -1,7 +1,7 @@
 # ActionsToolkit.Sdk
 
 An MSBuild SDK for GitHub Actions written in C#. Requires the .NET 11 SDK for
-the primary file-based and stdin experience.
+the primary file-based and inline workflow experience.
 
 ```csharp
 #:sdk ActionsToolkit.Sdk@<version>
@@ -11,8 +11,9 @@ await Core.SetOutputAsync("message", "Build complete");
 ```
 
 Replace `<version>` with the exact installed/published toolkit version, then run
-`dotnet run --file build.cs`. For stdin, pipe source to `dotnet run -` and include
-the exact version in its `#:sdk ActionsToolkit.Sdk@<version>` directive. This
+`dotnet run --file build.cs`. For inline workflow C#, use
+`shell: dotnet run --file {0}` and put the source directly in `run`. Inline and
+stdin scripts must include the exact version in `#:sdk ActionsToolkit.Sdk@<version>`. This
 SDK supplies all ten toolkit libraries and module aliases; it does not install
 the .NET SDK.
 
@@ -44,4 +45,4 @@ publishing opt-out. Custom JSON values require source-generated `JsonTypeInfo`.
 Third-party packages still need their own AOT compatibility.
 
 See the [showcase](../../samples/ActionsToolkit.Sdk.Sample/README.md) for host,
-stdin, Docker, and step-to-step examples.
+inline, Docker, and step-to-step examples.

@@ -24,6 +24,25 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: ./.github/actions/setup-showcase
+      - name: Produce an output with inline C#
+        id: inline
+        working-directory: .showcase
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          await Core.SetOutputAsync("message", "Inline C# shell ready");
+          await Core.SetOutputAsync("directory", Environment.CurrentDirectory);
+      - name: Read it in another inline C# step
+        working-directory: .showcase
+        env:
+          INPUT_MESSAGE: ${{ steps.inline.outputs.message }}
+          INPUT_DIRECTORY: ${{ steps.inline.outputs.directory }}
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          if (Core.GetInput("message", required: true) != "Inline C# shell ready" ||
+              Path.GetFileName(Core.GetInput("directory", required: true)) != ".showcase")
+              throw new InvalidOperationException("Inline C# shell handoff failed.");
       - name: Verify packaged C# consumers and stdin
         shell: pwsh
         run: ./eng/Test-SdkConsumers.ps1

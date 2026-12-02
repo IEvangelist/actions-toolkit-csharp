@@ -1,6 +1,7 @@
 // Copyright (c) David Pine. All rights reserved.
 // Licensed under the MIT License.
 
+using System.Security.Cryptography;
 using ActionsToolkit.Attest;
 using ActionsToolkit.Attest.Auth;
 using ActionsToolkit.Attest.Models;
@@ -44,6 +45,52 @@ public sealed class AttestScriptClient : IAttestService, IDisposable, IAsyncDisp
     public ValueTask<Attestation> AttestProvenanceAsync(AttestProvenanceOptions options,
         CancellationToken cancellationToken = default) =>
         _owner.Service.AttestProvenanceAsync(options, cancellationToken);
+
+    /// <summary>
+    /// Attests build provenance for files. Each file's name is its subject name, its SHA-256 digest is
+    /// computed, and the token comes from the <c>GITHUB_TOKEN</c> environment variable.
+    /// </summary>
+    /// <param name="paths">The files to attest.</param>
+    /// <exception cref="InvalidOperationException"><c>GITHUB_TOKEN</c> is missing or empty.</exception>
+    public ValueTask<Attestation> AttestProvenanceAsync(params string[] paths) =>
+        AttestProvenanceAsync(paths, CancellationToken.None);
+
+    /// <inheritdoc cref="AttestProvenanceAsync(string[])" />
+    /// <param name="paths">The files to attest.</param>
+    /// <param name="cancellationToken">Cancels hashing and attestation.</param>
+    public async ValueTask<Attestation> AttestProvenanceAsync(IEnumerable<string> paths,
+        CancellationToken cancellationToken = default)
+    {
+        var options = await CreateProvenanceOptionsAsync(paths, cancellationToken).ConfigureAwait(false);
+        return await _owner.Service.AttestProvenanceAsync(options, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async ValueTask<AttestProvenanceOptions> CreateProvenanceOptionsAsync(IEnumerable<string> paths,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        var files = paths.ToArray();
+        if (files.Length is 0)
+        {
+            throw new ArgumentException("At least one file path is required.", nameof(paths));
+        }
+
+        var token = GitHubToken.Get("'id-token: write' and 'attestations: write' permissions");
+        var subjects = new Subject[files.Length];
+        for (var index = 0; index < files.Length; index++)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(files[index], nameof(paths));
+            await using var stream = File.OpenRead(files[index]);
+            var digest = await SHA256.HashDataAsync(stream, cancellationToken).ConfigureAwait(false);
+            subjects[index] = new Subject
+            {
+                Name = Path.GetFileName(files[index]),
+                Digest = new Dictionary<string, string> { ["sha256"] = Convert.ToHexStringLower(digest) },
+            };
+        }
+
+        return new AttestProvenanceOptions { Token = token, Subjects = subjects };
+    }
 
     /// <summary>Disposes this module's service provider.</summary>
     public void Dispose() => _owner.Dispose();

@@ -1,0 +1,25 @@
+name: "Sample: Write a job summary"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: ./.github/actions/setup-showcase
+      - shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
+          await Core.Summary
+              .AddMarkdownHeading("Hello from C#")
+              .AddNewLine()
+              .AddRawMarkdown("""
+                  | Language | Runs in Actions |
+                  | --- | :---: |
+                  | **C#** | ✅ |
+                  """, true)
+              .AddNewLine()
+              .AddMarkdownList(["Inline code", "No project file", "Typed helpers"])
+              .WriteAsync();

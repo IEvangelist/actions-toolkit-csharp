@@ -3,13 +3,11 @@
 
 using System.Text.Json.Serialization;
 
-var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN")
-    ?? throw new InvalidOperationException("Supply GITHUB_TOKEN with contents:read.");
 var context = GitHubApi.Context;
-var client = GitHubApi.CreateClient(token);
+var client = GitHubApi.CreateClient();
 var repository = await client.Repos[context.Repo.Owner][context.Repo.Repo].GetAsync()
     ?? throw new InvalidOperationException("GitHub did not return repository data.");
-using var http = Http.CreateBearerTokenClient(token);
+using var http = Http.CreateBearerTokenClient();
 var server = Environment.GetEnvironmentVariable("GITHUB_API_URL") ?? "https://api.github.com";
 var response = await http.GetAsync($"{server}/repos/{context.Repo.Owner}/{context.Repo.Repo}",
     RepositoryJson.Default.RepositoryInfo);

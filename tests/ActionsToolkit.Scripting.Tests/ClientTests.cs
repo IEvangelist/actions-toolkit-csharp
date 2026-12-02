@@ -170,6 +170,51 @@ public sealed class ClientTests
         Assert.Throws<ArgumentException>(() => Http.CreatePersonalAccessTokenClient(" "));
     }
 
+    [Fact]
+    public async Task EnvironmentTokenOverloadsExplainMissingGitHubToken()
+    {
+        using var environment = new EnvironmentScope(new() { ["GITHUB_TOKEN"] = null });
+        using var directory = new TestDirectory();
+        var file = directory.CreateFile("app.bin", "content");
+
+        var api = Assert.Throws<InvalidOperationException>(() => GitHubApi.CreateClient());
+        var http = Assert.Throws<InvalidOperationException>(() => Http.CreateBearerTokenClient());
+        var attest = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await AttestScriptClient.CreateProvenanceOptionsAsync([file], CancellationToken.None));
+
+        Assert.All([api, http, attest], exception =>
+            Assert.Contains("GITHUB_TOKEN: ${{ github.token }}", exception.Message, StringComparison.Ordinal));
+        Assert.Contains("'id-token: write' and 'attestations: write'", attest.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EnvironmentTokenOverloadsUseGitHubToken()
+    {
+        using var environment = new EnvironmentScope(new() { ["GITHUB_TOKEN"] = "environment-token" });
+        using var directory = new TestDirectory();
+        var first = directory.CreateFile("app", "abc");
+        var second = directory.CreateFile("app.dll", "");
+
+        using var http = Http.CreateBearerTokenClient();
+        Assert.NotNull(GitHubApi.CreateClient());
+        var options = await AttestScriptClient.CreateProvenanceOptionsAsync([first, second], CancellationToken.None);
+
+        Assert.Equal("environment-token", options.Token);
+        Assert.Collection(options.Subjects!,
+            subject =>
+            {
+                Assert.Equal("app", subject.Name);
+                Assert.Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", subject.Digest["sha256"]);
+            },
+            subject =>
+            {
+                Assert.Equal("app.dll", subject.Name);
+                Assert.Equal("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", subject.Digest["sha256"]);
+            });
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+            await AttestScriptClient.CreateProvenanceOptionsAsync([], CancellationToken.None));
+    }
+
     private static async Task<List<string>> ReceiveRequestsAsync(TcpListener listener, int count,
         CancellationToken cancellationToken)
     {
