@@ -26,6 +26,14 @@ That means **the solution is the discovery mechanism**. Any test project
 that lives on disk but is not registered in the `.slnx` would be silently
 skipped by CI.
 
+The `*.Aot.Tests` projects are the exception to where they run: `build-and-test`
+filters them out, and the `aot-publish` workflow runs them on Linux, Windows and
+macOS after publishing every `AotConsumer` once. It sets
+`ACTIONS_TOOLKIT_AOT_PUBLISH_ROOT` so `AotPublishFixture` tests those binaries
+instead of publishing its own (ten concurrent Native AOT publishes made the
+build take half an hour). Locally, leave the variable unset and the fixture
+publishes as before.
+
 ## Adding a new test project
 
 When you add a new package (for example `ActionsToolkit.Foo`):

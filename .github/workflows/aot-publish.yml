@@ -190,6 +190,17 @@ jobs:
 
           echo "All ${#projects[@]} AOT consumer(s) published cleanly for $RID with no AOT/Trim diagnostics."
 
+      # The AOT consumer tests run here, against the binaries published above (the fixture reads them from
+      # ACTIONS_TOOLKIT_AOT_PUBLISH_ROOT instead of publishing its own). build-and-test leaves them out.
+      - name: Test AOT consumers against the published binaries
+        shell: bash
+        env:
+          ACTIONS_TOOLKIT_AOT_PUBLISH_ROOT: ${{ github.workspace }}/artifacts/publish
+        run: >-
+          dotnet test --configuration Release
+          --filter "FullyQualifiedName~.Aot.Tests"
+          ${{ runner.os == 'Windows' && '-m:1' || '' }}
+
       - name: Upload publish logs
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -42,6 +42,11 @@ public sealed class AotPublishFixture : IDisposable
         @"\b(IL2\d{3}|IL3\d{3})\b",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    /// <summary>
+    /// When set, the root of already-published consumers to test instead of publishing here.
+    /// </summary>
+    public const string PrebuiltRootVariable = "ACTIONS_TOOLKIT_AOT_PUBLISH_ROOT";
+
     private readonly string _publishDir;
 
     public AotPublishFixture()
@@ -74,14 +79,38 @@ public sealed class AotPublishFixture : IDisposable
         ExecutableName = executableName;
         Rid = RuntimeInformation.RuntimeIdentifier;
 
+        var binFileName = OperatingSystem.IsWindows()
+            ? $"{executableName}.exe"
+            : executableName;
+
+        // CI's aot-publish workflow publishes every consumer once, sequentially, and points the tests at those
+        // binaries (artifacts/publish/<consumer>/release_<rid>/). Publishing all ten again from parallel test
+        // fixtures took most of a half-hour build. A missing prebuilt binary is a hard failure, never a skip.
+        var prebuiltRoot = Environment.GetEnvironmentVariable(PrebuiltRootVariable);
+        if (!string.IsNullOrWhiteSpace(prebuiltRoot))
+        {
+            var prebuilt = Path.Combine(
+                prebuiltRoot,
+                Path.GetFileNameWithoutExtension(consumerProject),
+                $"release_{Rid}",
+                binFileName);
+
+            if (!File.Exists(prebuilt))
+            {
+                throw new InvalidOperationException(
+                    $"{PrebuiltRootVariable} is set, but no published binary exists at '{prebuilt}'.");
+            }
+
+            _publishDir = string.Empty;
+            NativeBinaryPath = prebuilt;
+            PublishSucceeded = true;
+            return;
+        }
+
         _publishDir = Path.Combine(
             Path.GetTempPath(),
             $"actions-toolkit-aot-{executableName}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_publishDir);
-
-        var binFileName = OperatingSystem.IsWindows()
-            ? $"{executableName}.exe"
-            : executableName;
         NativeBinaryPath = Path.Combine(_publishDir, binFileName);
 
         var (exitCode, stdout, stderr) = RunPublish(consumerProject, _publishDir, Rid);
