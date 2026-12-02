@@ -643,21 +643,22 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .tl-step.is-fail .step-status { color: var(--danger); }
 
 /* Time passes between committing a workflow and the event that triggers it. The rail between them is dashed the
-   whole way, and halfway down it stops at a bar, leaves a clear gap, and resumes from a second bar. A dotted leader
-   runs from that gap to "Later". From the trigger on, the run is one continuous moment, so its links stay solid. */
+   whole way, and halfway down it stops at a bar, leaves a clear gap, and resumes from a second bar. From the trigger on, the run is one continuous moment, so its links stay solid. */
 .tl-event[data-event="commit"]::after {
   bottom: 0; background: repeating-linear-gradient(to bottom, var(--border) 0 4px, transparent 4px 8px);
 }
 .tl-gap {
-  position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center;
+  position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: 0.75rem; align-items: center;
   min-height: 3rem; color: var(--muted); font-size: 0.85rem; transition: opacity 0.45s var(--ease);
 }
 .tl-gap::before {
   content: ""; position: absolute; left: calc(1rem - 1px); top: -0.9rem; bottom: -0.9rem; width: 2px;
   background: repeating-linear-gradient(to bottom, var(--border) 0 4px, transparent 4px 8px);
-  mask: linear-gradient(to bottom, var(--text) calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), var(--text) calc(50% + 7px));
+  mask: linear-gradient(to bottom, var(--text) calc(50% - 8px), transparent calc(50% - 8px) calc(50% + 8px), var(--text) calc(50% + 8px));
 }
-.tl-break { justify-self: center; width: 14px; height: 14px; border-block: 2px solid var(--muted); }
-.tl-gap-label { display: flex; align-items: center; gap: 0.6rem; }
-.tl-gap-label::before { content: ""; width: 1.4rem; border-top: 2px dotted var(--border); }
+.tl-break {
+  --dash: repeating-linear-gradient(to right, var(--border) 0 4px, transparent 4px 7px);
+  justify-self: center; width: 18px; height: 8px;
+  background: var(--dash) top / 100% 2px no-repeat, var(--dash) bottom / 100% 2px no-repeat;
+}
 .tl-gap:has(+ .tl-event.is-pending) { opacity: 0; }
