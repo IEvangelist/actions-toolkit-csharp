@@ -10,4 +10,6 @@ jobs:
       - shell: dotnet run --file {0}
         run: |
           #:sdk ActionsToolkit.Sdk
-          Core.Info("Hello from C#!");
+
+          var actor = GitHubApi.Context.Actor;
+          Core.Info($"Hello from C#, {actor}!");

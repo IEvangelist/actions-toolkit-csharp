@@ -57,61 +57,82 @@
             <div class="primer-pop module-pop" id="mod-core" popover>
               <p class="module-pop-head"><code>Core</code><span>ActionsToolkit.Core</span></p>
               <p>Inputs, outputs, log groups, annotations, and the job summary.</p>
-              <pre class="module-pop-code"><code><span class="m">Core</span>.Warning("Bundle is over budget.");</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var name = Core.GetInput("name", required: true);
+Core.Info($"Hello, {name}!");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Core#readme" target="_blank" rel="noopener">ActionsToolkit.Core{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-exec" popover>
               <p class="module-pop-head"><code>Exec</code><span>ActionsToolkit.Exec</span></p>
               <p>Run any command, stream it into the log, or capture its output.</p>
-              <pre class="module-pop-code"><code>await <span class="m">Exec</span>.RunAsync("dotnet", ["test"]);</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var exitCode = await Exec.RunAsync(
+    "dotnet",
+    ["test", "--configuration", "Release"]);</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Exec#readme" target="_blank" rel="noopener">ActionsToolkit.Exec{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-io" popover>
               <p class="module-pop-head"><code>IO</code><span>ActionsToolkit.IO</span></p>
               <p>Copy, move, and remove files, and find tools on the PATH.</p>
-              <pre class="module-pop-code"><code>var git = <span class="m">IO</span>.Which("git");</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">IO.MakeDirectory("publish");
+IO.Copy("README.md", "publish/README.md");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.IO#readme" target="_blank" rel="noopener">ActionsToolkit.IO{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-glob" popover>
               <p class="module-pop-head"><code>Glob</code><span>ActionsToolkit.Glob</span></p>
               <p>Match files with glob patterns, including <code>**</code> and exclusions.</p>
-              <pre class="module-pop-code"><code><span class="m">Glob</span>.Create("**/*.trx").GlobFiles();</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var reports = Glob.Create("**/*.trx")
+    .GlobFiles()
+    .ToList();</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Glob#readme" target="_blank" rel="noopener">ActionsToolkit.Glob{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-http" popover>
               <p class="module-pop-head"><code>Http</code><span>ActionsToolkit.HttpClient</span></p>
               <p>An HTTP client with basic, bearer, and token auth ready to go.</p>
-              <pre class="module-pop-code"><code>using var http = <span class="m">Http</span>.CreateBearerTokenClient();</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var http = Http.CreateBearerTokenClient();
+using var response = await http.HeadAsync(
+    "https://api.github.com/rate_limit");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.HttpClient#readme" target="_blank" rel="noopener">ActionsToolkit.HttpClient{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-githubapi" popover>
               <p class="module-pop-head"><code>GitHubApi</code><span>ActionsToolkit.Octokit</span></p>
               <p>The run's context, plus a typed client for the GitHub REST API.</p>
-              <pre class="module-pop-code"><code>var (owner, repo) = <span class="m">GitHubApi</span>.Context.Repo;</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var (owner, repo) = GitHubApi.Context.Repo;
+var issues = await GitHubApi.CreateClient()
+    .Repos[owner][repo].Issues
+    .GetAsync();</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Octokit#readme" target="_blank" rel="noopener">ActionsToolkit.Octokit{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-cache" popover>
               <p class="module-pop-head"><code>Cache</code><span>ActionsToolkit.Cache</span></p>
               <p>Save and restore dependencies between runs, like <code>actions/cache</code>.</p>
-              <pre class="module-pop-code"><code>await cache.RestoreCacheAsync(["~/.nuget/packages"], key);</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var cache = Cache.CreateClient();
+var hit = await cache.RestoreCacheAsync(
+    ["~/.nuget/packages"],
+    primaryKey: "nuget-linux");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Cache#readme" target="_blank" rel="noopener">ActionsToolkit.Cache{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-artifact" popover>
               <p class="module-pop-head"><code>Artifact</code><span>ActionsToolkit.Artifact</span></p>
               <p>Upload files that outlive the job, and download them later.</p>
-              <pre class="module-pop-code"><code>await artifacts.UploadArtifactAsync("logs", files);</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var artifacts = Artifact.CreateClient();
+await artifacts.UploadArtifactAsync(
+    "test-results",
+    Glob.Create("results/*.trx").GlobFiles(),
+    rootDirectory: "results");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Artifact#readme" target="_blank" rel="noopener">ActionsToolkit.Artifact{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-toolcache" popover>
               <p class="module-pop-head"><code>ToolCache</code><span>ActionsToolkit.ToolCache</span></p>
               <p>Download, extract, and cache tools on the runner.</p>
-              <pre class="module-pop-code"><code>var node = tools.Find("node", "22.x");</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var tools = ToolCache.CreateClient();
+var node = tools.Find("node", "22.x");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.ToolCache#readme" target="_blank" rel="noopener">ActionsToolkit.ToolCache{% icon "link-external-16" %}</a></p>
             </div>
             <div class="primer-pop module-pop" id="mod-attest" popover>
               <p class="module-pop-head"><code>Attest</code><span>ActionsToolkit.Attest</span></p>
               <p>Sign build provenance for what the workflow produced.</p>
-              <pre class="module-pop-code"><code>await attest.AttestProvenanceAsync("publish/app");</code></pre>
+              <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var attest = Attest.CreateClient();
+var attestation = await attest.AttestProvenanceAsync(
+    "publish/app");</code></pre>
               <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Attest#readme" target="_blank" rel="noopener">ActionsToolkit.Attest{% icon "link-external-16" %}</a></p>
             </div>
           </div>

@@ -3,13 +3,14 @@
   - The header is a file tab: the C# logo or a workflow icon, then the file name.
   - A labeled line (from the `code` shortcode's `marks`) gets `data-mark`.
   - A collapsed section (`collapse={a-b}`) is a closed `<details>`: a "N collapsed lines" bar that expands in place.
+  - `bare` (a short example inside other UI, such as a popover) drops the header and copy button: just the highlighted lines.
 {%- endcomment -%}
 {%- assign has_marks = false -%}
 {%- for line in code.lines -%}
   {%- if line.label -%}{%- assign has_marks = true -%}{%- endif -%}
 
 {%- endfor -%}
-<figure class="code{% if has_marks %} has-marks{% endif %}" data-lang="{{ code.language }}"><figcaption><span class="code-title">{% if code.language == "actions-csharp" %}<img src="assets/csharp.svg" alt="" width="16" height="16">{% else %}{% include "icons/workflow-16.svg" %}{% endif %}<span>{{ code.title }}</span></span><button class="copy" type="button" aria-label="Copy {{ code.title }}">{% include "icons/copy-16.svg" %}{% include "icons/check-16.svg" %}<span>Copy</span></button></figcaption><pre><code>
+{%- capture body -%}
 {%- for row in code.rows -%}
 {%- if row.section %}<details class="code-collapse"><summary><span class="collapse-closed">{% include "icons/unfold-16.svg" %}<span class="collapse-text"><span class="collapse-count">{{ row.lines.size }} lines</span>{% if code.options.folded %}<span class="collapse-sep" aria-hidden="true"> · </span>{{ code.options.folded }}{% else %} collapsed{% endif %}</span></span><span class="collapse-open">{% include "icons/fold-16.svg" %}Collapse {{ row.lines.size }} lines</span></summary><span class="collapse-body">{% endif -%}
 {%- for line in row.lines -%}
@@ -17,4 +18,9 @@
 {%- endfor -%}
 {%- if row.section %}</span></details>{% endif -%}
 {%- endfor -%}
-</code></pre></figure>
+{%- endcapture -%}
+{%- if code.options.bare -%}
+<pre class="code-bare" data-lang="{{ code.language }}"><code>{{ body | raw }}</code></pre>
+{%- else -%}
+<figure class="code{% if has_marks %} has-marks{% endif %}" data-lang="{{ code.language }}"><figcaption><span class="code-title">{% if code.language == "actions-csharp" %}<img src="assets/csharp.svg" alt="" width="16" height="16">{% else %}{% include "icons/workflow-16.svg" %}{% endif %}<span>{{ code.title }}</span></span><button class="copy" type="button" aria-label="Copy {{ code.title }}">{% include "icons/copy-16.svg" %}{% include "icons/check-16.svg" %}<span>Copy</span></button></figcaption><pre><code>{{ body | raw }}</code></pre></figure>
+{%- endif -%}
