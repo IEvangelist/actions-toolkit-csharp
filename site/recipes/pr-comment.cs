@@ -4,11 +4,11 @@
 using GitHub.Repos.Item.Item.Issues.Item.Comments;
 
 // On pull_request: comment with every file this change touches.
-// Needs `pull-requests: write` and GITHUB_TOKEN in the step's env.
+// Needs `pull-requests: write` and GITHUB_TOKEN: ${{ github.token }} in env.
 var context = GitHubApi.Context;
 var (owner, repo, number) = context.Issue;
 
-var github = GitHubApi.CreateClient(Environment.GetEnvironmentVariable("GITHUB_TOKEN")!);
+var github = GitHubApi.CreateClient();
 var files = await github.Repos[owner][repo].Pulls[(int)number].Files.GetAsync() ?? [];
 
 var rows = files
