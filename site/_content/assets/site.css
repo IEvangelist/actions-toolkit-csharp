@@ -667,10 +667,11 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .combo { position: relative; }
 .combo-list {
   position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: 18rem; overflow-y: auto;
-  margin: 0; padding: 0.3rem; list-style: none; border: 1px solid var(--border); border-radius: 12px;
+  margin: 0; padding: 0.4rem; list-style: none; display: grid; gap: 0.25rem; border: 1px solid var(--border); border-radius: 12px;
   background: var(--surface); box-shadow: var(--lift-hi);
 }
-.combo-list [role="option"] { display: grid; gap: 0.1rem; padding: 0.5rem 0.65rem; border-radius: 8px; cursor: pointer; }
+.combo-list[hidden] { display: none; }
+.combo-list [role="option"] { display: grid; gap: 0.2rem; padding: 0.65rem 0.75rem; border-radius: 8px; cursor: pointer; line-height: 1.4; }
 .combo-list [role="option"][aria-selected="true"], .combo-list [role="option"]:hover { background: var(--accent-soft); }
 .combo-name { font: 0.95rem var(--font-mono); color: var(--text); overflow-wrap: anywhere; }
 .combo-name mark { background: none; color: var(--accent); font-weight: 700; }
@@ -718,3 +719,8 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 @supports not selector(::-webkit-scrollbar) {
   html, .combo-list { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 45%, var(--scroll-bg)) transparent; }
 }
+/* Inside the rounded dropdowns the scrollbar is a little wider and its rail stops short of the rounded corners, so it
+   sits within the panel instead of running past its radius. */
+.combo-list::-webkit-scrollbar { width: 12px; }
+.combo-list::-webkit-scrollbar-track { margin-block: 12px; border-radius: 8px; }
+.combo-list::-webkit-scrollbar-thumb { border-width: 3px; border-radius: 8px; }
