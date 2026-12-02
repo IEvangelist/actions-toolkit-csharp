@@ -866,3 +866,17 @@ section[id] { scroll-margin-top: 72px; }
 @media (max-width: 767px) { #actions-link { display: flex; width: 100%; justify-content: center; } }
 /* Outline buttons over texture (hero dots, footer dots) get a solid page-color fill so the pattern doesn't show through. */
 .hero .btn-ghost, .footer .btn-ghost { background: var(--bg); }
+
+/* Tooltips: a compact card above the element (below when the header is in the way), title over an optional mono meta line. */
+.tip {
+  position: fixed; z-index: 70; display: grid; gap: 0.1rem; max-width: min(22rem, calc(100vw - 1rem)); padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: var(--lift-hi);
+  font: 500 0.85rem/1.35 var(--font-sans); pointer-events: none; animation: tip-in 0.15s var(--ease);
+}
+.tip[hidden] { display: none; }
+.tip-meta { color: var(--muted); font: 0.85rem/1.35 var(--font-mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+.tip-meta[hidden] { display: none; }
+@keyframes tip-in { from { opacity: 0; translate: 0 3px; } }
+.tip.is-below { animation-name: tip-in-below; }
+@keyframes tip-in-below { from { opacity: 0; translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) { .tip { animation: none; } }

@@ -1013,3 +1013,82 @@ document.getElementById("share")?.addEventListener("click", async () => {
   }
   copyLink(url);
 });
+
+// Tooltips replace native titles: [data-tip] is the text, [data-tip-meta] an optional second line (a path, a package).
+// Hover (after a short delay, instant while moving between tips) or keyboard focus shows it above the element, so it is
+// never under the pointer; it flips below near the header and stays inside the viewport. Escape, scrolling, a press, or
+// leaving hides it. While shown, the element is described by it for assistive technology.
+{
+  const tip = document.getElementById("tip");
+  const tipTitle = tip.querySelector(".tip-title");
+  const tipMeta = tip.querySelector(".tip-meta");
+  // Any title that slips in later becomes a tip too, so the native one never shows.
+  for (const el of document.querySelectorAll("body [title]:not(svg *)")) {
+    el.dataset.tip ??= el.title;
+    el.removeAttribute("title");
+  }
+  let target = null;
+  let timer = 0;
+  let warmUntil = 0;
+  const text = el => el.id === "theme"
+    ? `Switch to ${isDark() ? "light" : "dark"} theme`
+    : el.dataset.tip;
+  const place = () => {
+    const anchor = target.getBoundingClientRect();
+    const width = tip.offsetWidth;
+    const height = tip.offsetHeight;
+    const left = Math.min(Math.max(8, anchor.left + anchor.width / 2 - width / 2), innerWidth - width - 8);
+    const above = anchor.top - height - 8;
+    const below = anchor.bottom + 8;
+    // Above the sticky header counts as no room.
+    const top = above < 72 && anchor.top > 64 ? below : above < 8 ? below : above;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    tip.classList.toggle("is-below", top === below);
+  };
+  const show = el => {
+    clearTimeout(timer);
+    target = el;
+    tipTitle.textContent = text(el);
+    tipMeta.textContent = el.dataset.tipMeta ?? "";
+    tipMeta.hidden = !el.dataset.tipMeta;
+    tip.hidden = false;
+    place();
+    el.setAttribute("aria-describedby", [el.getAttribute("aria-describedby"), "tip"].filter(Boolean).join(" "));
+  };
+  const hide = () => {
+    clearTimeout(timer);
+    if (!target) return;
+    const rest = (target.getAttribute("aria-describedby") ?? "").split(" ").filter(id => id && id !== "tip");
+    if (rest.length) target.setAttribute("aria-describedby", rest.join(" "));
+    else target.removeAttribute("aria-describedby");
+    target = null;
+    tip.hidden = true;
+    warmUntil = Date.now() + 400;
+  };
+  document.addEventListener("pointerover", event => {
+    if (event.pointerType !== "mouse") return;
+    const el = event.target.closest("[data-tip]");
+    if (!el || el === target) return;
+    clearTimeout(timer);
+    if (target) hide();
+    timer = setTimeout(() => show(el), Date.now() < warmUntil ? 0 : 350);
+  });
+  document.addEventListener("pointerout", event => {
+    const el = event.target.closest("[data-tip]");
+    if (!el || el.contains(event.relatedTarget)) return;
+    clearTimeout(timer);
+    if (el === target) hide();
+  });
+  document.addEventListener("focusin", event => {
+    const el = event.target.closest("[data-tip]");
+    if (el && el.matches(":focus-visible")) show(el);
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target.closest("[data-tip]") === target) hide();
+  });
+  document.addEventListener("pointerdown", hide);
+  document.addEventListener("keydown", event => event.key === "Escape" && hide());
+  addEventListener("scroll", hide, { passive: true });
+  addEventListener("resize", hide);
+}

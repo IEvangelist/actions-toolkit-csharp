@@ -28,9 +28,9 @@
         </ul>
       </nav>
       <div class="nav-actions">
-        <button class="icon-btn" id="share" type="button" aria-label="Share this page">{% icon "share-16" %}</button>
-        <button class="icon-btn" id="theme" type="button" aria-label="Toggle color theme">{% icon "moon-16" %}{% icon "sun-16" %}</button>
-        <a class="icon-btn" href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository">{% icon "mark-github-24" %}</a>
+        <button class="icon-btn" id="share" type="button" aria-label="Share this page" data-tip="Share this page" data-tip-meta="Links to the section in view">{% icon "share-16" %}</button>
+        <button class="icon-btn" id="theme" type="button" aria-label="Toggle color theme" data-tip="Switch theme">{% icon "moon-16" %}{% icon "sun-16" %}</button>
+        <a class="icon-btn" href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository" data-tip="Source on GitHub" data-tip-meta="IEvangelist/actions-toolkit-csharp">{% icon "mark-github-24" %}</a>
       </div>
     </div>
   </header>
@@ -143,7 +143,7 @@ var attestation = await attest.AttestProvenanceAsync(
 
     <section class="section section-alt section-examples" id="examples">
       <div class="wrap">
-        <h2 class="anchored"><a class="anchor" href="#examples" title="Copy a link to this section">See a workflow run, start to finish.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
+        <h2 class="anchored"><a class="anchor" href="#examples" data-tip="Copy a link to this section" data-tip-meta="#examples">See a workflow run, start to finish.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
         <p class="section-lede">Three real workflows: the YAML, the trigger, and what the C# step leaves behind on GitHub.</p>
         <div class="hero-demo" data-tabs data-carousel>
           <div class="hero-tabs-row">
@@ -257,7 +257,7 @@ var attestation = await attest.AttestProvenanceAsync(
     <section class="section section-wash" id="run">
       <div class="wrap run-grid">
         <div>
-          <h2 class="anchored"><a class="anchor" href="#run" title="Copy a link to this section">See it run in your own repo.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
+          <h2 class="anchored"><a class="anchor" href="#run" data-tip="Copy a link to this section" data-tip-meta="#run">See it run in your own repo.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
           <p class="section-lede">Three steps, nothing to install locally. GitHub shows you the file before anything is committed.</p>
           <div class="primers">
             <button class="primer" type="button" popovertarget="primer-actions" aria-expanded="false">{% icon "info-16" %}New to GitHub Actions?</button>
@@ -348,7 +348,7 @@ var attestation = await attest.AttestProvenanceAsync(
 
     <section class="section section-alt" id="handoff">
       <div class="wrap">
-        <h2 class="anchored"><a class="anchor" href="#handoff" title="Copy a link to this section">Pass values between C# steps.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
+        <h2 class="anchored"><a class="anchor" href="#handoff" data-tip="Copy a link to this section" data-tip-meta="#handoff">Pass values between C# steps.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
         <p class="section-lede">Each step runs in its own process, so nothing in memory carries over. Values move through step outputs.</p>
         <div class="handoff">
           {% code "snippets/handoff.yml", title: ".github/workflows/handoff.yml", marks: "SetOutputAsync|INPUT_MESSAGE|GetInput", fold: true, folded: "Runs on push with read access, with .NET 11" %}
@@ -378,7 +378,7 @@ var attestation = await attest.AttestProvenanceAsync(
 
     <section class="section" id="recipes">
       <div class="wrap">
-        <h2 class="anchored"><a class="anchor" href="#recipes" title="Copy a link to this section">Real jobs, in a page of C#.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
+        <h2 class="anchored"><a class="anchor" href="#recipes" data-tip="Copy a link to this section" data-tip-meta="#recipes">Real jobs, in a page of C#.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
         <p class="section-lede">When a step outgrows its <code>run</code> block, move the C# into a file in <code>.github/scripts</code> unchanged and run it with <code>dotnet run --file</code>. Same directives and modules, plus editor support and <code>#:include</code> for shared helpers.</p>
         <div class="explorer" data-tabs>
           <div class="tablist" role="tablist" aria-label="Recipes">
@@ -451,6 +451,7 @@ var attestation = await attest.AttestProvenanceAsync(
 
 
   </main>
+  <div class="tip" id="tip" role="tooltip" hidden><span class="tip-title"></span><span class="tip-meta"></span></div>
   <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 
   <footer class="footer">
@@ -471,9 +472,9 @@ var attestation = await attest.AttestProvenanceAsync(
           </a>
           <p>Inputs, outputs, summaries, the GitHub API, cache, artifacts and attestations, in top-level C#.</p>
           <ul class="footer-social" aria-label="Elsewhere">
-            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository" title="GitHub">{% icon "mark-github-16" %}</a></li>
-            <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk" aria-label="NuGet package" title="NuGet">{% icon "package-16" %}</a></li>
-            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues" aria-label="Issues" title="Issues">{% icon "issue-opened-16" %}</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository" data-tip="Source on GitHub" data-tip-meta="IEvangelist/actions-toolkit-csharp">{% icon "mark-github-16" %}</a></li>
+            <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk" aria-label="NuGet package" data-tip="Package on NuGet" data-tip-meta="ActionsToolkit.Sdk">{% icon "package-16" %}</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues" aria-label="Issues" data-tip="Issues and ideas" data-tip-meta="github.com/IEvangelist/actions-toolkit-csharp/issues">{% icon "issue-opened-16" %}</a></li>
           </ul>
         </div>
         <nav aria-label="Learn">
