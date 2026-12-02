@@ -963,3 +963,54 @@ for (const chip of document.querySelectorAll(".module-chip")) {
     if (event.newState === "closed") pinned = false;
   });
 }
+// Shareable sections: a section heading is a link to itself. Clicking it puts the section in the address bar and copies
+// the full link. The header's share button uses the system share sheet where there is one (phones, some desktops),
+// otherwise it copies the link to whichever section is in view.
+const toast = document.getElementById("toast");
+let toastTimer = 0;
+const say = message => {
+  toast.textContent = message;
+  toast.hidden = false;
+  toast.classList.remove("is-out");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.add("is-out");
+    toastTimer = setTimeout(() => (toast.hidden = true), 250);
+  }, 1800);
+};
+const linkTo = hash => `${location.origin}${location.pathname}${hash}`;
+const copyLink = async url => {
+  try {
+    await navigator.clipboard.writeText(url);
+    say("Link copied");
+  } catch {
+    say("Link is in the address bar");
+  }
+};
+for (const anchor of document.querySelectorAll("h2 .anchor")) {
+  anchor.addEventListener("click", event => {
+    event.preventDefault();
+    const hash = anchor.getAttribute("href");
+    history.replaceState(null, "", hash);
+    copyLink(linkTo(hash));
+  });
+}
+const currentSection = () => {
+  let hash = "";
+  for (const section of document.querySelectorAll("main section[id]")) {
+    if (section.getBoundingClientRect().top < innerHeight * 0.35) hash = `#${section.id}`;
+  }
+  return hash === "#top" ? "" : hash;
+};
+document.getElementById("share")?.addEventListener("click", async () => {
+  const url = linkTo(currentSection());
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (problem) {
+      if (problem.name === "AbortError") return;
+    }
+  }
+  copyLink(url);
+});

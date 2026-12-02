@@ -829,3 +829,25 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 }
 :root[data-theme="light"] .section-alt::before { mix-blend-mode: multiply; opacity: 0.06; filter: invert(1); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .section-alt::before { mix-blend-mode: multiply; opacity: 0.06; filter: invert(1); } }
+
+/* Section headings link to themselves; a link icon appears beside the text on hover or focus. */
+.anchored .anchor { color: inherit; text-decoration: none; }
+.anchor-icon {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-left: 0.5rem; vertical-align: 0.15em;
+  border-radius: 5px; color: var(--muted); opacity: 0; transition: opacity 0.2s, color 0.2s, background-color 0.2s;
+}
+.anchor-icon .icon { width: 16px; height: 16px; }
+.anchored .anchor:hover .anchor-icon, .anchored .anchor:focus-visible .anchor-icon { opacity: 1; }
+.anchored .anchor:hover .anchor-icon { color: var(--accent); background: var(--accent-soft); }
+.anchored .anchor:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 5px; }
+@media (hover: none) { .anchor-icon { opacity: 0.6; } }
+section[id] { scroll-margin-top: 72px; }
+/* A small status pill for copy confirmations. */
+.toast {
+  position: fixed; left: 50%; bottom: 1.5rem; z-index: 60; translate: -50% 0; margin: 0; padding: 0.55rem 1rem;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+  box-shadow: var(--lift-hi); font-size: 0.925rem; animation: panel-in 0.25s var(--ease);
+  transition: opacity 0.25s, translate 0.25s var(--ease);
+}
+.toast[hidden] { display: none; }
+.toast.is-out { opacity: 0; translate: -50% 6px; }
