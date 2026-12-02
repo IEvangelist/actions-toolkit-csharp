@@ -45,26 +45,71 @@
             <a class="btn btn-ghost" href="#recipes">Browse recipes</a>
           </div>
         </div>
-        <div class="hero-demo">
-          <div id="quick-start" data-workflow>
-            {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", dim: true %}
+        <div class="hero-demo" data-tabs data-carousel>
+          <div class="tablist hero-tabs" role="tablist" aria-label="Example workflows">
+            <button role="tab" id="ex-size-tab" aria-controls="ex-size" aria-selected="true"><span class="tab-outcome tab-warn">{% icon "alert-16" %}</span>Review PR size<span class="tab-progress" aria-hidden="true"></span></button>
+            <button role="tab" id="ex-notes-tab" aria-controls="ex-notes" aria-selected="false"><span class="tab-outcome tab-ok">{% icon "check-circle-fill-16" %}</span>Draft release notes<span class="tab-progress" aria-hidden="true"></span></button>
+            <button role="tab" id="ex-budget-tab" aria-controls="ex-budget" aria-selected="false"><span class="tab-outcome tab-fail">{% icon "x-circle-fill-16" %}</span>Enforce a size budget<span class="tab-progress" aria-hidden="true"></span></button>
           </div>
-          <figure class="run-result" aria-label="Example output of the workflow">
-            <div class="run-result-head">
-              <span class="run-status">{% icon "check-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
-              <span class="run-step">Review PR size</span>
-              <span class="muted run-note">example run</span>
-              <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{% icon "sync-16" %}</button>
+          <div class="hero-slides" id="quick-start" data-workflow>
+            <div class="hero-slide" role="tabpanel" id="ex-size" aria-labelledby="ex-size-tab">
+              {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", dim: true %}
+              <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
+                <div class="run-result-head">
+                  <span class="run-status">{% icon "check-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
+                  <span class="run-step">Review PR size</span>
+                  <span class="muted run-note">example run</span>
+                  <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{% icon "sync-16" %}</button>
+                </div>
+                <div class="run-result-body">
+                  <pre class="run-log"><code><span class="log-line run-warning">{% icon "alert-16" %}<span>This PR changes 734 lines. Consider splitting it up.</span></span></code></pre>
+                  <div class="run-summary">
+                    <span class="run-summary-label">{% icon "checklist-16" %}Job summary</span>
+                    <p class="summary-title">12 files, 734 lines changed</p>
+                    <ul class="run-summary-list"><li><code>src/Billing/Invoice.cs</code> 318 lines</li><li><code>src/Billing/TaxRules.cs</code> 201 lines</li><li><code>tests/InvoiceTests.cs</code> 96 lines</li></ul>
+                  </div>
+                </div>
+              </figure>
             </div>
-            <div class="run-result-body">
-              <pre class="run-log"><code><span class="log-line run-warning">{% icon "alert-16" %}<span>This PR changes 734 lines. Consider splitting it up.</span></span></code></pre>
-              <div class="run-summary">
-                <span class="run-summary-label">{% icon "checklist-16" %}Job summary</span>
-                <p class="summary-title">12 files, 734 lines changed</p>
-                <ul class="run-summary-list"><li><code>src/Billing/Invoice.cs</code> 318 lines</li><li><code>src/Billing/TaxRules.cs</code> 201 lines</li><li><code>tests/InvoiceTests.cs</code> 96 lines</li></ul>
-              </div>
+            <div class="hero-slide" role="tabpanel" id="ex-notes" aria-labelledby="ex-notes-tab" hidden>
+              {% code "snippets/hero-notes.yml", title: ".github/workflows/release-notes.yml", dim: true %}
+              <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
+                <div class="run-result-head">
+                  <span class="run-status">{% icon "check-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
+                  <span class="run-step">Draft release notes</span>
+                  <span class="muted run-note">example run</span>
+                  <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{% icon "sync-16" %}</button>
+                </div>
+                <div class="run-result-body">
+                  <pre class="run-log"><code><span class="log-line run-info"><span>14 commits since v1.4.0.</span></span></code></pre>
+                  <div class="run-summary">
+                    <span class="run-summary-label">{% icon "checklist-16" %}Job summary</span>
+                    <p class="summary-title">3 features, 2 fixes</p>
+                    <ul class="run-summary-list"><li>Add invoice export to CSV</li><li>Support EU VAT rules</li><li>Retry failed payment webhooks</li><li>Round tax per line, not per invoice</li><li>Keep currency on refunds</li></ul>
+                  </div>
+                </div>
+              </figure>
             </div>
-          </figure>
+            <div class="hero-slide" role="tabpanel" id="ex-budget" aria-labelledby="ex-budget-tab" hidden>
+              {% code "snippets/hero-budget.yml", title: ".github/workflows/size-budget.yml", dim: true %}
+              <figure class="run-result" data-outcome="fail" aria-label="Example output of the workflow">
+                <div class="run-result-head">
+                  <span class="run-status">{% icon "x-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
+                  <span class="run-step">Check publish size</span>
+                  <span class="muted run-note">example run</span>
+                  <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{% icon "sync-16" %}</button>
+                </div>
+                <div class="run-result-body">
+                  <pre class="run-log"><code><span class="log-line run-error">{% icon "x-circle-fill-16" %}<span>Publish output is 41.6 MB, over budget.</span></span></code></pre>
+                  <div class="run-summary">
+                    <span class="run-summary-label">{% icon "checklist-16" %}Job summary</span>
+                    <p class="summary-title">Publish output: 41.6 MB of 30 MB</p>
+                    <ul class="run-summary-list"><li><code>libSkiaSharp.so</code> 9.2 MB</li><li><code>App</code> 7.4 MB</li><li><code>Microsoft.Data.SqlClient.dll</code> 4.1 MB</li></ul>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>

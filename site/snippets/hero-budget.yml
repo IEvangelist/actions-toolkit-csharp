@@ -1,0 +1,40 @@
+name: Size budget
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  budget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Check publish size
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk
+
+          const double budgetMb = 30;
+
+          await Exec.RunAsync(
+              "dotnet", ["publish", "src/App", "-c", "Release", "-o", "publish"]);
+
+          var files = new DirectoryInfo("publish")
+              .GetFiles("*", SearchOption.AllDirectories);
+          var sizeMb = files.Sum(file => file.Length) / 1_048_576.0;
+
+          await Core.Summary
+              .AddMarkdownHeading($"Publish output: {sizeMb:F1} MB of {budgetMb} MB")
+              .AddNewLine()
+              .AddMarkdownList(files
+                  .OrderByDescending(file => file.Length)
+                  .Take(3)
+                  .Select(file => $"`{file.Name}` {file.Length / 1_048_576.0:F1} MB"))
+              .WriteAsync();
+
+          if (sizeMb > budgetMb)
+          {
+              Core.SetFailed($"Publish output is {sizeMb:F1} MB, over budget.");
+          }

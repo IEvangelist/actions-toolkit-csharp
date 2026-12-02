@@ -59,17 +59,24 @@ for (const tabs of document.querySelectorAll("[data-tabs]")) {
     }
     if (focus) tab.focus();
   };
-  list.forEach(tab => tab.addEventListener("click", () => select(tab, false)));
+  list.forEach(tab => tab.addEventListener("click", event => {
+    select(tab, false);
+    tabs.dispatchEvent(new CustomEvent("tabselect", { detail: { tab, user: event.isTrusted } }));
+  }));
   tabs.querySelector('[role="tablist"]').addEventListener("keydown", event => {
     const index = list.indexOf(document.activeElement);
     if (index < 0) return;
     const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     if (event.key in keys) {
       event.preventDefault();
-      select(list[(index + keys[event.key] + list.length) % list.length], true);
+      const tab = list[(index + keys[event.key] + list.length) % list.length];
+      select(tab, true);
+      tabs.dispatchEvent(new CustomEvent("tabselect", { detail: { tab, user: true } }));
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      select(list[event.key === "Home" ? 0 : list.length - 1], true);
+      const tab = list[event.key === "Home" ? 0 : list.length - 1];
+      select(tab, true);
+      tabs.dispatchEvent(new CustomEvent("tabselect", { detail: { tab, user: true } }));
     }
   });
   select(list.find(tab => tab.getAttribute("aria-selected") === "true") ?? list[0], false);
@@ -154,22 +161,17 @@ if (tryRoot) {
   actionsLink.addEventListener("click", () => setStep(steps.length));
 }
 
-// The hero's example run plays like a real one: spinner, streamed output, check, then the summary.
+// Each hero example run plays like a real one: spinner, streamed output, status, then the summary.
 // Markup ships in its finished state, so content stays visible if this never runs.
-const runResult = document.querySelector(".run-result");
-const replay = (() => {
-  if (!runResult || !("animate" in Element.prototype)) return () => {};
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const createReplay = runResult => {
+  if (!("animate" in Element.prototype)) return () => {};
   const status = runResult.querySelector(".run-status");
   const line = runResult.querySelector(".log-line");
   const summary = runResult.querySelector(".run-summary");
   const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
   let playing = [];
   let generation = 0;
-
-  const setStatus = running => {
-    status.classList.toggle("is-running", running);
-  };
 
   const play = (element, keyframes, options) => {
     const animation = element.animate(keyframes, { fill: "both", ...options });
@@ -184,15 +186,15 @@ const replay = (() => {
     const still = () => current === generation;
     const hidden = [{ opacity: 0 }, { opacity: 0 }];
 
-    setStatus(true);
+    status.classList.add("is-running");
     play(line, hidden, { duration: 1 });
     play(summary, hidden, { duration: 1 });
 
     try {
-      await new Promise(resolve => setTimeout(resolve, reduce.matches ? 300 : 700));
+      await new Promise(resolve => setTimeout(resolve, reduceMotion.matches ? 300 : 700));
       if (!still()) return;
-      if (reduce.matches) {
-        setStatus(false);
+      if (reduceMotion.matches) {
+        status.classList.remove("is-running");
         play(line, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
         play(summary, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
         return;
@@ -200,7 +202,7 @@ const replay = (() => {
 
       await play(line, [{ opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 320, easing: "steps(14, end)" });
       if (!still()) return;
-      setStatus(false);
+      status.classList.remove("is-running");
       play(status, [{ transform: "scale(0.6)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 320, easing: ease, fill: "none" });
       await play(summary, [
         { opacity: 0, clipPath: "inset(0 0 100% 0)", transform: "translateY(-4px)" },
@@ -210,10 +212,48 @@ const replay = (() => {
       // Interrupted by a newer run; it owns the state.
     }
   };
-})();
-runResult?.querySelector(".run-replay")?.addEventListener("click", replay);
+};
 
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(replay, 600);
+const replays = new Map();
+for (const runResult of document.querySelectorAll(".run-result")) {
+  const replay = createReplay(runResult);
+  replays.set(runResult, replay);
+  runResult.querySelector(".run-replay")?.addEventListener("click", replay);
+}
+
+// The hero cycles through its examples: the active tab's progress bar times each one, and finishing it advances.
+// Hovering, focusing or scrolling away pauses; choosing an example yourself stops the cycle. Reduced motion never cycles.
+const carousel = document.querySelector("[data-carousel]");
+if (carousel) {
+  const tabs = [...carousel.querySelectorAll('[role="tab"]')];
+  const runIn = tab => document.getElementById(tab.getAttribute("aria-controls")).querySelector(".run-result");
+  const pauses = new Set();
+  const pause = (reason, paused) => {
+    paused ? pauses.add(reason) : pauses.delete(reason);
+    carousel.classList.toggle("is-paused", pauses.size > 0);
+  };
+
+  carousel.addEventListener("tabselect", event => {
+    replays.get(runIn(event.detail.tab))?.();
+    if (event.detail.user) carousel.classList.remove("is-autoplay");
+  });
+  carousel.addEventListener("animationend", event => {
+    if (!event.target.classList.contains("tab-progress") || !carousel.classList.contains("is-autoplay")) return;
+    const index = tabs.findIndex(tab => tab.getAttribute("aria-selected") === "true");
+    tabs[(index + 1) % tabs.length].click();
+  });
+  carousel.addEventListener("pointerenter", () => pause("hover", true));
+  carousel.addEventListener("pointerleave", () => pause("hover", false));
+  carousel.addEventListener("focusin", () => pause("focus", true));
+  carousel.addEventListener("focusout", event => {
+    if (!carousel.contains(event.relatedTarget)) pause("focus", false);
+  });
+  document.addEventListener("visibilitychange", () => pause("hidden", document.hidden));
+  new IntersectionObserver(([entry]) => pause("offscreen", !entry.isIntersecting), { threshold: 0.25 }).observe(carousel);
+
+  if (!reduceMotion.matches) carousel.classList.add("is-autoplay");
+  setTimeout(() => replays.get(runIn(tabs[0]))?.(), reduceMotion.matches ? 0 : 600);
+}
 // Handoff notes light up their numbered line in the code on hover or focus.
 for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
   const line = note.closest(".handoff")?.querySelector(`.ln[data-mark="${note.dataset.mark}"]`);

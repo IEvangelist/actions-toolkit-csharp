@@ -1,0 +1,44 @@
+name: Release notes
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Draft release notes
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk
+
+          var previous = await Exec.GetOutputAsync(
+              "git", ["describe", "--tags", "--abbrev=0", "HEAD^"]);
+          var since = previous.Stdout.Trim();
+
+          var log = await Exec.GetOutputAsync(
+              "git", ["log", $"{since}..HEAD", "--pretty=%s"]);
+          var commits = log.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+          List<string> Notes(string type) => commits
+              .Where(subject => subject.StartsWith($"{type}: "))
+              .Select(subject => subject[(type.Length + 2)..])
+              .ToList();
+
+          var (features, fixes) = (Notes("feat"), Notes("fix"));
+          Core.Info($"{commits.Length} commits since {since}.");
+
+          await Core.Summary
+              .AddMarkdownHeading($"{features.Count} features, {fixes.Count} fixes")
+              .AddMarkdownList(features.Concat(fixes))
+              .WriteAsync();
+
+          await Core.SetOutputAsync("notes", string.Join('\n', features.Concat(fixes)));

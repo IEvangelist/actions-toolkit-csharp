@@ -255,6 +255,7 @@ A three-step radius scale applied by role: **panels** 12px (code panels, summary
 
 ### Code Panel (signature)
 - Figure with a caption bar (path or title in mono, optional Source link, Copy button) and a highlighted `pre`.
+- The hero is a carousel of three example workflows (warning, success with output, failure), each beside its example run. The active tab's progress bar times each example; hover, focus, offscreen or a hidden tab pause it, choosing an example stops it, and reduced motion never cycles. Slides share one grid cell so the hero never changes height.
 - The site is built with [Douze](https://github.com/sebastienros/douze) (`site/douze.yml`). Highlighting happens at build time with TextMate grammars (`site/highlight`: `actions-yaml` embeds C# in `run: |` blocks; both grammars scope SDK module names) and two themes carrying the token palette. Snippets and recipes are real files pulled in with `{% code "recipes/x.cs", title: "...", marks: "a|b", dim: true %}`; the `#:sdk` line is pinned to `vars.sdk_version`. Recipes pair the C# file with the workflow that runs it, its `run:` line marked.
 - Copy swaps its icon to a check and its label to "Copied" in Run Success for 1.6s.
 
