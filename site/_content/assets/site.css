@@ -851,3 +851,8 @@ section[id] { scroll-margin-top: 72px; }
 .primer-pop .primer-more a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
 .primer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }/* Primers size to their longest point so short lists stay one line per point, capped by the viewport on tablet and mobile. */
 .primer-pop:not(.module-pop) { width: max-content; max-width: min(46rem, calc(100vw - 2rem)); }
+/* On phones, code blocks run edge to edge: no side borders or rounded corners, so lines get every pixel. */
+@media (max-width: 767px) {
+  .code { width: auto; margin-inline: -1rem; border-radius: 0; border-inline: 0; }
+}
+@media (max-width: 767px) { .nav-inner { gap: 1rem; } }
