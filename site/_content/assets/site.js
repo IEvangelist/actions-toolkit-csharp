@@ -276,7 +276,9 @@ for (const runResult of document.querySelectorAll(".run-result")) {
 
 // Folds and unfolds collapsed code: the lines shrink away while the summary bar grows in, and back.
 const foldEase = "cubic-bezier(0.65, 0, 0.35, 1)";
-const setFolded = async (details, folded, { instant = false } = {}) => {
+// user: a reader's own click, which plays at once and is never held by the hero's pause.
+const setFolded = async (details, folded, { instant = false, user = false } = {}) => {
+  const run = (element, keyframes, options) => user ? element.animate(keyframes, options) : animate(element, keyframes, options);
   const body = details.querySelector(".collapse-body");
   const summary = details.querySelector("summary");
   details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
@@ -287,26 +289,26 @@ const setFolded = async (details, folded, { instant = false } = {}) => {
   if (folded) {
     const height = body.offsetHeight;
     const summaryHeight = summary.offsetHeight;
-    await Promise.all([
-      animate(body,
-        [{ height: `${height}px`, opacity: 1, filter: "blur(0)" }, { height: "0px", opacity: 0, filter: "blur(2px)" }],
-        { duration: 700, easing: foldEase }).finished,
-      animate(summary,
-        [{ height: "0px", opacity: 0, marginBlock: "0px" }, { height: `${summaryHeight}px`, opacity: 1 }],
-        { duration: 700, easing: foldEase }).finished,
-    ]).catch(() => {});
+    const shrink = run(body,
+      [{ height: `${height}px`, opacity: 1, filter: "blur(0)" }, { height: "0px", opacity: 0, filter: "blur(2px)" }],
+      { duration: 700, easing: foldEase }).finished;
+    // The automatic fold slides the bar in; a reader's own click already has it on screen.
+    const grow = user ? Promise.resolve() : run(summary,
+      [{ height: "0px", opacity: 0, marginBlock: "0px" }, { height: `${summaryHeight}px`, opacity: 1 }],
+      { duration: 700, easing: foldEase }).finished;
+    await Promise.all([shrink, grow]).catch(() => {});
     details.open = false;
   } else {
     details.open = true;
     const height = body.scrollHeight;
-    await animate(body, [{ height: "0px", opacity: 0 }, { height: `${height}px`, opacity: 1 }], { duration: 550, easing: foldEase })
+    await run(body, [{ height: "0px", opacity: 0 }, { height: `${height}px`, opacity: 1 }], { duration: 550, easing: foldEase })
       .finished.catch(() => {});
   }
 };
 for (const details of document.querySelectorAll(".code-collapse")) {
   details.querySelector("summary").addEventListener("click", event => {
     event.preventDefault();
-    setFolded(details, details.open);
+    setFolded(details, details.open, { user: true });
   });
 }
 

@@ -2,13 +2,12 @@
 args: [path]
 ---
 {%- comment -%}
-  {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", marks: "SetOutputAsync|GetInput", dim: true %}
+  {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", marks: "SetOutputAsync|GetInput", fold: true %}
 
   Writes a snippet or recipe (read by the `snippets` collect step) as a fence for the highlight step:
   - drops `#!` lines and pins `#:sdk ActionsToolkit.Sdk` to vars.sdk_version;
   - `marks`: texts separated by `|`; the first line holding each one (in order) gets the numbered marker 1, 2...;
-  - `dim`: the C# lines of `run: |` blocks get an `ins` marker, so the block template dims the other (YAML) lines, and
-    every line before the step that holds the C# is collapsed; `folded` is a one-line summary of those lines.
+  - `fold`: every line before the step that holds the C# (a `run: |` block) is collapsed; `folded` is a one-line summary of those lines.
 {%- endcomment -%}
 {%- assign key = "/" | append: path -%}
 {%- assign item = snippets.all | where: "inputPath", key | first -%}
@@ -23,8 +22,6 @@ args: [path]
 {%- assign used_marks = "|" -%}
 {%- assign lines = item.content | split: nl -%}
 {%- assign mark_meta = "" -%}
-{%- assign cs_meta = "" -%}
-{%- assign run_indent = -1 -%}
 {%- assign step_start = 1 -%}
 {%- assign collapse_end = nil -%}
 {%- assign number = 0 -%}
@@ -36,20 +33,9 @@ args: [path]
 {%- assign trimmed = line | strip -%}
 {%- if trimmed == "#:sdk ActionsToolkit.Sdk" -%}{%- assign line = line | append: "@" | append: vars.sdk_version -%}{%- endif -%}
 {%- assign number = number | plus: 1 -%}
-{%- assign indent = line | size | minus: trimmed.size -%}
-{%- if run_indent >= 0 and trimmed != "" -%}
-  {%- if indent > run_indent -%}
-    {%- assign cs_meta = cs_meta | append: number | append: "," -%}
-  {%- else -%}
-    {%- assign run_indent = -1 -%}
-{%- assign step_start = 1 -%}
-{%- assign collapse_end = nil -%}
-  {%- endif -%}
-{%- endif -%}
 {%- assign item_head = trimmed | slice: 0, 2 -%}
 {%- if item_head == "- " -%}{%- assign step_start = number -%}{%- endif -%}
 {%- if trimmed == "run: |" -%}
-  {%- assign run_indent = indent -%}
   {%- if collapse_end == nil -%}{%- assign collapse_end = step_start | minus: 1 -%}{%- endif -%}
 {%- endif -%}
 {%- assign label = nil -%}
@@ -70,7 +56,6 @@ args: [path]
   {%- unless used_marks contains probe -%}{%- error "code mark not found in " | append: path | append: ": " | append: mark -%}{%- endunless -%}
 {%- endfor -%}
 {%- assign meta = 'title="' | append: title | append: '"' | append: mark_meta -%}
-{%- if dim and collapse_end > 1 -%}{%- assign meta = meta | append: " collapse={1-" | append: collapse_end | append: "}" -%}{%- endif -%}
+{%- if fold and collapse_end > 1 -%}{%- assign meta = meta | append: " collapse={1-" | append: collapse_end | append: "}" -%}{%- endif -%}
 {%- if folded -%}{%- assign meta = meta | append: ' folded="' | append: folded | append: '"' -%}{%- endif -%}
-{%- if dim and cs_meta != "" -%}{%- assign meta = meta | append: " ins={" | append: cs_meta | remove_last: "," | append: "}" -%}{%- endif -%}
 <pre data-lang="{{ lang }}" data-meta="{{ meta }}"><code class="language-{{ lang }}">{{ text | raw }}</code></pre>

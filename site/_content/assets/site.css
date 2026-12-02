@@ -473,9 +473,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 }
 #recipes .text-link { margin-top: 2rem; }
 
-/* In the hero, workflow scaffolding recedes so the C# reads first. */
-.hero-demo .yl { opacity: 0.5; transition: opacity 0.3s var(--ease); }
-.hero-demo .code:hover .yl { opacity: 1; }
 
 
 /* Footer: closing call to action, link columns, then legal and build metadata. */
