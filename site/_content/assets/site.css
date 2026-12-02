@@ -1,3 +1,12 @@
+/* Geist (Vercel, SIL Open Font License 1.1, see fonts/Geist-LICENSE.txt), self-hosted as one variable file for every
+   weight. Swap keeps text visible while it loads; the page preloads it. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 /* Type scale: every font size on the site comes from these steps. --text-caption is the floor (13.6px at the default
    root size); sizes are in rem so they follow the reader's browser font setting. Inline code is relative to its text. */
 :root {
@@ -47,8 +56,8 @@
   --tok-d: #a01e58;
   --tok-n: #8a4a0c;
   --shadow: 0 1px 0 rgb(23 23 28 / 0.04), 0 12px 32px -12px rgb(40 30 90 / 0.14);
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }

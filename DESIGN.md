@@ -32,40 +32,40 @@ colors:
   run-failure-night: "#ff8a80"
 typography:
   display:
-    fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "clamp(2.8rem, 6vw, 5rem)"
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "clamp(1.8rem, 3vw, 2.4rem)"
     fontWeight: 650
     lineHeight: 1.08
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.15rem"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   lede:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.15rem"
     fontWeight: 400
     lineHeight: 1.6
   small:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.95rem"
     fontWeight: 400
     lineHeight: 1.5
   summary-heading:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.4rem"
     fontWeight: 600
     lineHeight: 1.25
@@ -73,7 +73,7 @@ typography:
     fontSize: "1.25rem"
     lineHeight: 1
   label:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.85rem"
     fontWeight: 600
     lineHeight: 1.4
@@ -192,8 +192,8 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 
 ## Typography
 
-**Display Font:** Segoe UI Variable Display (with system-ui fallback)
-**Body Font:** Segoe UI Variable Text (with system-ui fallback)
+**Display Font:** Geist (Vercel, OFL, self-hosted variable woff2; headlines use tight negative tracking)
+**Body Font:** Geist (same file; system-ui fallback while it swaps in)
 **Mono Font:** Cascadia Code (with JetBrains Mono, ui-monospace fallback)
 
 **Character:** A native, unbranded sans that feels at home next to Windows Terminal and VS Code, paired with the mono most .NET developers already read every day.
