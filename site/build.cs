@@ -226,7 +226,7 @@ internal static partial class Highlighter
         var builder = new StringBuilder();
         for (var i = 0; i < lines.Length; i++)
         {
-            builder.Append(YamlLine(lines[i])).Append('\n');
+            builder.Append("<span class=\"yl\">").Append(YamlLine(lines[i])).Append("</span>").Append('\n');
             var run = RunBlock().Match(lines[i]);
             if (!run.Success || !StepUsesDotnetShell(lines, i, run.Groups["indent"].Length))
                 continue;

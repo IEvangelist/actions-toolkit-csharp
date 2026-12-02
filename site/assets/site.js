@@ -1,9 +1,7 @@
 document.documentElement.classList.add("js");
 
-// Resolves which code block a copy button refers to: its own panel, an explicit target, or the visible hero workflow.
+// Resolves which code block a copy button refers to: its own panel or an explicit target.
 const copySource = button => {
-  if (button.hasAttribute("data-copy-active"))
-    return document.querySelector(".mode-panel:not([hidden]) [data-workflow] pre code");
   const scope = button.dataset.copyTarget ? document.querySelector(button.dataset.copyTarget) : button.closest(".code");
   return scope?.querySelector("pre code");
 };
@@ -28,7 +26,7 @@ const copyText = async (text, button) => {
 };
 
 document.addEventListener("click", event => {
-  const button = event.target.closest(".copy, [data-copy-target], [data-copy-active]");
+  const button = event.target.closest(".copy, [data-copy-target]");
   if (!button) return;
   const code = copySource(button);
   if (code) copyText(code.textContent, button);
@@ -80,7 +78,7 @@ if (tryRoot) {
   const actionsLink = document.getElementById("actions-link");
   const actionsHelp = document.getElementById("actions-help");
   const steps = [...tryRoot.querySelectorAll(".step")];
-  const workflow = () => `${document.querySelector("#quick-start pre code").textContent.trimEnd()}\n`;
+  const workflow = () => `${document.querySelector("#starter-workflow pre code").textContent.trimEnd()}\n`;
 
   // Accepts owner/name, a pasted github.com URL, or a .git clone URL.
   const parseRepo = value => {
@@ -209,35 +207,4 @@ const replay = (() => {
 })();
 runResult?.querySelector(".run-replay")?.addEventListener("click", replay);
 
-// Hero mode switch: inline step vs. checked-in C# file. The choice persists and replays the example run.
-const modeSwitch = document.querySelector(".mode-switch");
-if (modeSwitch) {
-  const tabs = [...modeSwitch.querySelectorAll('[role="tab"]')];
-  const stepLabel = document.querySelector(".run-step");
-  const select = (tab, { focus = false, animate = true } = {}) => {
-    for (const other of tabs) {
-      const selected = other === tab;
-      other.setAttribute("aria-selected", String(selected));
-      other.tabIndex = selected ? 0 : -1;
-      document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
-    }
-    if (stepLabel) stepLabel.textContent = stepLabel.dataset[tab.dataset.mode];
-    localStorage.setItem("hero-mode", tab.dataset.mode);
-    if (focus) tab.focus();
-    if (animate) replay();
-  };
-  tabs.forEach(tab => tab.addEventListener("click", () => {
-    if (tab.getAttribute("aria-selected") !== "true") select(tab);
-  }));
-  modeSwitch.addEventListener("keydown", event => {
-    const index = tabs.indexOf(document.activeElement);
-    if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
-      : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-    select(tabs[next], { focus: true });
-  });
-  const saved = tabs.find(tab => tab.dataset.mode === localStorage.getItem("hero-mode"));
-  select(saved ?? tabs[0], { animate: false });
-}
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(replay, 600);

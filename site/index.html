@@ -38,49 +38,37 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
-          <p class="lede">Write C# inline in a workflow step, or check in a <code>.cs</code> file and run it. One <code>#:sdk</code> line brings the whole Actions toolkit.</p>
+          <p class="lede">The whole Actions toolkit, typed, in a <code>run</code> block. No project, no JavaScript, no bash.</p>
           <div class="cta-row">
-            <button class="btn btn-primary" type="button" data-copy-active>{{icon copy-16}}{{icon check-16}}<span>Copy workflow</span></button>
+            <button class="btn btn-primary" type="button" data-copy-target="#quick-start">{{icon copy-16}}{{icon check-16}}<span>Copy workflow</span></button>
             <a class="btn btn-ghost" href="#run">Run it in your repo</a>
           </div>
         </div>
-        <div class="hero-demo" data-modes>
-          <div class="mode-switch" role="tablist" aria-label="How to run C#">
-            <button role="tab" id="mode-inline" aria-controls="mode-panel-inline" aria-selected="true" data-mode="inline">{{icon code-16}}Inline step</button>
-            <button role="tab" id="mode-file" aria-controls="mode-panel-file" aria-selected="false" data-mode="file">{{icon file-code-16}}C# file</button>
-          </div>
-          <div class="mode-panel" role="tabpanel" id="mode-panel-inline" aria-labelledby="mode-inline">
-            <div id="quick-start" data-workflow>
-              {{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}
-            </div>
-          </div>
-          <div class="mode-panel" role="tabpanel" id="mode-panel-file" aria-labelledby="mode-file" hidden>
-            <div class="file-pair">
-              {{code csharp site/snippets/hello.cs ".github/scripts/hello.cs"}}
-              <div data-workflow>
-                {{code yaml site/snippets/quickstart-file.yml ".github/workflows/hello.yml"}}
-              </div>
-            </div>
+        <div class="hero-demo">
+          <div id="quick-start" data-workflow>
+            {{code yaml site/snippets/hero.yml ".github/workflows/pr-size.yml"}}
           </div>
           <figure class="run-result" aria-label="Example output of the workflow">
             <div class="run-result-head">
               <span class="run-status">{{icon check-circle-fill-16}}<span class="spinner" aria-hidden="true"></span></span>
-              <span class="run-step" data-inline="Run inline C#" data-file="Run hello.cs">Run inline C#</span>
+              <span class="run-step">Review PR size</span>
               <span class="muted run-note">example run</span>
               <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{{icon sync-16}}</button>
             </div>
             <div class="run-result-body">
-              <pre class="run-log"><code><span class="log-line">Hello from C#, octocat!</span></code></pre>
+              <pre class="run-log"><code><span class="log-line run-warning">Warning: This PR changes 734 lines. Consider splitting it up.</span></code></pre>
               <div class="run-summary">
                 <span class="run-summary-label">{{icon checklist-16}}Job summary</span>
-                <p class="summary-title">Hello from C#</p>
-                <p>Run #42 of <code>octocat/hello</code> at <code>1f0c2e7</code>.</p>
+                <p class="summary-title">12 files, 734 lines changed</p>
+                <ul class="run-summary-list"><li><code>src/Billing/Invoice.cs</code> 318 lines</li><li><code>src/Billing/TaxRules.cs</code> 201 lines</li><li><code>tests/InvoiceTests.cs</code> 96 lines</li></ul>
               </div>
             </div>
           </figure>
         </div>
       </div>
     </section>
+    <div id="starter-workflow" hidden>{{code yaml site/snippets/quickstart.yml ".github/workflows/hello.yml"}}</div>
+
     <section class="section section-wash" id="run">
       <div class="wrap run-grid">
         <div>

@@ -1,0 +1,40 @@
+name: PR size check
+on: pull_request
+permissions:
+  pull-requests: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Review PR size
+        shell: dotnet run --file {0}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          #:sdk ActionsToolkit.Sdk@{{version}}
+
+          var (owner, repo, number) = GitHubApi.Context.Issue;
+
+          var files = await GitHubApi.CreateClient()
+              .Repos[owner][repo].Pulls[(int)number].Files
+              .GetAsync() ?? [];
+
+          var changed = files.Sum(file => file.Changes ?? 0);
+
+          await Core.Summary
+              .AddMarkdownHeading($"{files.Count} files, {changed} lines changed")
+              .AddNewLine()
+              .AddMarkdownList(files
+                  .OrderByDescending(file => file.Changes)
+                  .Take(5)
+                  .Select(file => $"`{file.Filename}` {file.Changes} lines"))
+              .WriteAsync();
+
+          if (changed > 500)
+          {
+              Core.Warning($"This PR changes {changed} lines. Consider splitting it up.");
+          }

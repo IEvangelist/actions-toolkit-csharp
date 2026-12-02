@@ -157,24 +157,7 @@ pre, .tablist { scrollbar-width: thin; scrollbar-color: var(--border) transparen
 .hero h1 { text-wrap: balance; }
 .hero .lede { margin: 1.5rem 0 2rem; max-width: 38ch; }
 .hero-demo { display: grid; gap: 1rem; min-width: 0; }
-.hero-demo > *, .file-pair > * { min-width: 0; }
-
-.mode-switch {
-  justify-self: start; display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px;
-  background: var(--surface-2); border: 1px solid var(--border);
-}
-.mode-switch [role="tab"] {
-  display: inline-flex; align-items: center; gap: 0.45rem; height: 34px; padding: 0 0.9rem; border: 0; border-radius: 8px;
-  background: none; color: var(--muted); font: 500 0.925rem/1 var(--font-sans); cursor: pointer;
-  transition: background 0.2s, color 0.2s, box-shadow 0.25s var(--ease), transform 0.18s var(--ease);
-}
-.mode-switch [role="tab"]:hover { color: var(--text); }
-.mode-switch [role="tab"]:active { transform: scale(0.97); }
-.mode-switch [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--lift); }
-.mode-switch [role="tab"] .icon { font-size: 1.1rem; }
-.mode-switch [role="tab"][aria-selected="true"] .icon { color: var(--accent); }
-.mode-panel:not([hidden]) { animation: panel-in 0.35s var(--ease); }
-.file-pair { display: grid; gap: 0.75rem; }
+.hero-demo > * { min-width: 0; }
 
 .run-result { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .run-result-head { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.925rem; }
@@ -188,6 +171,9 @@ pre, .tablist { scrollbar-width: thin; scrollbar-color: var(--border) transparen
 .run-summary-label .icon { color: var(--ok); }
 .run-summary .summary-title { font-size: 1.1rem; margin-bottom: 0.35rem; padding-bottom: 0.3rem; }
 .run-summary p { margin: 0; }
+.run-summary-list { margin: 0.35rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.15rem; font-size: 0.925rem; }
+.run-summary-list code { font-size: 0.84rem; }
+.run-warning { white-space: pre-wrap; }
 .log-line { display: inline-block; }
 .run-status { transition: color 0.2s; }
 .run-status { display: inline-grid; place-items: center; width: 1em; height: 1em; }
@@ -439,3 +425,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
   .compare-arrow { justify-self: center; transform: rotate(90deg); }
 }
 #recipes .text-link { margin-top: 2rem; }
+
+/* In the hero, workflow scaffolding recedes so the C# reads first. */
+.hero-demo .yl { opacity: 0.5; transition: opacity 0.3s var(--ease); }
+.hero-demo .code:hover .yl { opacity: 1; }
