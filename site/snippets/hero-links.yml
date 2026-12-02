@@ -1,0 +1,53 @@
+name: Docs links
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Check docs links
+        shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk
+          using System.Text.RegularExpressions;
+          using ActionsToolkit.Core;
+
+          await using var http = Http.CreateClient();
+          var linkPattern = new Regex(@"\]\((https?://[^)\s]+)\)");
+          var (total, broken) = (0, 0);
+
+          foreach (var file in Glob.Create("docs/**/*.md").GlobFiles())
+          {
+              var lines = await File.ReadAllLinesAsync(file);
+              for (var i = 0; i < lines.Length; i++)
+              {
+                  foreach (Match link in linkPattern.Matches(lines[i]))
+                  {
+                      total++;
+                      var url = link.Groups[1].Value;
+                      using var response = await http.HeadAsync(url);
+                      if (response.IsSuccessStatusCode) continue;
+
+                      broken++;
+                      Core.Error($"{url} returned {(int)response.StatusCode}",
+                          new AnnotationProperties { File = file, StartLine = i + 1 });
+                  }
+              }
+          }
+
+          await Core.Summary
+              .AddMarkdownHeading($"{broken} of {total} links broken")
+              .WriteAsync();
+
+          if (broken > 0)
+          {
+              Core.SetFailed($"{broken} broken links in the docs.");
+          }

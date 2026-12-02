@@ -49,7 +49,7 @@
           <div class="tablist hero-tabs" role="tablist" aria-label="Example workflows">
             <button role="tab" id="ex-size-tab" aria-controls="ex-size" aria-selected="true"><span class="tab-outcome tab-warn">{% icon "alert-16" %}</span>Review PR size<span class="tab-progress" aria-hidden="true"></span></button>
             <button role="tab" id="ex-notes-tab" aria-controls="ex-notes" aria-selected="false"><span class="tab-outcome tab-ok">{% icon "check-circle-fill-16" %}</span>Draft release notes<span class="tab-progress" aria-hidden="true"></span></button>
-            <button role="tab" id="ex-budget-tab" aria-controls="ex-budget" aria-selected="false"><span class="tab-outcome tab-fail">{% icon "x-circle-fill-16" %}</span>Enforce a size budget<span class="tab-progress" aria-hidden="true"></span></button>
+            <button role="tab" id="ex-links-tab" aria-controls="ex-links" aria-selected="false"><span class="tab-outcome tab-fail">{% icon "x-circle-fill-16" %}</span>Check docs links<span class="tab-progress" aria-hidden="true"></span></button>
           </div>
             <button class="hero-animate" type="button" role="switch" aria-checked="false"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>Animate</button>
           </div>
@@ -117,32 +117,32 @@
                 </div></li>
               </ol>
             </div>
-            <div class="hero-slide" role="tabpanel" id="ex-budget" aria-labelledby="ex-budget-tab" hidden>
-              {% code "snippets/hero-budget.yml", title: ".github/workflows/size-budget.yml", fold: true, folded: "Runs on pull requests with the repo checked out, with .NET 11" %}
+            <div class="hero-slide" role="tabpanel" id="ex-links" aria-labelledby="ex-links-tab" hidden>
+              {% code "snippets/hero-links.yml", title: ".github/workflows/docs-links.yml", fold: true, folded: "Runs every Monday with the repo checked out, with .NET 11" %}
               <ol class="run-timeline" aria-label="Example of this workflow in action">
-                <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>size-budget.yml</code> · c51f2e9</p></div></li>
-                <li class="tl-gap" aria-hidden="true"><span class="tl-break"></span><span class="tl-gap-label">Waits for a pull request</span></li>
-                <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "git-pull-request-16" %}</span><div class="tl-body"><p class="tl-title">Pull request #57 opened</p><p class="tl-meta">Add PDF invoices · <code>on: pull_request</code></p></div></li>
-                <li class="tl-event" data-event="steps"><span class="tl-icon">{% icon "checklist-16" %}</span><div class="tl-body"><p class="tl-title">Job <code>budget</code> · 3 steps</p>
+                <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>docs-links.yml</code> · c51f2e9</p></div></li>
+                <li class="tl-gap" aria-hidden="true"><span class="tl-break"></span><span class="tl-gap-label">Waits for Monday 06:00 UTC</span></li>
+                <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "clock-16" %}</span><div class="tl-body"><p class="tl-title">Scheduled run started</p><p class="tl-meta">Monday 06:00 UTC · <code>on: schedule</code></p></div></li>
+                <li class="tl-event" data-event="steps"><span class="tl-icon">{% icon "checklist-16" %}</span><div class="tl-body"><p class="tl-title">Job <code>links</code> · 3 steps</p>
                 <ol class="tl-steps">
                   <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Check out the repo</span></li>
                   <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Set up .NET 11</span></li>
-                  <li class="tl-step is-csharp is-fail"><span class="step-status" aria-hidden="true">{% icon "x-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Check publish size <span class="step-lang">C#</span></span><span class="step-does">Publishes the app, totals its size, and fails the job over 30 MB.</span></li>
+                  <li class="tl-step is-csharp is-fail"><span class="step-status" aria-hidden="true">{% icon "x-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Check docs links <span class="step-lang">C#</span></span><span class="step-does">Requests every link in the docs, annotates each broken one, and fails the job.</span></li>
                 </ol></div></li>
                 <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
                 <figure class="run-result" data-outcome="fail" aria-label="Example output of the workflow">
                 <div class="run-result-head">
                   <span class="run-status">{% icon "x-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
-                  <span class="run-step">Check publish size</span>
+                  <span class="run-step">Check docs links</span>
                   <span class="muted run-note">example run</span>
                   <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{% icon "sync-16" %}</button>
                 </div>
                 <div class="run-result-body">
-                  <pre class="run-log"><code><span class="log-line run-error">{% icon "x-circle-fill-16" %}<span>Publish output is 41.6 MB, over budget.</span></span></code></pre>
+                  <pre class="run-log"><code><span class="log-line run-error">{% icon "x-circle-fill-16" %}<span>docs/setup.md#L14: https://contoso.dev/install returned 404</span></span></code></pre>
                   <div class="run-summary">
                     <span class="run-summary-label">{% icon "checklist-16" %}Job summary</span>
-                    <p class="summary-title">Publish output: 41.6 MB of 30 MB</p>
-                    <ul class="run-summary-list"><li><code>libSkiaSharp.so</code> 9.2 MB</li><li><code>App</code> 7.4 MB</li><li><code>Microsoft.Data.SqlClient.dll</code> 4.1 MB</li></ul>
+                    <p class="summary-title">2 of 61 links broken</p>
+                    <ul class="run-summary-list"><li><code>docs/setup.md</code> line 14, 404</li><li><code>docs/deploy.md</code> line 3, 410</li></ul>
                   </div>
                 </div>
               </figure>
