@@ -255,7 +255,7 @@ A three-step radius scale applied by role: **panels** 12px (code panels, summary
 
 ### Code Panel (signature)
 - Figure with a caption bar (path or title in mono, optional Source link, Copy button) and a highlighted `pre`.
-- The hero is a carousel of three example workflows (warning, success with output, failure), each beside its example run. The active tab's progress bar times each example; hover, focus, offscreen or a hidden tab pause it, choosing an example stops it, and reduced motion never cycles. Each example types its workflow line by line, then folds everything before the C# step into a "N collapsed lines" bar (a native `<details>`, expandable), then plays its run; the progress bar starts only after that. Reduced motion shows the folded workflow and finished run at once.
+- The hero is a carousel of three example workflows (warning, success with output, failure), each beside its example run. The active tab's progress bar times each example; hover, focus, offscreen or a hidden tab pause it, choosing an example stops it, and reduced motion never cycles. Each example types its workflow line by line, pauses about two seconds, then folds everything before the C# step (the lines shrink and blur away as the bar grows in; expanding reverses it) into a "N collapsed lines" bar (a native `<details>`, expandable), then plays its run; the progress bar starts only after that. Reduced motion shows the folded workflow and finished run at once.
 - The site is built with [Douze](https://github.com/sebastienros/douze) (`site/douze.yml`). Highlighting happens at build time with TextMate grammars (`site/highlight`: `actions-yaml` embeds C# in `run: |` blocks; both grammars scope SDK module names) and two themes carrying the token palette. Snippets and recipes are real files pulled in with `{% code "recipes/x.cs", title: "...", marks: "a|b", dim: true %}`; the `#:sdk` line is pinned to `vars.sdk_version`. Recipes pair the C# file with the workflow that runs it, its `run:` line marked.
 - Copy swaps its icon to a check and its label to "Copied" in Run Success for 1.6s.
 
@@ -271,7 +271,7 @@ A three-step radius scale applied by role: **panels** 12px (code panels, summary
 - Ordered list with 2rem circular markers joined by a 1px hairline. Current step: accent ring and tint. Done step: filled accent with a check. Progress persists in `localStorage`.
 
 ### Module Explorer
-- Tabs are words on a hairline rule, with roving keyboard focus (arrows, Home, End). The selected tab is bright with a 2px accent underline; nothing is boxed, tinted or lifted. Code panels open with a file tab: the C# logo or a workflow icon, the file name, and a 2px accent underline.
+- Tabs are words on a hairline rule, with roving keyboard focus (arrows, Home, End). The selected tab is bright with a 2px accent underline; nothing is boxed, tinted or lifted. Code panels open with a full-width file header on the code background: the C# logo or a workflow icon and the file name, the copy button layered on the right, and a 2px accent underline across the whole header.
 
 ## Do's and Don'ts
 

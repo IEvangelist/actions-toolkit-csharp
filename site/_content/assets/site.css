@@ -163,6 +163,8 @@ code { font-family: var(--font-mono); font-size: 0.9em; font-variant-ligatures: 
 .hero-slide { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; min-width: 0; }
 /* Inactive examples keep their box so the hero never changes height between them. */
 .hero-slides > .hero-slide[hidden] { display: grid; visibility: hidden; }
+/* A <details> slot does not inherit visibility from the slide in Chrome, so hide its parts explicitly. */
+.hero-slides > .hero-slide[hidden] details > * { visibility: hidden; }
 .hero-slide > * { min-width: 0; }
 .hero-demo .run-result { position: sticky; top: 88px; }
 .hero-demo > * { min-width: 0; }
@@ -231,16 +233,16 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 /* Code blocks */
 .code { margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
 .code figcaption {
-  display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.6rem 0.55rem 1rem;
-  border-bottom: 1px solid var(--border); background: var(--surface); font-size: 0.85rem; color: var(--muted);
+  position: relative; display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem 0 1.1rem;
+  border-bottom: 2px solid var(--accent); background: var(--code-bg); font-size: 0.85rem; color: var(--muted);
 }
 .code-title {
-  display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; padding: 0.6rem 1rem; margin-bottom: -1px;
-  border-bottom: 2px solid var(--accent); background: var(--code-bg); color: var(--text); font-family: var(--font-mono);
+  display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0; padding-right: 5.5rem;
+  color: var(--text); font-family: var(--font-mono);
 }
 .code-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code-title .icon, .code-title img { flex: none; width: 16px; height: 16px; color: var(--muted); }
-.code figcaption .copy { align-self: center; }
+.code figcaption .copy { position: absolute; right: 0.6rem; top: 50%; translate: 0 -50%; z-index: 1; }
 .code-source { margin-left: auto; display: inline-flex; align-items: center; gap: 0.2rem; text-decoration: none; }
 .code-source:hover { color: var(--text); }
 .copy {
@@ -527,7 +529,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
   .recipe-needs { order: 1; }
 }
 /* Collapsed code: a "N collapsed lines" bar that expands in place (aspire.dev style). */
-:root { interpolate-size: allow-keywords; }
 .code-collapse { margin: 0 -1.1rem; }
 .code-collapse > summary {
   display: flex; align-items: center; gap: 0.6rem; margin: 0.25rem 0; padding: 0.45rem 1.1rem; list-style: none; cursor: pointer;
@@ -541,14 +542,10 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .code-collapse .collapse-open, .code-collapse[open] .collapse-closed { display: none; }
 .code-collapse[open] .collapse-open { display: inline-flex; }
 .code-collapse .ln { padding: 0 1.1rem; }
-.code-collapse::details-content { block-size: 0; overflow: hidden; transition: block-size 0.5s var(--ease), content-visibility 0.5s allow-discrete; }
-.code-collapse[open]::details-content { block-size: auto; }
+.collapse-body { display: block; overflow: hidden; }
 /* While the hero types its workflow, the section stays open with no bar; lines appear as they are typed. */
 .is-typing .code-collapse > summary { display: none; }
 .is-typing .ln:not(.is-typed) { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .code-collapse::details-content { transition: none; }
-}
 /* An example run waits, spinning, while its workflow is typed. */
 .run-result.is-pending .log-line, .run-result.is-pending .run-summary { opacity: 0; }
 .run-result.is-pending .run-status .icon { display: none; }

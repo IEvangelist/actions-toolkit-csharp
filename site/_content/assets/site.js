@@ -221,6 +221,45 @@ for (const runResult of document.querySelectorAll(".run-result")) {
   runResult.querySelector(".run-replay")?.addEventListener("click", replay);
 }
 
+// Folds and unfolds collapsed code: the lines shrink away while the "collapsed lines" bar grows in, and back.
+const foldEase = "cubic-bezier(0.65, 0, 0.35, 1)";
+const setFolded = async (details, folded) => {
+  const body = details.querySelector(".collapse-body");
+  const summary = details.querySelector("summary");
+  if (!body || reduceMotion.matches || !("animate" in Element.prototype)) {
+    details.open = !folded;
+    return;
+  }
+  details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+  if (folded) {
+    const height = body.offsetHeight;
+    const summaryHeight = summary.offsetHeight;
+    await Promise.all([
+      body.animate(
+        [{ height: `${height}px`, opacity: 1, filter: "blur(0)" }, { height: "0px", opacity: 0, filter: "blur(2px)" }],
+        { duration: 700, easing: foldEase },
+      ).finished,
+      summary.animate(
+        [{ height: "0px", opacity: 0, marginBlock: "0px" }, { height: `${summaryHeight}px`, opacity: 1 }],
+        { duration: 700, easing: foldEase },
+      ).finished,
+    ]).catch(() => {});
+    details.open = false;
+  } else {
+    details.open = true;
+    const height = body.scrollHeight;
+    await body.animate(
+      [{ height: "0px", opacity: 0 }, { height: `${height}px`, opacity: 1 }],
+      { duration: 550, easing: foldEase },
+    ).finished.catch(() => {});
+  }
+};
+for (const details of document.querySelectorAll(".code-collapse")) {
+  details.querySelector("summary").addEventListener("click", event => {
+    event.preventDefault();
+    setFolded(details, details.open);
+  });
+}
 // The hero cycles through its examples. Each one types its workflow, folds the YAML before the C# step into a
 // "collapsed lines" bar, then plays its example run; only then does the tab's progress bar start timing it.
 // Hovering, focusing or scrolling away pauses; choosing an example yourself stops the cycle. Reduced motion never
@@ -274,12 +313,16 @@ if (carousel) {
 
     if (!reduceMotion.matches) {
       run.classList.add("is-pending");
-      if (details) details.open = true;
+      if (details) {
+        details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+        details.open = true;
+      }
       if (!await typeIn(figure, still)) return;
-      await wait(450);
+      // Give readers a moment with the whole workflow before folding the scaffolding away.
+      await wait(2200);
       if (!still()) return;
-      if (details) details.open = false;
-      await wait(350);
+      if (details) await setFolded(details, true);
+      await wait(250);
       if (!still()) return;
       run.classList.remove("is-pending");
     }
