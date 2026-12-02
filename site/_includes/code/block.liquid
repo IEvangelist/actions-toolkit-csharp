@@ -1,7 +1,10 @@
 {%- comment -%}
-  The highlight step's block template: the site's `figure.code` markup. A labeled line (from the `code` shortcode's
-  `marks`) gets `data-mark`; when a block has `ins` lines (the C# of `run: |` blocks, with `dim`), the other lines are
-  wrapped in `.yl` so the hero can dim the YAML around the C#.
+  The highlight step's block template: the site's `figure.code` markup.
+  - The header is a file tab: the C# logo or a workflow icon, then the file name.
+  - A labeled line (from the `code` shortcode's `marks`) gets `data-mark`.
+  - When a block has `ins` lines (the C# of `run: |` blocks, with `dim`), the other lines are wrapped in `.yl` so the
+    hero can dim the YAML around the C#.
+  - A collapsed section (`collapse={a-b}`) is a closed `<details>`: a "N collapsed lines" bar that expands in place.
 {%- endcomment -%}
 {%- assign has_marks = false -%}
 {%- assign has_cs = false -%}
@@ -9,8 +12,12 @@
   {%- if line.label -%}{%- assign has_marks = true -%}{%- endif -%}
   {%- if line.marker == "ins" -%}{%- assign has_cs = true -%}{%- endif -%}
 {%- endfor -%}
-<figure class="code{% if has_marks %} has-marks{% endif %}" data-lang="{{ code.language }}"><figcaption><span class="code-title">{{ code.title }}</span><button class="copy" type="button" aria-label="Copy {{ code.title }}">{% include "icons/copy-16.svg" %}{% include "icons/check-16.svg" %}<span>Copy</span></button></figcaption><pre><code>
-{%- for line in code.lines -%}
+<figure class="code{% if has_marks %} has-marks{% endif %}" data-lang="{{ code.language }}"><figcaption><span class="code-title">{% if code.language == "actions-csharp" %}<img src="assets/csharp.svg" alt="" width="16" height="16">{% else %}{% include "icons/workflow-16.svg" %}{% endif %}<span>{{ code.title }}</span></span><button class="copy" type="button" aria-label="Copy {{ code.title }}">{% include "icons/copy-16.svg" %}{% include "icons/check-16.svg" %}<span>Copy</span></button></figcaption><pre><code>
+{%- for row in code.rows -%}
+{%- if row.section %}<details class="code-collapse"><summary><span class="collapse-closed">{% include "icons/unfold-16.svg" %}{{ row.lines.size }} collapsed lines</span><span class="collapse-open">{% include "icons/fold-16.svg" %}Collapse {{ row.lines.size }} lines</span></summary>{% endif -%}
+{%- for line in row.lines -%}
 <span class="ln"{% if line.label %} data-mark="{{ line.label }}"{% endif %}>{% if has_cs and line.marker != "ins" %}<span class="yl">{{ line.html }}</span>{% else %}{{ line.html }}{% endif %}</span>
+{%- endfor -%}
+{%- if row.section %}</details>{% endif -%}
 {%- endfor -%}
 </code></pre></figure>

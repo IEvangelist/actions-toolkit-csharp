@@ -24,7 +24,6 @@
           <li><a href="#run">Run it</a></li>
           <li><a href="#handoff">Step outputs</a></li>
           <li><a href="#recipes">Recipes</a></li>
-          <li><a href="#file-based">File-based apps</a></li>
         </ul>
       </nav>
       <div class="nav-actions">
@@ -208,7 +207,7 @@
     <section class="section" id="recipes">
       <div class="wrap">
         <h2>Real jobs, in a page of C#.</h2>
-        <p class="section-lede">Each recipe is one C# file in <code>.github/scripts</code>, next to the workflow that runs it with <code>dotnet run --file</code>.</p>
+        <p class="section-lede">When a step outgrows its <code>run</code> block, move the C# into a file in <code>.github/scripts</code> unchanged and run it with <code>dotnet run --file</code>. Same directives and modules, plus editor support and <code>#:include</code> for shared helpers.</p>
         <div class="explorer" data-tabs>
           <div class="tablist" role="tablist" aria-label="Recipes">
             <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="true">Test report</button>
@@ -277,17 +276,7 @@
         <a class="text-link" href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">Every toolkit module, with tested samples{% icon "link-external-16" %}</a>
       </div>
     </section>
-    <section class="section section-alt" id="file-based">
-      <div class="wrap">
-        <h2>Outgrow the inline step. Keep the code.</h2>
-        <p class="section-lede">When a step grows, move its <code>run</code> block into a <code>.cs</code> file unchanged. Same directives and modules, plus editor support and <code>#:include</code> for shared helpers.</p>
-        <div class="compare">
-          {% code "snippets/hello.cs", title: ".github/scripts/hello.cs" %}
-          <div class="compare-arrow" aria-hidden="true">{% icon "arrow-right-16" %}</div>
-          {% code "snippets/file-based.yml", title: "Workflow step" %}
-        </div>
-      </div>
-    </section>
+
 
   </main>
 
@@ -320,7 +309,6 @@
             <li><a href="#run">{% icon "rocket-16" %}Run it in your repo</a></li>
             <li><a href="#handoff">{% icon "arrow-right-16" %}Step outputs</a></li>
             <li><a href="#recipes">{% icon "code-square-16" %}Recipes</a></li>
-            <li><a href="#file-based">{% icon "file-code-16" %}File-based apps</a></li>
           </ul>
         </nav>
         <nav aria-label="Project">

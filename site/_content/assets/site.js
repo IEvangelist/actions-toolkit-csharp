@@ -221,21 +221,75 @@ for (const runResult of document.querySelectorAll(".run-result")) {
   runResult.querySelector(".run-replay")?.addEventListener("click", replay);
 }
 
-// The hero cycles through its examples: the active tab's progress bar times each one, and finishing it advances.
-// Hovering, focusing or scrolling away pauses; choosing an example yourself stops the cycle. Reduced motion never cycles.
+// The hero cycles through its examples. Each one types its workflow, folds the YAML before the C# step into a
+// "collapsed lines" bar, then plays its example run; only then does the tab's progress bar start timing it.
+// Hovering, focusing or scrolling away pauses; choosing an example yourself stops the cycle. Reduced motion never
+// cycles or types.
 const carousel = document.querySelector("[data-carousel]");
 if (carousel) {
   const tabs = [...carousel.querySelectorAll('[role="tab"]')];
-  const runIn = tab => document.getElementById(tab.getAttribute("aria-controls")).querySelector(".run-result");
+  const panelOf = tab => document.getElementById(tab.getAttribute("aria-controls"));
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const pauses = new Set();
   const pause = (reason, paused) => {
     paused ? pauses.add(reason) : pauses.delete(reason);
     carousel.classList.toggle("is-paused", pauses.size > 0);
   };
 
+  // Reveals each line left to right in character steps, up to the end of its text.
+  const typeIn = async (figure, still) => {
+    const lines = [...figure.querySelectorAll(".ln")];
+    const range = document.createRange();
+    lines.forEach(line => line.classList.remove("is-typed"));
+    figure.classList.add("is-typing");
+    for (const line of lines) {
+      if (!still()) return false;
+      line.classList.add("is-typed");
+      const chars = line.textContent.trim().length;
+      if (!chars) {
+        await wait(20);
+        continue;
+      }
+      range.selectNodeContents(line);
+      const box = line.getBoundingClientRect();
+      const end = Math.max(0, box.right - range.getBoundingClientRect().right);
+      await line.animate(
+        [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: `inset(0 ${end}px 0 0)` }],
+        { duration: Math.min(160, 20 + chars * 3), easing: `steps(${Math.min(chars, 30)}, end)` },
+      ).finished.catch(() => {});
+    }
+    figure.classList.remove("is-typing");
+    return still();
+  };
+
+  let generation = 0;
+  const show = async tab => {
+    const current = ++generation;
+    const still = () => current === generation;
+    const panel = panelOf(tab);
+    const figure = panel.querySelector(".code");
+    const details = figure.querySelector(".code-collapse");
+    const run = panel.querySelector(".run-result");
+    carousel.classList.remove("is-ready");
+
+    if (!reduceMotion.matches) {
+      run.classList.add("is-pending");
+      if (details) details.open = true;
+      if (!await typeIn(figure, still)) return;
+      await wait(450);
+      if (!still()) return;
+      if (details) details.open = false;
+      await wait(350);
+      if (!still()) return;
+      run.classList.remove("is-pending");
+    }
+    await replays.get(run)?.();
+    if (still()) carousel.classList.add("is-ready");
+  };
+
   carousel.addEventListener("tabselect", event => {
-    replays.get(runIn(event.detail.tab))?.();
     if (event.detail.user) carousel.classList.remove("is-autoplay");
+    show(event.detail.tab);
   });
   carousel.addEventListener("animationend", event => {
     if (!event.target.classList.contains("tab-progress") || !carousel.classList.contains("is-autoplay")) return;
@@ -252,7 +306,7 @@ if (carousel) {
   new IntersectionObserver(([entry]) => pause("offscreen", !entry.isIntersecting), { threshold: 0.25 }).observe(carousel);
 
   if (!reduceMotion.matches) carousel.classList.add("is-autoplay");
-  setTimeout(() => replays.get(runIn(tabs[0]))?.(), reduceMotion.matches ? 0 : 600);
+  setTimeout(() => show(tabs.find(tab => tab.getAttribute("aria-selected") === "true") ?? tabs[0]), 400);
 }
 // Handoff notes light up their numbered line in the code on hover or focus.
 for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {

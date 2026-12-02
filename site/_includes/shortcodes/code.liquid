@@ -7,7 +7,8 @@ args: [path]
   Writes a snippet or recipe (read by the `snippets` collect step) as a fence for the highlight step:
   - drops `#!` lines and pins `#:sdk ActionsToolkit.Sdk` to vars.sdk_version;
   - `marks`: texts separated by `|`; the first line holding each one (in order) gets the numbered marker 1, 2...;
-  - `dim`: the C# lines of `run: |` blocks get an `ins` marker, so the block template dims the other (YAML) lines.
+  - `dim`: the C# lines of `run: |` blocks get an `ins` marker, so the block template dims the other (YAML) lines, and
+    every line before the step that holds the C# is collapsed.
 {%- endcomment -%}
 {%- assign key = "/" | append: path -%}
 {%- assign item = snippets.all | where: "inputPath", key | first -%}
@@ -24,6 +25,8 @@ args: [path]
 {%- assign mark_meta = "" -%}
 {%- assign cs_meta = "" -%}
 {%- assign run_indent = -1 -%}
+{%- assign step_start = 1 -%}
+{%- assign collapse_end = nil -%}
 {%- assign number = 0 -%}
 {%- capture text -%}
 {%- for raw in lines -%}
@@ -39,9 +42,16 @@ args: [path]
     {%- assign cs_meta = cs_meta | append: number | append: "," -%}
   {%- else -%}
     {%- assign run_indent = -1 -%}
+{%- assign step_start = 1 -%}
+{%- assign collapse_end = nil -%}
   {%- endif -%}
 {%- endif -%}
-{%- if trimmed == "run: |" -%}{%- assign run_indent = indent -%}{%- endif -%}
+{%- assign item_head = trimmed | slice: 0, 2 -%}
+{%- if item_head == "- " -%}{%- assign step_start = number -%}{%- endif -%}
+{%- if trimmed == "run: |" -%}
+  {%- assign run_indent = indent -%}
+  {%- if collapse_end == nil -%}{%- assign collapse_end = step_start | minus: 1 -%}{%- endif -%}
+{%- endif -%}
 {%- assign label = nil -%}
 {%- for mark in all_marks -%}
   {%- assign probe = "|" | append: mark | append: "|" -%}
@@ -60,5 +70,6 @@ args: [path]
   {%- unless used_marks contains probe -%}{%- error "code mark not found in " | append: path | append: ": " | append: mark -%}{%- endunless -%}
 {%- endfor -%}
 {%- assign meta = 'title="' | append: title | append: '"' | append: mark_meta -%}
+{%- if dim and collapse_end > 1 -%}{%- assign meta = meta | append: " collapse={1-" | append: collapse_end | append: "}" -%}{%- endif -%}
 {%- if dim and cs_meta != "" -%}{%- assign meta = meta | append: " ins={" | append: cs_meta | remove_last: "," | append: "}" -%}{%- endif -%}
 <pre data-lang="{{ lang }}" data-meta="{{ meta }}"><code class="language-{{ lang }}">{{ text | raw }}</code></pre>
