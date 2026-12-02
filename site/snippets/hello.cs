@@ -2,6 +2,7 @@
 #:sdk ActionsToolkit.Sdk
 
 Core.Info("Hello from C#!");
+
 await Core.Summary
     .AddMarkdownHeading("Hello from C#")
     .AddNewLine()

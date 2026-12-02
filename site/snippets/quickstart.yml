@@ -13,7 +13,9 @@ jobs:
         shell: dotnet run --file {0}
         run: |
           #:sdk ActionsToolkit.Sdk@{{version}}
+
           Core.Info("Hello from C#!");
+
           await Core.Summary
               .AddMarkdownHeading("Hello from C#")
               .AddNewLine()

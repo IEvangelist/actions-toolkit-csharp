@@ -22,7 +22,7 @@
         <ul class="nav-links">
           <li><a href="#run">Run it</a></li>
           <li><a href="#handoff">Step outputs</a></li>
-          <li><a href="#modules">Modules</a></li>
+          <li><a href="#recipes">Recipes</a></li>
           <li><a href="#file-based">File-based apps</a></li>
         </ul>
       </nav>
@@ -170,73 +170,43 @@
       </div>
     </section>
 
-    <section class="section" id="modules">
+    <section class="section" id="recipes">
       <div class="wrap">
-        <h2>The whole toolkit, one alias per module.</h2>
-        <p class="section-lede">Each example is a tested sample from this repository. Pick a task to see its source.</p>
+        <h2>Real jobs, in a page of C#.</h2>
+        <p class="section-lede">Each recipe is one file. Drop it in <code>.github/scripts</code> and run it with <code>dotnet run --file</code>.</p>
         <div class="explorer" data-tabs>
-          <div class="tablist" role="tablist" aria-label="Toolkit examples" aria-orientation="vertical">
-            <button role="tab" id="tab-inputs" aria-controls="panel-inputs" aria-selected="true">Inputs</button>
-            <button role="tab" id="tab-outputs" aria-controls="panel-outputs" aria-selected="false">Typed outputs</button>
-            <button role="tab" id="tab-diagnostics" aria-controls="panel-diagnostics" aria-selected="false">Logs and annotations</button>
-            <button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false">Job summaries</button>
-            <button role="tab" id="tab-environment" aria-controls="panel-environment" aria-selected="false">Environment and PATH</button>
-            <button role="tab" id="tab-process" aria-controls="panel-process" aria-selected="false">Processes</button>
-            <button role="tab" id="tab-filesystem" aria-controls="panel-filesystem" aria-selected="false">Files and globs</button>
-            <button role="tab" id="tab-github" aria-controls="panel-github" aria-selected="false">GitHub API and HTTP</button>
-            <button role="tab" id="tab-toolcache" aria-controls="panel-toolcache" aria-selected="false">Tool cache</button>
-            <button role="tab" id="tab-cache" aria-controls="panel-cache" aria-selected="false">Cache and artifacts</button>
-            <button role="tab" id="tab-attest" aria-controls="panel-attest" aria-selected="false">Attestations</button>
+          <div class="tablist" role="tablist" aria-label="Recipes" aria-orientation="vertical">
+            <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="true">Test report</button>
+            <button role="tab" id="tab-pr" aria-controls="panel-pr" aria-selected="false">PR comment</button>
+            <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Release notes</button>
+            <button role="tab" id="tab-size" aria-controls="panel-size" aria-selected="false">Size budget</button>
+            <button role="tab" id="tab-attest" aria-controls="panel-attest" aria-selected="false">Build provenance</button>
           </div>
 
-          <div class="panel" role="tabpanel" id="panel-inputs" aria-labelledby="tab-inputs">
-            <p>Read string, Boolean and multiline inputs with validation. <span class="chips"><code>Core</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/inputs.cs}}
+          <div class="panel" role="tabpanel" id="panel-tests" aria-labelledby="tab-tests">
+            <p>Turn test failures into annotations on the run page and a pass/fail summary. <span class="chips"><code>Exec</code><code>Core</code></span></p>
+            {{code csharp site/recipes/test-report.cs ".github/scripts/test-report.cs"}}
           </div>
-          <div class="panel" role="tabpanel" id="panel-outputs" aria-labelledby="tab-outputs" hidden>
-            <p>Multiline text and source-generated JSON survive the step boundary. <span class="chips"><code>Core</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/outputs.cs}}
+          <div class="panel" role="tabpanel" id="panel-pr" aria-labelledby="tab-pr" hidden>
+            <p>Comment on a pull request with every file it changes. <span class="chips"><code>Exec</code><code>GitHubApi</code></span></p>
+            {{code csharp site/recipes/pr-comment.cs ".github/scripts/pr-comment.cs"}}
           </div>
-          <div class="panel" role="tabpanel" id="panel-diagnostics" aria-labelledby="tab-diagnostics" hidden>
-            <p>Groups, notices and warnings with file annotations. <span class="chips"><code>Core</code><code>Glob</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/diagnostics.cs}}
+          <div class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
+            <p>Group conventional commits since the last tag into release notes. <span class="chips"><code>Exec</code><code>Core</code></span></p>
+            {{code csharp site/recipes/release-notes.cs ".github/scripts/release-notes.cs"}}
           </div>
-          <div class="panel" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" hidden>
-            <p>Markdown headings, tables and inline code in the job summary. <span class="chips"><code>Core</code><code>Glob</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/summary.cs}}
-          </div>
-          <div class="panel" role="tabpanel" id="panel-environment" aria-labelledby="tab-environment" hidden>
-            <p>Export variables and add a published tool to <code>PATH</code> for later steps. <span class="chips"><code>Core</code><code>Exec</code><code>IO</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/environment.cs}}
-          </div>
-          <div class="panel" role="tabpanel" id="panel-process" aria-labelledby="tab-process" hidden>
-            <p>Run processes, capture output and keep exit codes meaningful. <span class="chips"><code>Exec</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/process.cs}}
-          </div>
-          <div class="panel" role="tabpanel" id="panel-filesystem" aria-labelledby="tab-filesystem" hidden>
-            <p>Select files with globs, stage them and verify a SHA-256 manifest. <span class="chips"><code>Glob</code><code>IO</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/filesystem.cs}}
-          </div>
-          <div class="panel" role="tabpanel" id="panel-github" aria-labelledby="tab-github" hidden>
-            <p>Call the GitHub API with the job token, plus a typed HTTP client. <span class="chips"><code>GitHubApi</code><code>Http</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/github-http.cs}}
-          </div>
-          <div class="panel" role="tabpanel" id="panel-toolcache" aria-labelledby="tab-toolcache" hidden>
-            <p>Download a pinned tool, verify its digest and reuse it from the cache. <span class="chips"><code>ToolCache</code><code>Exec</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/tool-cache.cs}}
-          </div>
-          <div class="panel" role="tabpanel" id="panel-cache" aria-labelledby="tab-cache" hidden>
-            <p>Save and restore a cache, upload and download an artifact. <span class="chips"><code>Cache</code><code>Artifact</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/cache-artifacts.cs}}
+          <div class="panel" role="tabpanel" id="panel-size" aria-labelledby="tab-size" hidden>
+            <p>Fail the build when the published app outgrows its budget. <span class="chips"><code>Exec</code><code>Core</code></span></p>
+            {{code csharp site/recipes/size-budget.cs ".github/scripts/size-budget.cs"}}
           </div>
           <div class="panel" role="tabpanel" id="panel-attest" aria-labelledby="tab-attest" hidden>
-            <p>Sign build provenance with the job's OIDC token. <span class="chips"><code>Attest</code></span></p>
-            {{code csharp samples/ActionsToolkit.Sdk.Sample/attest.cs}}
+            <p>Sign build provenance for a binary with the job's OIDC identity. <span class="chips"><code>Attest</code><code>Core</code></span></p>
+            {{code csharp site/recipes/attest.cs ".github/scripts/attest.cs"}}
           </div>
         </div>
+        <a class="text-link" href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">Every toolkit module, with tested samples{{icon link-external-16}}</a>
       </div>
     </section>
-
     <section class="section section-alt" id="file-based">
       <div class="wrap">
         <h2>Outgrow the inline step. Keep the code.</h2>

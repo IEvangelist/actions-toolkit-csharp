@@ -3,11 +3,14 @@ steps:
     shell: dotnet run --file {0}
     run: |
       #:sdk ActionsToolkit.Sdk@{{version}}
+
       await Core.SetOutputAsync("message", "Hello from step one");
+
   - shell: dotnet run --file {0}
     env:
       INPUT_MESSAGE: ${{ steps.producer.outputs.message }}
     run: |
       #:sdk ActionsToolkit.Sdk@{{version}}
+
       var message = Core.GetInput("message", required: true);
       Core.Info($"Step two received: {message}");

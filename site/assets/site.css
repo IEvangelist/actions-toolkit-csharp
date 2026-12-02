@@ -338,7 +338,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .panel > p { margin: 0 0 1rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .chips { display: inline-flex; gap: 0.35rem; }
 .chips code { color: var(--tok-m); }
-.panel .code pre { max-height: 32rem; }
 .panel:not([hidden]) { animation: panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* File-based compare */
@@ -438,3 +437,4 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
   .repo-form .btn { grid-column: 1 / -1; justify-content: center; }
   .compare-arrow { justify-self: center; transform: rotate(90deg); }
 }
+#recipes .text-link { margin-top: 2rem; }
