@@ -317,9 +317,10 @@ const carousel = document.querySelector("[data-carousel]");
 if (carousel) {
   const tabs = [...carousel.querySelectorAll('[role="tab"]')];
   const toggle = carousel.querySelector(".hero-animate");
-  // The Animate switch: off shows every example finished, with no typing, folding motion or cycling. Remembered.
+  // The Animate switch: off (the default) shows every example finished, with no typing, folding motion or cycling.
+  // Turning it on is remembered; reduced motion keeps it off.
   const stored = localStorage.getItem("hero-animate");
-  let animating = stored === null ? !reduceMotion.matches : stored === "1";
+  let animating = stored === "1" && !reduceMotion.matches;
   const panelOf = tab => document.getElementById(tab.getAttribute("aria-controls"));
   const pauses = new Set();
   const pause = (reason, paused) => {
@@ -449,6 +450,7 @@ if (carousel) {
     show(current());
   });
   setAnimating(animating);
+  toggle.hidden = reduceMotion.matches;
   carousel.addEventListener("tabselect", event => {
     if (event.detail.user) carousel.classList.remove("is-autoplay");
     show(event.detail.tab, { user: event.detail.user });

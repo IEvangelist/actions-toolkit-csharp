@@ -642,14 +642,22 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .step-does { grid-column: 2; margin-top: 0.15rem; color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
 .tl-step.is-fail .step-status { color: var(--danger); }
 
-/* Time passes between committing a workflow and the event that triggers it: that link is a dashed, longer gap labeled
-   "later". From the trigger on, the run is one continuous moment, so its links stay solid. */
-.tl-event[data-event="commit"] { margin-bottom: 1.1rem; }
-.tl-event[data-event="commit"]::after {
-  bottom: calc(-0.9rem - 1.1rem - 0.2rem);
-  background: repeating-linear-gradient(to bottom, var(--border) 0 4px, transparent 4px 9px);
+/* Time passes between committing a workflow and the event that triggers it: a row of its own where the rail turns
+   dashed and is cut by a break mark, labeled "Later". From the trigger on, the run is one continuous moment. */
+.tl-event[data-event="commit"]::after { display: none; }
+.tl-gap {
+  position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.75rem; align-items: center;
+  min-height: 2.75rem; color: var(--muted); font-size: 0.85rem; transition: opacity 0.45s var(--ease);
 }
-.tl-event[data-event="trigger"]::before {
-  content: "later"; position: absolute; left: 2.75rem; top: calc(-0.9rem - 1.1rem); height: calc(0.9rem + 1.1rem);
-  display: flex; align-items: center; color: var(--muted); font: italic 0.85rem/1 var(--font-sans);
+.tl-gap::before {
+  content: ""; position: absolute; left: calc(1rem - 1px); top: -0.9rem; bottom: -0.9rem; width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--border) 0 4px, transparent 4px 8px);
+  mask: linear-gradient(to bottom, var(--text) calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), var(--text) calc(50% + 7px));
 }
+.tl-break { position: relative; justify-self: center; width: 14px; height: 8px; }
+.tl-break::before, .tl-break::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--muted); transform: skewY(-28deg);
+}
+.tl-break::before { top: 0; }
+.tl-break::after { bottom: 0; }
+.tl-gap:has(+ .tl-event.is-pending) { opacity: 0; }
