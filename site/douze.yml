@@ -11,6 +11,9 @@ site:
 
 vars:
   sdk_version: "1.0.0"
+  # Absolute URLs (canonical, Open Graph, sitemap). GitHub Pages serves the project site under the repository name;
+  # override with --var site_url=... for a custom domain. Keep the trailing slash.
+  site_url: "https://ievangelist.github.io/actions-toolkit-csharp/"
   commit: local
 
 steps:

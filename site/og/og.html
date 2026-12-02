@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- The social preview card (1200x630). Rendered to _content/assets/og.png by scripts/og.ps1; not published itself. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Geist"; src: url("../_content/assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+  :root {
+    --bg: #0c0c10; --surface: #14141a; --border: #2a2a33; --text: #ececf1; --muted: #a0a0ad; --accent: #a891ff;
+    --code-bg: #101015; --tok-k: #b7a3ff; --tok-m: #6cd3dc; --tok-t: #f0b878; --tok-s: #9fd89a; --tok-c: #767684; --tok-d: #f28bb8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; background: var(--bg); color: var(--text); font-family: "Geist", sans-serif;
+    display: grid; grid-template-columns: 512px 1fr; gap: 40px; align-items: center; padding: 0 64px;
+  }
+  /* The hero's graph-paper dots, densest behind the card, plus a soft violet bloom. */
+  body::before {
+    content: ""; position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(circle, rgb(160 160 173 / 0.32) 1.2px, transparent 1.7px) 0 0 / 24px 24px;
+    mask: radial-gradient(ellipse 60% 85% at 78% 50%, #000 0%, transparent 75%);
+  }
+  body::after {
+    content: ""; position: absolute; z-index: 0; width: 720px; height: 720px; right: -160px; top: -60px; border-radius: 50%;
+    background: radial-gradient(circle, rgb(168 145 255 / 0.18), transparent 62%);
+  }
+  .copy, .card { position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand img { width: 44px; height: 44px; }
+  .brand b { font-weight: 650; } .brand span { color: var(--muted); font-weight: 500; }
+  h1 { margin: 40px 0 0; font-size: 70px; line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { margin: 26px 0 0; color: var(--muted); font-size: 25px; line-height: 1.4; letter-spacing: -0.005em; }
+  .lede code { font-family: "Cascadia Code", monospace; font-size: 0.9em; color: var(--tok-d); font-variant-ligatures: none; }
+  .modules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; }
+  .modules span {
+    padding: 6px 11px; border: 1px solid var(--border); border-radius: 6px; color: var(--tok-m);
+    font: 18px "Cascadia Code", monospace; font-variant-ligatures: none; background: rgb(20 20 26 / 0.7);
+  }
+  .card {
+    border: 1px solid var(--border); border-radius: 16px; background: var(--code-bg); overflow: hidden;
+    box-shadow: 0 2px 2px rgb(0 0 0 / 0.4), 0 30px 60px -20px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(168 145 255 / 0.06);
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 2px solid var(--accent);
+    background: var(--surface); font: 17px "Cascadia Code", monospace; font-variant-ligatures: none;
+  }
+  .card-head svg { width: 18px; height: 18px; color: var(--muted); }
+  pre { margin: 0; padding: 22px 24px 26px; font: 17.5px/1.65 "Cascadia Code", monospace; font-variant-ligatures: none; white-space: pre; }
+  .k { color: var(--tok-k); } .m { color: var(--tok-m); font-weight: 600; } .t { color: var(--tok-t); } .s { color: var(--tok-s); }
+  .c { color: var(--tok-c); font-style: italic; } .d { color: var(--tok-d); } .p { color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="../_content/assets/csharp.svg" alt=""><b>ActionsToolkit<span>.Sdk</span></b></div>
+    <h1>GitHub Actions steps, written in&nbsp;<em>C#</em>.</h1>
+    <p class="lede">One <code>#:sdk</code> line brings the whole Actions toolkit, typed. No project file.</p>
+    <div class="modules"><span>Core</span><span>Exec</span><span>Glob</span><span>Http</span><span>GitHubApi</span><span>Cache</span><span>Artifact</span><span>Attest</span></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.75C0 .784.784 0 1.75 0h3.5C6.216 0 7 .784 7 1.75v3.5A1.75 1.75 0 0 1 5.25 7H4v4a1 1 0 0 0 1 1h4v-1.25C9 9.784 9.784 9 10.75 9h3.5c.966 0 1.75.784 1.75 1.75v3.5A1.75 1.75 0 0 1 14.25 16h-3.5A1.75 1.75 0 0 1 9 14.25v-.75H5A2.5 2.5 0 0 1 2.5 11V7h-.75A1.75 1.75 0 0 1 0 5.25Zm1.75-.25a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Zm9 9a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Z"/></svg>.github/workflows/hello.yml</div>
+<pre><span class="p">- </span><span class="k">uses</span><span class="p">:</span> actions/setup-dotnet@v6
+<span class="p">- </span><span class="k">shell</span><span class="p">:</span> dotnet run --file {0}
+  <span class="k">run</span><span class="p">:</span> <span class="k">|</span>
+    <span class="d">#:sdk ActionsToolkit.Sdk</span>@1.0.0
+
+    <span class="k">var</span> actor <span class="k">=</span> <span class="m">GitHubApi</span>.<span class="t">Context</span>.<span class="t">Actor</span>;
+    <span class="m">Core</span>.<span class="t">Info</span>(<span class="s">$"Hello from C#, </span>{actor}<span class="s">!"</span>);
+
+    <span class="c">// Renders on the run's summary page.</span>
+    <span class="k">await</span> <span class="m">Core</span>.<span class="t">Summary</span>
+        .<span class="t">AddMarkdownHeading</span>(<span class="s">"Hello"</span>)
+        .<span class="t">WriteAsync</span>();</pre>
+  </div>
+</body>
+</html>

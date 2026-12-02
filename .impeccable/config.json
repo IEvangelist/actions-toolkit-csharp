@@ -1,12 +1,20 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      "site/og/og.html"
+    ],
     "ignoreValues": [
       {
         "rule": "design-system-radius",
         "value": "9px",
         "createdAt": "2026-12-02T14:35:41.114Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-02T19:12:57.749Z",
+        "reason": "User chose Geist explicitly to replace Segoe UI"
       }
     ]
   }

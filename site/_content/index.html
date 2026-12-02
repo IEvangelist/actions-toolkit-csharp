@@ -6,6 +6,56 @@
   <title>C# for GitHub Actions | ActionsToolkit.Sdk</title>
   <meta name="description" content="Write GitHub Actions steps in top-level C#. One #:sdk line brings the whole Actions toolkit, with no project file.">
   <link rel="icon" href="assets/csharp.svg" type="image/svg+xml">
+  <link rel="canonical" href="{{ vars.site_url }}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="David Pine">
+  <link rel="author" href="https://davidpine.dev">
+  <meta name="theme-color" content="#0c0c10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ActionsToolkit.Sdk">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="{{ vars.site_url }}">
+  <meta property="og:title" content="GitHub Actions steps, written in C#">
+  <meta property="og:description" content="One #:sdk line brings the whole Actions toolkit, typed: inputs, outputs, summaries, the GitHub API, cache, artifacts and attestations. No project file.">
+  <meta property="og:image" content="{{ vars.site_url }}assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ActionsToolkit.Sdk: GitHub Actions steps, written in C#, beside a hello-world workflow that runs inline C#.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GitHub Actions steps, written in C#">
+  <meta name="twitter:description" content="One #:sdk line brings the whole Actions toolkit, typed. No project file.">
+  <meta name="twitter:image" content="{{ vars.site_url }}assets/og.png">
+  <meta name="twitter:image:alt" content="ActionsToolkit.Sdk: GitHub Actions steps, written in C#, beside a hello-world workflow that runs inline C#.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "{{ vars.site_url }}#website",
+        "url": "{{ vars.site_url }}",
+        "name": "ActionsToolkit.Sdk",
+        "description": "Write GitHub Actions steps in top-level C# with the Actions toolkit for .NET.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "{{ vars.site_url }}#sdk",
+        "name": "ActionsToolkit.Sdk",
+        "description": "The GitHub Actions toolkit for .NET: inputs, outputs, logging, job summaries, the GitHub API, exec, glob, HTTP, cache, artifacts, tool cache and attestations, usable from a single #:sdk line in a C# file-based app.",
+        "codeRepository": "https://github.com/IEvangelist/actions-toolkit-csharp",
+        "programmingLanguage": { "@type": "ComputerLanguage", "name": "C#" },
+        "runtimePlatform": ".NET 11",
+        "license": "https://opensource.org/licenses/MIT",
+        "version": "{{ vars.sdk_version }}",
+        "image": "{{ vars.site_url }}assets/og.png",
+        "author": { "@type": "Person", "name": "David Pine", "url": "https://davidpine.dev" }
+      }
+    ]
+  }
+  </script>
   <meta name="color-scheme" content="light dark">
   <script>document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "";</script>
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
