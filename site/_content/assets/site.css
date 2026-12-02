@@ -813,26 +813,19 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .footer .footer-legal p a:not(.btn) { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); text-underline-offset: 3px; }
 .footer .footer-legal p a:not(.btn):hover { text-decoration-color: var(--accent); }
 
-/* Texture, kept quiet and tied to the product: graph-paper dots behind the hero's workflow, a fine film grain on the
-   alternate bands, and a line grid under the footer's call to action. All sit behind content, fade at their edges,
-   and never take pointer events. */
+/* Texture, kept quiet and tied to the product: graph-paper dots behind the hero's workflow (repeated under the
+   footer's call to action, so the page opens and closes the same way) and a fine film grain on the alternate bands.
+   All sit behind content, fade at their edges, and never take pointer events. */
 .hero, .section-alt, .footer { position: relative; isolation: isolate; }
 .hero::before, .section-alt::before, .footer::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
-.hero::before {
-  inset: 0;
+.hero::before, .footer::before {
   background: radial-gradient(circle, color-mix(in srgb, var(--muted) 38%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px;
-  mask: radial-gradient(ellipse 55% 70% at 78% 42%, #000 0%, transparent 72%);
 }
+.hero::before { inset: 0; mask: radial-gradient(ellipse 55% 70% at 78% 42%, var(--text) 0%, transparent 72%); }
+.footer::before { inset: 0 0 auto; height: 26rem; mask: radial-gradient(ellipse 60% 85% at 50% 0%, var(--text) 10%, transparent 75%); }
 .section-alt::before {
   inset: 0; opacity: 0.045;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 :root[data-theme="light"] .section-alt::before { mix-blend-mode: multiply; opacity: 0.06; filter: invert(1); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .section-alt::before { mix-blend-mode: multiply; opacity: 0.06; filter: invert(1); } }
-.footer::before {
-  inset: 0 0 auto; height: 26rem;
-  background:
-    linear-gradient(to right, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(to bottom, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px) 0 0 / 48px 48px;
-  mask: radial-gradient(ellipse 60% 85% at 50% 0%, #000 10%, transparent 75%);
-}
