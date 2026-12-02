@@ -209,6 +209,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 - **Summary Heading**: only inside the job summary preview, mirroring how GitHub renders a summary heading.
 - **Icon**: Octicon size in nav buttons, list markers, and flow arrows.
 - **Code**: all code, paths, commands, and inputs that take code-like values. Ligatures are off.
+- **Footer**: a closing call to action, then a brand column with 8px icon buttons and three Octicon link columns (Learn, Project, Community), then the legal line plus a mono build-metadata strip (SDK version, commit, build date) stamped by `build.cs` from `SITE_SDK_VERSION`, `GITHUB_SHA` (or `git rev-parse HEAD`) and the UTC build time.
 
 ### Named Rules
 **The Literal Code Rule.** Code ligatures are disabled everywhere (`font-variant-ligatures: none`). `<<` must read as two characters because visitors copy it.

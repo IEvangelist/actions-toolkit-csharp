@@ -45,9 +45,15 @@ void Build()
     CopyDirectory(Path.Combine(siteDir, "assets"), Path.Combine(outDir, "assets"));
     File.WriteAllText(Path.Combine(outDir, ".nojekyll"), "");
 
+    var commit = Environment.GetEnvironmentVariable("GITHUB_SHA") is { Length: > 0 } sha ? sha : GitHead(repoRoot);
+    var built = DateTimeOffset.UtcNow;
     foreach (var page in Directory.GetFiles(siteDir, "*.html"))
     {
-        var html = Template.Render(File.ReadAllText(page), repoRoot, sdkVersion);
+        var html = Template.Render(File.ReadAllText(page), repoRoot, sdkVersion)
+            .Replace("{{commit}}", commit, StringComparison.Ordinal)
+            .Replace("{{commit-short}}", commit.Length >= 7 ? commit[..7] : commit, StringComparison.Ordinal)
+            .Replace("{{built-iso}}", built.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{{built}}", built.ToString("MMM d, yyyy", CultureInfo.InvariantCulture), StringComparison.Ordinal);
         foreach (var asset in new[] { "assets/site.css", "assets/site.js" })
         {
             var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(siteDir, asset))))[..10].ToLowerInvariant();
@@ -95,6 +101,26 @@ void Serve(HttpListenerContext context)
         _ => "application/octet-stream",
     };
     Write(context.Response, 200, type, File.ReadAllBytes(file));
+}
+
+static string GitHead(string root)
+{
+    try
+    {
+        using var git = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", ["-C", root, "rev-parse", "HEAD"])
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        });
+        var head = git?.StandardOutput.ReadToEnd().Trim() ?? "";
+        git?.WaitForExit();
+        return head.Length > 0 ? head : "local";
+    }
+    catch (System.ComponentModel.Win32Exception)
+    {
+        return "local";
+    }
 }
 
 static void Write(HttpListenerResponse response, int status, string type, byte[] body)

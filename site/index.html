@@ -216,13 +216,65 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-inner">
-      <p>ActionsToolkit for .NET is a community project by David Pine, not an official GitHub or Microsoft product. MIT licensed.</p>
-      <ul>
-        <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp">Repository</a></li>
-        <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples/ActionsToolkit.Sdk.Sample">Samples</a></li>
-        <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk">NuGet</a></li>
-      </ul>
+    <div class="wrap">
+      <div class="footer-cta">
+        <h2>Your next step can be C#.</h2>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#run">{{icon rocket-16}}<span>Run it in your repo</span></a>
+          <a class="btn btn-ghost" href="https://github.com/IEvangelist/actions-toolkit-csharp">{{icon mark-github-16}}<span>Star on GitHub</span></a>
+        </div>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="ActionsToolkit.Sdk home">
+            <span class="brand-mark" aria-hidden="true">C#</span>
+            <span>ActionsToolkit<span class="brand-dim">.Sdk</span></span>
+          </a>
+          <p>Inputs, outputs, summaries, the GitHub API, cache, artifacts and attestations, in top-level C#.</p>
+          <ul class="footer-social" aria-label="Elsewhere">
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository" title="GitHub">{{icon mark-github-16}}</a></li>
+            <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk" aria-label="NuGet package" title="NuGet">{{icon package-16}}</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues" aria-label="Issues" title="Issues">{{icon issue-opened-16}}</a></li>
+          </ul>
+        </div>
+        <nav aria-label="Learn">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="#run">{{icon rocket-16}}Run it in your repo</a></li>
+            <li><a href="#handoff">{{icon arrow-right-16}}Step outputs</a></li>
+            <li><a href="#recipes">{{icon code-square-16}}Recipes</a></li>
+            <li><a href="#file-based">{{icon file-code-16}}File-based apps</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Project">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp">{{icon mark-github-16}}Source</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">{{icon book-16}}Samples</a></li>
+            <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk">{{icon package-16}}NuGet</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/releases">{{icon tag-16}}Releases</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Community">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues">{{icon issue-opened-16}}Issues</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues/new">{{icon comment-discussion-16}}Request a recipe</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/blob/main/LICENSE">{{icon law-16}}MIT License</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-legal">
+        <p>A community project by David Pine. Not an official GitHub or Microsoft product.</p>
+        <dl class="build-meta" aria-label="Build">
+          <div><dt>{{icon tag-16}}<span class="visually-hidden">SDK version</span></dt><dd>v{{version}}</dd></div>
+          <div><dt>{{icon git-commit-16}}<span class="visually-hidden">Commit</span></dt><dd><a href="https://github.com/IEvangelist/actions-toolkit-csharp/commit/{{commit}}">{{commit-short}}</a></dd></div>
+          <div><dt>{{icon clock-16}}<span class="visually-hidden">Built</span></dt><dd><time datetime="{{built-iso}}">{{built}}</time></dd></div>
+          <div><a class="to-top" href="#top">{{icon arrow-up-16}}<span>Top</span></a></div>
+        </dl>
+      </div>
     </div>
   </footer>
 </body>
