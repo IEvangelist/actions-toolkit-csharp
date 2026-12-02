@@ -333,9 +333,23 @@ if (tryRoot) {
       const info = known ?? await github.get(`/repos/${repo}`);
       if (branchFor !== repo) return;
       fallback = info.default_branch;
-      const list = await github.get(`/repos/${repo}/branches?per_page=100`);
+      // Branches carry no dates, so recent activity comes from the repository's event feed (pushes and branch
+      // creations, up to 90 days back) in one more request. Without it, branches keep GitHub's order.
+      const [list, events] = await Promise.all([
+        github.get(`/repos/${repo}/branches?per_page=100`),
+        github.get(`/repos/${repo}/events?per_page=100`).catch(() => []),
+      ]);
       if (branchFor !== repo) return;
-      setBranches([fallback, ...list.map(b => b.name).filter(name => name !== fallback)], fallback);
+      const active = new Map();
+      for (const event of events) {
+        const name = event.type === "PushEvent" ? event.payload?.ref?.replace(/^refs\/heads\//, "")
+          : event.type === "CreateEvent" && event.payload?.ref_type === "branch" ? event.payload.ref : null;
+        const at = Date.parse(event.created_at);
+        if (name && !(active.get(name) >= at)) active.set(name, at);
+      }
+      const others = list.map(b => b.name).filter(name => name !== fallback)
+        .sort((a, b) => (active.get(b) ?? 0) - (active.get(a) ?? 0));
+      setBranches([fallback, ...others], fallback);
       setStatus("");
     } catch (problem) {
       if (branchFor !== repo) return;
