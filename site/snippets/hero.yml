@@ -11,8 +11,10 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Review PR size
+        # No project, no build step: dotnet runs this C# as is.
         shell: dotnet run --file {0}
         env:
+          # GitHubApi calls the REST API with this token.
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           #:sdk ActionsToolkit.Sdk

@@ -14,6 +14,7 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet run --file .github/scripts/release-notes.cs
         id: notes
+      # Publish the C# step's notes output to the run summary.
       - run: echo "$NOTES" >> "$GITHUB_STEP_SUMMARY"
         env:
           NOTES: ${{ steps.notes.outputs.notes }}

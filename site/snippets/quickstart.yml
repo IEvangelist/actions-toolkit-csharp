@@ -1,5 +1,5 @@
 name: Hello from C#
-on: [push, workflow_dispatch]
+on: [push, workflow_dispatch] # every push, or run it by hand
 permissions:
   contents: read
 jobs:
@@ -10,6 +10,7 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - name: Run inline C#
+        # GitHub saves run: as a file ({0}); dotnet runs it.
         shell: dotnet run --file {0}
         run: |
           #:sdk ActionsToolkit.Sdk

@@ -11,7 +11,7 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Produce a message
-        id: producer
+        id: producer # later steps read its outputs by this id
         shell: dotnet run --file {0}
         run: |
           #:sdk ActionsToolkit.Sdk

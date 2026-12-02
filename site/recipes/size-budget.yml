@@ -12,4 +12,4 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet run --file .github/scripts/size-budget.cs
         env:
-          INPUT_BUDGET-MB: 30
+          INPUT_BUDGET-MB: 30 # Core.GetInput("budget-mb")

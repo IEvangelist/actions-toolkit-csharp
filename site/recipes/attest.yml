@@ -4,8 +4,8 @@ on:
     branches: [main]
 permissions:
   contents: read
-  id-token: write
-  attestations: write
+  id-token: write     # sign with the workflow's OIDC identity
+  attestations: write # store the signed provenance
 jobs:
   attest:
     runs-on: ubuntu-latest
