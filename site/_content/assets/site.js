@@ -8,6 +8,7 @@ const codeText = code => {
 
 // Resolves which code block a copy button refers to: its own panel or an explicit target.
 const copySource = button => {
+  if (button.dataset.copyText) return button.closest(".sdk-pill")?.querySelector(".sdk-pill-code");
   const scope = button.dataset.copyTarget ? document.querySelector(button.dataset.copyTarget) : button.closest(".code");
   return scope?.querySelector("pre code");
 };
@@ -34,6 +35,7 @@ const copyText = async (text, button) => {
 document.addEventListener("click", event => {
   const button = event.target.closest(".copy, [data-copy-target]");
   if (!button) return;
+  if (button.dataset.copyText) return copyText(button.dataset.copyText, button);
   const code = copySource(button);
   if (code) copyText(codeText(code), button);
 });

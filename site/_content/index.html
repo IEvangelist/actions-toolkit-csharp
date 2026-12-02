@@ -21,6 +21,7 @@
       </a>
       <nav aria-label="Primary">
         <ul class="nav-links">
+          <li><a href="#examples">Examples</a></li>
           <li><a href="#run">Run it</a></li>
           <li><a href="#handoff">Step outputs</a></li>
           <li><a href="#recipes">Recipes</a></li>
@@ -44,6 +45,26 @@
             <a class="btn btn-ghost" href="#recipes">Browse recipes</a>
           </div>
         </div>
+        <div class="hero-foot">
+          <div class="sdk-pill">
+            <span class="sdk-pill-label">One line in&nbsp;<code>run:</code></span>
+            <code class="sdk-pill-code"><span class="sdk-directive">#:sdk</span> ActionsToolkit.Sdk@{{ vars.sdk_version }}</code>
+            <button class="copy" type="button" data-copy-text="#:sdk ActionsToolkit.Sdk@{{ vars.sdk_version }}" aria-label="Copy the SDK directive">{% icon "copy-16" %}{% icon "check-16" %}<span>Copy</span></button>
+          </div>
+          <div class="module-strip">
+            <span class="module-strip-label">brings in</span>
+            <ul aria-label="Toolkit modules">
+              <li><code>Core</code></li><li><code>Exec</code></li><li><code>IO</code></li><li><code>Glob</code></li><li><code>Http</code></li><li><code>GitHubApi</code></li><li><code>Cache</code></li><li><code>Artifact</code></li><li><code>ToolCache</code></li><li><code>Attest</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt section-examples" id="examples">
+      <div class="wrap">
+        <h2>See a workflow run, start to finish.</h2>
+        <p class="section-lede">Three real workflows: the YAML, the trigger, and what the C# step leaves behind on GitHub.</p>
         <div class="hero-demo" data-tabs data-carousel>
           <div class="hero-tabs-row">
           <div class="tablist hero-tabs" role="tablist" aria-label="Example workflows">
@@ -370,7 +391,8 @@
         <nav aria-label="Learn">
           <h3>Learn</h3>
           <ul>
-            <li><a href="#run">{% icon "rocket-16" %}Run it in your repo</a></li>
+            <li><a href="#examples">{% icon "workflow-16" %}Examples</a></li>
+              <li><a href="#run">{% icon "rocket-16" %}Run it in your repo</a></li>
             <li><a href="#handoff">{% icon "arrow-right-16" %}Step outputs</a></li>
             <li><a href="#recipes">{% icon "code-square-16" %}Recipes</a></li>
           </ul>
