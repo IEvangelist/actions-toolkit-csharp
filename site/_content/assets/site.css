@@ -766,21 +766,13 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .combo-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .combo-clear[hidden] { display: none; }
 .combo-clear .icon { position: static; translate: none; color: inherit; }
-/* The hero is the statement alone: headline, lede, CTAs, then a footer row with the one line that brings the toolkit
-   in (copyable) and the modules it brings. The examples follow as their own section. */
+/* The hero is the statement: headline, lede and CTAs beside a complete hello-world workflow small enough to copy and
+   commit as is, then a footer row with the modules the SDK brings in. The examples follow as their own section. */
 .hero h1 { max-width: 16ch; }
 .hero-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2.5rem;
-  margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--border);
+  margin-top: 0; padding-top: 1.75rem; border-top: 1px solid var(--border);
 }
-.sdk-pill {
-  display: inline-flex; align-items: center; gap: 0.75rem; min-width: 0; max-width: 100%;
-  padding: 0.4rem 0.4rem 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
-}
-.sdk-pill-label { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
-.sdk-pill-label code { font-size: 0.85rem; }
-.sdk-pill-code { min-width: 0; padding: 0; border: 0; background: none; overflow-wrap: anywhere; font: 0.95rem var(--font-mono); font-variant-ligatures: none; color: var(--text); }
-.sdk-directive { color: var(--tok-d); }
 .module-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-width: 0; }
 .module-strip-label { color: var(--muted); font-size: 0.85rem; }
 .module-strip ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
@@ -788,6 +780,12 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .section-examples .hero-demo { margin-top: 0.5rem; }
 @media (max-width: 767px) {
   .hero { padding: 4rem 0 3rem; }
-  .hero-foot { margin-top: 2.5rem; }
-  .sdk-pill { flex-wrap: wrap; }
 }
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 4rem; align-items: center; }
+  .hero-copy { display: block; }
+  .hero .cta-row { margin-top: 2rem; justify-self: start; }
+  .hero-foot { grid-column: 1 / -1; margin-top: 1rem; }
+}
+.hero-hello { min-width: 0; }
+.hero-hello .code { box-shadow: var(--lift-hi); }

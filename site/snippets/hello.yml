@@ -1,0 +1,13 @@
+name: Hello
+on: push
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - shell: dotnet run --file {0}
+        run: |
+          #:sdk ActionsToolkit.Sdk
+          Core.Info("Hello from C#!");

@@ -45,12 +45,10 @@
             <a class="btn btn-ghost" href="#recipes">Browse recipes</a>
           </div>
         </div>
+        <div class="hero-hello">
+          {% code "snippets/hello.yml", title: ".github/workflows/hello.yml" %}
+        </div>
         <div class="hero-foot">
-          <div class="sdk-pill">
-            <span class="sdk-pill-label">One line in&nbsp;<code>run:</code></span>
-            <code class="sdk-pill-code"><span class="sdk-directive">#:sdk</span> ActionsToolkit.Sdk@{{ vars.sdk_version }}</code>
-            <button class="copy" type="button" data-copy-text="#:sdk ActionsToolkit.Sdk@{{ vars.sdk_version }}" aria-label="Copy the SDK directive">{% icon "copy-16" %}{% icon "check-16" %}<span>Copy</span></button>
-          </div>
           <div class="module-strip">
             <span class="module-strip-label">brings in</span>
             <ul aria-label="Toolkit modules">
