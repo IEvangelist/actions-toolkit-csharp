@@ -856,3 +856,13 @@ section[id] { scroll-margin-top: 72px; }
   .code { width: auto; margin-inline: -1rem; border-radius: 0; border-inline: 0; }
 }
 @media (max-width: 767px) { .nav-inner { gap: 1rem; } }
+/* Stacked (tablet and phone), each example takes its own height: the slides stop sharing one cell sized to the tallest,
+   which left a gap between a shorter example's code and its output. Rows always pack to the top. */
+.hero-slide { align-content: start; }
+@media (max-width: 1023px) {
+  .hero-slides > .hero-slide[hidden] { display: none; }
+}
+/* Step 3's button matches step 1's on phones: full width, centered. */
+@media (max-width: 767px) { #actions-link { display: flex; width: 100%; justify-content: center; } }
+/* Outline buttons over texture (hero dots, footer dots) get a solid page-color fill so the pattern doesn't show through. */
+.hero .btn-ghost, .footer .btn-ghost { background: var(--bg); }
