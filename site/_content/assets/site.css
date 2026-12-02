@@ -597,3 +597,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 @media (max-width: 1023px) {
   .run-grid .needs-block .needs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 }
+.primer-pop .primer-more { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border); }
+.primer-more a { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--accent); font-weight: 600; text-decoration: none; }
+.primer-more a:hover { text-decoration: underline; }
+.primer-more a .icon { width: 0.85em; height: 0.85em; }
