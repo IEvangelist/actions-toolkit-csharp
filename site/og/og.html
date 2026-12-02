@@ -50,6 +50,15 @@
   pre { margin: 0; padding: 22px 24px 26px; font: 17.5px/1.65 "Cascadia Code", monospace; font-variant-ligatures: none; white-space: pre; }
   .k { color: var(--tok-k); } .m { color: var(--tok-m); font-weight: 600; } .t { color: var(--tok-t); } .s { color: var(--tok-s); }
   .c { color: var(--tok-c); font-style: italic; } .d { color: var(--tok-d); } .p { color: var(--muted); }
+  /* The author's X handle, bottom right under the card, balancing the brand mark top left. */
+  .social {
+    position: absolute; z-index: 1; right: 64px; bottom: 30px; display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 10px; border: 1px solid var(--border); border-radius: 999px; background: rgb(20 20 26 / 0.85);
+    color: var(--text); font-size: 19px; font-weight: 600; letter-spacing: -0.005em;
+  }
+  .social i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); }
+  .social svg { width: 14px; height: 14px; }
+  .social span { color: var(--muted); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -74,5 +83,6 @@
         .<span class="t">AddMarkdownHeading</span>(<span class="s">"Hello"</span>)
         .<span class="t">WriteAsync</span>();</pre>
   </div>
+  <div class="social"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></i>@davidpine7<span>on X</span></div>
 </body>
 </html>
