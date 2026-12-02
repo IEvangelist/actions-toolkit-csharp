@@ -903,7 +903,7 @@ for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
   note.addEventListener("focusout", toggle(false));
 }
 // Primer popovers open just below their button (flipping above when there is no room) and track it while open.
-for (const button of document.querySelectorAll("[popovertarget].primer")) {
+for (const button of document.querySelectorAll("[popovertarget].primer, [popovertarget].module-chip")) {
   const pop = document.getElementById(button.getAttribute("popovertarget"));
   const place = () => {
     const anchor = button.getBoundingClientRect();
@@ -925,5 +925,35 @@ for (const button of document.querySelectorAll("[popovertarget].primer")) {
       removeEventListener("scroll", place);
       removeEventListener("resize", place);
     }
+  });
+}
+// Module chips also open on hover with a mouse, and close when the pointer leaves both chip and popover. A click or
+// tap pins it open (until a click outside, Escape, or another click on the chip), which is all touch gets.
+for (const chip of document.querySelectorAll(".module-chip")) {
+  const pop = document.getElementById(chip.getAttribute("popovertarget"));
+  let pinned = false;
+  let timer = 0;
+  const isOpen = () => pop.matches(":popover-open");
+  const show = () => {
+    clearTimeout(timer);
+    if (!isOpen()) pop.showPopover();
+  };
+  const hide = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!pinned && isOpen() && !pop.matches(":hover") && !chip.matches(":hover")) pop.hidePopover();
+    }, 150);
+  };
+  chip.addEventListener("pointerenter", event => event.pointerType === "mouse" && show());
+  chip.addEventListener("pointerleave", event => event.pointerType === "mouse" && hide());
+  pop.addEventListener("pointerenter", () => clearTimeout(timer));
+  pop.addEventListener("pointerleave", event => event.pointerType === "mouse" && hide());
+  chip.addEventListener("click", event => {
+    // Already open from hovering: the click pins it instead of toggling it shut.
+    if (isOpen() && !pinned) event.preventDefault();
+    pinned = !(isOpen() && pinned);
+  });
+  pop.addEventListener("toggle", event => {
+    if (event.newState === "closed") pinned = false;
   });
 }

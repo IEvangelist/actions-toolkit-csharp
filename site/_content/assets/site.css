@@ -776,7 +776,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .module-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-width: 0; }
 .module-strip-label { color: var(--muted); font-size: 0.85rem; }
 .module-strip ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
-.module-strip code { display: inline-block; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 5px; color: var(--tok-m); font-size: 0.85rem; background: transparent; }
 .section-examples .hero-demo { margin-top: 0.5rem; }
 @media (max-width: 767px) {
   .hero { padding: 4rem 0 3rem; }
@@ -788,4 +787,24 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
   .hero-foot { grid-column: 1 / -1; margin-top: 1rem; }
 }
 .hero-hello { min-width: 0; }
-.hero-hello .code { box-shadow: var(--lift-hi); }
+.hero-hello .code { box-shadow: var(--lift-hi); }/* Module chips: each opens a popover (hover with a mouse, tap or click to pin) with what the module does, a real
+   one-line call, and its package. */
+.module-chip {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 0.6rem; border: 1px solid var(--border); border-radius: 5px;
+  background: none; color: var(--tok-m); font: 0.85rem var(--font-mono); font-variant-ligatures: none; cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.2s var(--ease);
+}
+.module-chip:hover, .module-chip.is-open { border-color: var(--accent); background: var(--accent-soft); color: var(--text); transform: translateY(-1px); }
+.module-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.module-pop { width: min(25rem, calc(100vw - 2rem)); }
+.module-pop > p + p, .module-pop > p + pre { margin-top: 0.5rem; }
+.module-pop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.module-pop-head code { padding: 0; border: 0; background: none; color: var(--tok-m); font-size: 0.95rem; font-weight: 700; }
+.module-pop-head span { color: var(--muted); font: 0.85rem var(--font-mono); }
+.module-pop-code {
+  margin: 0.65rem 0 0; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.module-pop-code code { padding: 0; border: 0; background: none; color: var(--text); font-size: 0.85rem; line-height: 1.5; }
+.module-pop-code .m { color: var(--tok-m); }
+@media (prefers-reduced-motion: reduce) { .module-chip:hover, .module-chip.is-open { transform: none; } }
