@@ -79,9 +79,9 @@ typography:
     lineHeight: 1.4
   code:
     fontFamily: "Cascadia Code, JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "0.84rem"
+    fontSize: "0.95rem"
     fontWeight: 400
-    lineHeight: 1.65
+    lineHeight: 1.6
     fontFeature: "\"calt\" 0, \"liga\" 0"
 rounded:
   inline: "5px"
@@ -212,7 +212,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 ### Named Rules
 **The Literal Code Rule.** Code ligatures are disabled everywhere (`font-variant-ligatures: none`). `<<` must read as two characters because visitors copy it.
 
-**The Distinct Step Rule.** Adjacent roles differ by at least one clear step: body and buttons 1rem, small 0.925rem, label 0.85rem, code 0.84rem. Headings use 1.3 line height or tighter, never the body's 1.6. Selected state adds weight (600), not just color. Inputs stay at 1rem so mobile browsers do not zoom on focus.
+**The Distinct Step Rule.** Adjacent roles differ by at least one clear step: body and buttons 1rem, small 0.925rem, label 0.85rem, code 0.95rem. Headings use 1.3 line height or tighter, never the body's 1.6. Selected state adds weight (600), not just color. Inputs stay at 1rem so mobile browsers do not zoom on focus.
 
 **The No Eyebrow Rule.** Section headlines stand alone. No small uppercase labels above them.
 

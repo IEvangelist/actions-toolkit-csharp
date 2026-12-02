@@ -1,5 +1,11 @@
 document.documentElement.classList.add("js");
 
+// Code lines are block spans; join them so copied text keeps its line breaks.
+const codeText = code => {
+  const lines = code.querySelectorAll(":scope > .ln");
+  return lines.length ? [...lines].map(line => line.textContent).join("\n") : code.textContent;
+};
+
 // Resolves which code block a copy button refers to: its own panel or an explicit target.
 const copySource = button => {
   const scope = button.dataset.copyTarget ? document.querySelector(button.dataset.copyTarget) : button.closest(".code");
@@ -29,7 +35,7 @@ document.addEventListener("click", event => {
   const button = event.target.closest(".copy, [data-copy-target]");
   if (!button) return;
   const code = copySource(button);
-  if (code) copyText(code.textContent, button);
+  if (code) copyText(codeText(code), button);
 });
 
 const themeButton = document.getElementById("theme");
@@ -78,7 +84,7 @@ if (tryRoot) {
   const actionsLink = document.getElementById("actions-link");
   const actionsHelp = document.getElementById("actions-help");
   const steps = [...tryRoot.querySelectorAll(".step")];
-  const workflow = () => `${document.querySelector("#starter-workflow pre code").textContent.trimEnd()}\n`;
+  const workflow = () => `${codeText(document.querySelector("#starter-workflow pre code")).trimEnd()}\n`;
 
   // Accepts owner/name, a pasted github.com URL, or a .git clone URL.
   const parseRepo = value => {
@@ -208,3 +214,13 @@ const replay = (() => {
 runResult?.querySelector(".run-replay")?.addEventListener("click", replay);
 
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(replay, 600);
+// Handoff notes light up their numbered line in the code on hover or focus.
+for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
+  const line = note.closest(".handoff")?.querySelector(`.ln[data-mark="${note.dataset.mark}"]`);
+  if (!line) continue;
+  const toggle = on => () => line.classList.toggle("is-active", on);
+  note.addEventListener("mouseenter", toggle(true));
+  note.addEventListener("mouseleave", toggle(false));
+  note.addEventListener("focusin", toggle(true));
+  note.addEventListener("focusout", toggle(false));
+}

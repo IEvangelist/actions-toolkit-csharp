@@ -140,11 +140,38 @@ internal static partial class Template
             var link = relative.StartsWith("site/", StringComparison.Ordinal)
                 ? ""
                 : $"""<a class="code-source" href="https://github.com/IEvangelist/actions-toolkit-csharp/blob/main/{relative}">Source{Icon(repoRoot, "link-external-16")}</a>""";
-            return $"""<figure class="code" data-lang="{lang}"><figcaption><span class="code-title">{encodedTitle}</span>{link}<button class="copy" type="button" aria-label="Copy {encodedTitle}">{Icon(repoRoot, "copy-16")}{Icon(repoRoot, "check-16")}<span>Copy</span></button></figcaption><pre><code>{body}</code></pre></figure>""";
+            var marks = match.Groups["marks"].Success ? match.Groups["marks"].Value.Split('|') : [];
+            var lines = Lines(body, marks);
+            var figureClass = marks.Length > 0 ? "code has-marks" : "code";
+            return $"""<figure class="{figureClass}" data-lang="{lang}"><figcaption><span class="code-title">{encodedTitle}</span>{link}<button class="copy" type="button" aria-label="Copy {encodedTitle}">{Icon(repoRoot, "copy-16")}{Icon(repoRoot, "check-16")}<span>Copy</span></button></figcaption><pre><code>{lines}</code></pre></figure>""";
         });
         html = IconToken().Replace(html, match => Icon(repoRoot, match.Groups["name"].Value));
         return html.Replace("{{version}}", WebUtility.HtmlEncode(version), StringComparison.Ordinal);
     }
+
+    // Wraps each highlighted line in a block span; lines containing a mark get a 1-based data-mark.
+    private static string Lines(string body, string[] marks)
+    {
+        var remaining = marks.Select((text, index) => (Text: text, Number: index + 1)).ToList();
+        var builder = new StringBuilder();
+        foreach (var line in body.Split('\n'))
+        {
+            var text = WebUtility.HtmlDecode(Tag().Replace(line, ""));
+            var mark = remaining.FirstOrDefault(m => text.Contains(m.Text, StringComparison.Ordinal));
+            if (mark.Text is not null)
+                remaining.Remove(mark);
+            builder.Append(mark.Text is null
+                ? $"""<span class="ln">{line}</span>"""
+                : $"""<span class="ln" data-mark="{mark.Number}">{line}</span>""");
+        }
+
+        if (remaining.Count > 0)
+            throw new InvalidOperationException($"Code mark not found: {remaining[0].Text}");
+        return builder.ToString();
+    }
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex Tag();
 
     // Inlines a vendored Octicon (site/assets/icons) so the page needs no icon font or CDN.
     public static string Icon(string repoRoot, string name)
@@ -160,7 +187,7 @@ internal static partial class Template
     [GeneratedRegex("""\{\{\s*icon\s+(?<name>[\w-]+)\s*\}\}""")]
     private static partial Regex IconToken();
 
-    [GeneratedRegex("""\{\{\s*code\s+(?<lang>\w+)\s+(?<path>[^\s}]+)(?:\s+"(?<title>[^"]*)")?\s*\}\}""")]
+    [GeneratedRegex("""\{\{\s*code\s+(?<lang>\w+)\s+(?<path>[^\s}]+)(?:\s+"(?<title>[^"]*)")?(?:\s+marks="(?<marks>[^"]*)")?\s*\}\}""")]
     private static partial Regex CodeToken();
 }
 

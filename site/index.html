@@ -149,12 +149,23 @@
       <div class="wrap">
         <h2>Pass values between C# steps.</h2>
         <p class="section-lede">Each step runs in its own process, so nothing in memory carries over. Values move through step outputs.</p>
-        <ol class="flow" aria-label="How a value moves between steps">
-          <li><code>Core.SetOutputAsync("message", ...)</code><span>Step one sets an output</span></li>
-          <li><code>INPUT_MESSAGE: ${{ steps.producer.outputs.message }}</code><span>YAML passes it as an input</span></li>
-          <li><code>Core.GetInput("message")</code><span>Step two reads it</span></li>
-        </ol>
-        {{code yaml site/snippets/handoff.yml "Producer and consumer steps"}}
+        <div class="handoff">
+          {{code yaml site/snippets/handoff.yml ".github/workflows/handoff.yml" marks="SetOutputAsync|INPUT_MESSAGE|GetInput"}}
+          <ol class="handoff-notes">
+            <li data-mark="1" tabindex="0">
+              <strong>Step one sets an output.</strong>
+              <span><code>Core.SetOutputAsync</code> writes it to the runner, so it outlives the process.</span>
+            </li>
+            <li data-mark="2" tabindex="0">
+              <strong>YAML passes it forward.</strong>
+              <span>The producer's output becomes the next step's <code>INPUT_MESSAGE</code>.</span>
+            </li>
+            <li data-mark="3" tabindex="0">
+              <strong>Step two reads it.</strong>
+              <span><code>Core.GetInput("message")</code> picks it up like any action input.</span>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
