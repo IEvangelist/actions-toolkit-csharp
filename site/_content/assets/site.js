@@ -902,7 +902,8 @@ for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
   note.addEventListener("focusin", toggle(true));
   note.addEventListener("focusout", toggle(false));
 }
-// Primer popovers open just below their button (flipping above when there is no room) and track it while open.
+// Popovers anchor to their button and track it while open: primers open below (flipping above when there is no room),
+// module chips open above (flipping below when the header is in the way).
 for (const button of document.querySelectorAll("[popovertarget].primer, [popovertarget].module-chip")) {
   const pop = document.getElementById(button.getAttribute("popovertarget"));
   const place = () => {
@@ -912,7 +913,12 @@ for (const button of document.querySelectorAll("[popovertarget].primer, [popover
     const left = Math.min(Math.max(16, anchor.left), innerWidth - width - 16);
     const below = anchor.bottom + 8;
     pop.style.left = `${left}px`;
-    pop.style.top = `${below + height > innerHeight - 8 ? anchor.top - height - 8 : below}px`;
+    const above = anchor.top - height - 8;
+    // Module chips prefer above (the popover stays clear of the content that follows); primers prefer below.
+    const top = button.classList.contains("module-chip")
+      ? (above < 72 ? below : above)
+      : (below + height > innerHeight - 8 ? above : below);
+    pop.style.top = `${top}px`;
   };
   pop.addEventListener("toggle", event => {
     const open = event.newState === "open";
