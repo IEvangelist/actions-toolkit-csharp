@@ -496,7 +496,7 @@ var attestation = await attest.AttestProvenanceAsync(
       </div>
 
       <div class="footer-legal">
-        <p>A community project by David Pine. Not an official GitHub or Microsoft product.</p>
+        <p>A community project by <a href="https://davidpine.dev" target="_blank" rel="noopener">David Pine</a>. Not an official GitHub or Microsoft product.</p>
         <dl class="build-meta" aria-label="Build">
           <div><dt>{% icon "tag-16" %}<span class="visually-hidden">SDK version</span></dt><dd>v{{ vars.sdk_version }}</dd></div>
           <div><dt>{% icon "git-commit-16" %}<span class="visually-hidden">Commit</span></dt><dd>{% if vars.commit == "local" %}local{% else %}<a href="https://github.com/IEvangelist/actions-toolkit-csharp/commit/{{ vars.commit }}">{{ vars.commit | slice: 0, 7 }}</a>{% endif %}</dd></div>
