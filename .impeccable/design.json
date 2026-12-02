@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T20:14:38.653Z",
+  "generatedAt": "2026-12-02T03:53:49.119Z",
   "title": "Design System: ActionsToolkit for .NET",
   "extensions": {
     "colorMeta": {
@@ -134,7 +134,7 @@
       },
       "icon": {
         "displayName": "Icon",
-        "purpose": "Phosphor glyph size."
+        "purpose": "Octicon glyph size."
       }
     },
     "shadows": [
@@ -311,7 +311,7 @@
       "Do use Compiler Violet only for actions, focus, and current state.",
       "Do give every interactive element a visible hover and press response, and gate motion behind prefers-reduced-motion: no-preference.",
       "Do verify every change in both light and night themes and at 1024px and 768px breakpoints.",
-      "Do use Phosphor icons only."
+      "Do use GitHub's Octicons only, vendored as SVG in site/assets/icons and inlined at build time."
     ],
     "donts": [
       "Don't add Node, a JS framework, or client-side syntax highlighting.",

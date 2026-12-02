@@ -1,6 +1,0 @@
-steps:
-  - uses: actions/checkout@v7
-  - name: Run C# in the Linux Docker action
-    uses: IEvangelist/actions-toolkit-csharp/actions/run-csharp@<full-commit-sha>
-    with:
-      script: .github/scripts/hello.cs

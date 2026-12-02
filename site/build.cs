@@ -139,11 +139,26 @@ internal static partial class Template
             var encodedTitle = WebUtility.HtmlEncode(title);
             var link = relative.StartsWith("site/", StringComparison.Ordinal)
                 ? ""
-                : $"""<a class="code-source" href="https://github.com/IEvangelist/actions-toolkit-csharp/blob/main/{relative}">Source<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>""";
-            return $"""<figure class="code" data-lang="{lang}"><figcaption><span class="code-title">{encodedTitle}</span>{link}<button class="copy" type="button" aria-label="Copy {encodedTitle}"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy</span></button></figcaption><pre><code>{body}</code></pre></figure>""";
+                : $"""<a class="code-source" href="https://github.com/IEvangelist/actions-toolkit-csharp/blob/main/{relative}">Source{Icon(repoRoot, "link-external-16")}</a>""";
+            return $"""<figure class="code" data-lang="{lang}"><figcaption><span class="code-title">{encodedTitle}</span>{link}<button class="copy" type="button" aria-label="Copy {encodedTitle}">{Icon(repoRoot, "copy-16")}{Icon(repoRoot, "check-16")}<span>Copy</span></button></figcaption><pre><code>{body}</code></pre></figure>""";
         });
+        html = IconToken().Replace(html, match => Icon(repoRoot, match.Groups["name"].Value));
         return html.Replace("{{version}}", WebUtility.HtmlEncode(version), StringComparison.Ordinal);
     }
+
+    // Inlines a vendored Octicon (site/assets/icons) so the page needs no icon font or CDN.
+    public static string Icon(string repoRoot, string name)
+    {
+        var file = Path.Combine(repoRoot, "site", "assets", "icons", $"{name}.svg");
+        if (!File.Exists(file))
+            throw new InvalidOperationException($"Icon not found: {name}");
+        var baseName = name[..name.LastIndexOf('-')];
+        return File.ReadAllText(file).Trim()
+            .Replace("<svg ", $"""<svg class="icon icon-{baseName}" aria-hidden="true" focusable="false" fill="currentColor" """, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("""\{\{\s*icon\s+(?<name>[\w-]+)\s*\}\}""")]
+    private static partial Regex IconToken();
 
     [GeneratedRegex("""\{\{\s*code\s+(?<lang>\w+)\s+(?<path>[^\s}]+)(?:\s+"(?<title>[^"]*)")?\s*\}\}""")]
     private static partial Regex CodeToken();

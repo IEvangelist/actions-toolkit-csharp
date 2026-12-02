@@ -10,7 +10,6 @@ const copySource = button => {
 
 const copyText = async (text, button) => {
   const label = button.querySelector("span");
-  const icon = button.querySelector("i");
   const previous = label?.textContent;
   let copied = true;
   try {
@@ -22,11 +21,9 @@ const copyText = async (text, button) => {
   }
   button.classList.toggle("copied", copied);
   if (label) label.textContent = copied ? "Copied" : "Selected, press Ctrl+C";
-  if (copied) icon?.classList.replace("ph-copy", "ph-check");
   setTimeout(() => {
     button.classList.remove("copied");
     if (label) label.textContent = previous;
-    icon?.classList.replace("ph-check", "ph-copy");
   }, copied ? 1600 : 3200);
 };
 
@@ -41,16 +38,11 @@ const themeButton = document.getElementById("theme");
 const isDark = () => document.documentElement.dataset.theme
   ? document.documentElement.dataset.theme === "dark"
   : matchMedia("(prefers-color-scheme: dark)").matches;
-const syncThemeIcon = () => {
-  themeButton.querySelector("i").className = `ph ${isDark() ? "ph-sun" : "ph-moon"}`;
-};
 themeButton.addEventListener("click", () => {
   const next = isDark() ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   localStorage.setItem("theme", next);
-  syncThemeIcon();
 });
-syncThemeIcon();
 
 for (const tabs of document.querySelectorAll("[data-tabs]")) {
   const list = [...tabs.querySelectorAll('[role="tab"]')];
@@ -173,8 +165,6 @@ const replay = (() => {
 
   const setStatus = running => {
     status.classList.toggle("is-running", running);
-    status.classList.toggle("ph-circle-notch", running);
-    status.classList.toggle("ph-check-circle", !running);
   };
 
   const play = (element, keyframes, options) => {
