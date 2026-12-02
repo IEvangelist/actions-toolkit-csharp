@@ -27,6 +27,7 @@ await Core.Summary
 
 await Core.SetOutputAsync("size-mb", Math.Round(sizeMb, 1));
 
+// The summary is already written, so a failed run still explains itself.
 if (overBudget)
 {
     Core.SetFailed($"Publish output is {sizeMb:F1} MB, over the {budgetMb} MB budget.");

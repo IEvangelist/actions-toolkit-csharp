@@ -20,6 +20,7 @@ jobs:
         run: |
           #:sdk ActionsToolkit.Sdk
 
+          // HEAD is the new tag, so start from the one before it.
           var previous = await Exec.GetOutputAsync(
               "git", ["describe", "--tags", "--abbrev=0", "HEAD^"]);
           var since = previous.Stdout.Trim();
@@ -28,6 +29,7 @@ jobs:
               "git", ["log", $"{since}..HEAD", "--pretty=%s"]);
           var commits = log.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
+          // "feat: add dark mode" becomes "add dark mode".
           List<string> Notes(string type) => commits
               .Where(subject => subject.StartsWith($"{type}: "))
               .Select(subject => subject[(type.Length + 2)..])

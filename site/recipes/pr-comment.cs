@@ -8,6 +8,7 @@ using GitHub.Repos.Item.Item.Issues.Item.Comments;
 var context = GitHubApi.Context;
 var (owner, repo, number) = context.Issue;
 
+// A typed REST client: no hand-built URLs or JSON.
 var github = GitHubApi.CreateClient();
 var files = await github.Repos[owner][repo].Pulls[(int)number].Files.GetAsync() ?? [];
 

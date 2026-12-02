@@ -13,6 +13,7 @@ var lastTag = await Exec.GetOutputAsync(
     ["describe", "--tags", "--abbrev=0"],
     new ExecOptions { IgnoreReturnCode = true, Silent = true });
 
+// No tag yet means the whole history.
 var range = lastTag.ExitCode is 0
     ? $"{lastTag.Stdout.Trim()}..HEAD"
     : "HEAD";

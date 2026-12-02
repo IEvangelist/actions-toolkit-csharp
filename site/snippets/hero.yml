@@ -19,6 +19,7 @@ jobs:
         run: |
           #:sdk ActionsToolkit.Sdk
 
+          // The event payload, already parsed and typed.
           var (owner, repo, number) = GitHubApi.Context.Issue;
 
           var files = await GitHubApi.CreateClient()
@@ -38,5 +39,6 @@ jobs:
 
           if (changed > 500)
           {
+              // Shows up as a warning annotation on the PR.
               Core.Warning($"This PR changes {changed} lines. Consider splitting it up.");
           }

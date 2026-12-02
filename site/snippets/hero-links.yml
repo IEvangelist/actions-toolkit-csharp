@@ -37,6 +37,7 @@ jobs:
                       if (response.IsSuccessStatusCode) continue;
 
                       broken++;
+                      // Pins the error to the exact line in the docs.
                       Core.Error($"{url} returned {(int)response.StatusCode}",
                           new AnnotationProperties { File = file, StartLine = i + 1 });
                   }
@@ -47,6 +48,7 @@ jobs:
               .AddMarkdownHeading($"{broken} of {total} links broken")
               .WriteAsync();
 
+          // A red run is how a schedule gets noticed.
           if (broken > 0)
           {
               Core.SetFailed($"{broken} broken links in the docs.");

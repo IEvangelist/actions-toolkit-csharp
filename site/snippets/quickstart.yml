@@ -18,8 +18,10 @@ jobs:
           var context = GitHubApi.Context;
           var (owner, repo) = context.Repo;
 
+          // Writes to the step log.
           Core.Info($"Hello from C#, {context.Actor}!");
 
+          // Renders on the run's summary page.
           await Core.Summary
               .AddMarkdownHeading("Hello from C#")
               .AddNewLine()
