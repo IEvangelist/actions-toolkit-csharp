@@ -304,8 +304,16 @@ if (tryRoot) {
     branchValue.textContent = name;
     [...branchList.children].forEach(item => item.setAttribute("aria-checked", String(item.dataset.value === name)));
   };
+  const fitBranches = () => {
+    // Up to the right edge of the page's content column, so it may overlap the neighboring column but never the viewport.
+    const edge = (branchButton.closest(".wrap") ?? document.documentElement).getBoundingClientRect().right;
+    const room = Math.min(edge, document.documentElement.clientWidth - 16) - branchButton.getBoundingClientRect().left;
+    branchList.style.setProperty("--list-max", `${Math.max(room, branchButton.offsetWidth)}px`);
+  };
+  addEventListener("resize", () => branchList.hidden || fitBranches());
   const openBranches = () => {
     if (branchButton.disabled || !branches.length) return;
+    fitBranches();
     branchList.hidden = false;
     branchButton.setAttribute("aria-expanded", "true");
     markBranch(Math.max(0, branches.indexOf(branch)));

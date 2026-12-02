@@ -724,3 +724,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .combo-list::-webkit-scrollbar { width: 12px; }
 .combo-list::-webkit-scrollbar-track { margin-block: 12px; border-radius: 8px; }
 .combo-list::-webkit-scrollbar-thumb { border-width: 3px; border-radius: 8px; }
+/* The branch list sizes to its longest branch name rather than the trigger, never narrower than the trigger and never
+   wider than the page's content column (site.js sets --list-max on open), so it stays inside the page on tablet and mobile too. */
+#branch-options { right: auto; width: max-content; min-width: 100%; max-width: var(--list-max, 100%); }
+@media (max-width: 767px) { #branch-options .combo-name { font-size: 0.85rem; } }
