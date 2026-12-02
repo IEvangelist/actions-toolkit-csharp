@@ -14,7 +14,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           #:sdk ActionsToolkit.Sdk@${{ env.ACTIONS_TOOLKIT_SDK_VERSION }}
-          var client = GitHubApi.CreateClient(Environment.GetEnvironmentVariable("GITHUB_TOKEN")!);
+          var client = GitHubApi.CreateClient();
           var (owner, repo) = (GitHubApi.Context.Repo.Owner, GitHubApi.Context.Repo.Repo);
           var repository = await client.Repos[owner][repo].GetAsync();
           Core.Info($"{repository?.FullName} has {repository?.StargazersCount} stars.");

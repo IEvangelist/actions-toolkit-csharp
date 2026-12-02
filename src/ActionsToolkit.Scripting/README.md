@@ -22,13 +22,15 @@ response.EnsureSuccessStatusCode();
 - `Core.Summary`: one stable, mutable process-local buffer. Use one writer and explicitly call `WriteAsync`; it is not shared across steps.
 - `Exec.RunAsync` / `GetOutputAsync`: original `ExecOptions`, output, cancellation, and nonzero-exit exceptions.
 - `IO.Copy` / `Move` / `Remove` / `MakeDirectory` / `Which`: original filesystem options and behavior.
-- `Glob.Create("**/*.cs")` or `Glob.Create(patterns, exclusions)`: original `Globber`, with `GlobFiles(directory)` and `Glob(directory)`.
-- `GitHubApi.Context`: existing runner context, initialized only on access. `GitHubApi.CreateClient(token)` returns the original SDK client. A nonempty token is mandatory. The SDK client is not disposable; the facade adds no hidden service provider.
-- `Http.CreateClient` / `CreateBasicClient` / `CreateBearerTokenClient` / `CreatePersonalAccessTokenClient`: owned clients implementing the original `IHttpClient` directly; JSON calls require metadata.
+- `Glob.Create("**/*.cs")` or `Glob.Create(patterns, exclusions)`: original `Globber`, with `GlobFiles(directory)` and `Glob(directory)`. Omit `directory` to search the current (step working) directory.
+- `GitHubApi.Context`: existing runner context, initialized only on access. `GitHubApi.CreateClient(token)` returns the original SDK client. A nonempty token is mandatory. `GitHubApi.CreateClient()` reads it from `GITHUB_TOKEN`. The SDK client is not disposable; the facade adds no hidden service provider.
+- `Http.CreateClient` / `CreateBasicClient` / `CreateBearerTokenClient` / `CreatePersonalAccessTokenClient`: owned clients implementing the original `IHttpClient` directly; JSON calls require metadata. `CreateBearerTokenClient()` reads its token from `GITHUB_TOKEN`.
 - `using var cache = Cache.CreateClient()`: `SaveCacheAsync`, `RestoreCacheAsync`, `IsFeatureAvailable`.
 - `using var artifacts = Artifact.CreateClient()`: `UploadArtifactAsync`, `DownloadArtifactAsync`, `ListArtifactsAsync`, `GetArtifactAsync`, `DeleteArtifactAsync`.
 - `using var tools = ToolCache.CreateClient()`: `DownloadToolAsync`, `Find`, `CacheDirAsync`, `CacheFileAsync`, `ExtractZipAsync`, `ExtractTarAsync`; `Service` exposes the original advanced interface.
-- `using var attest = Attest.CreateClient()`: `AttestAsync` and `AttestProvenanceAsync` accept original options with explicit tokens. Signing requires Actions OIDC configuration and permission.
+- `using var attest = Attest.CreateClient()`: `AttestAsync` and `AttestProvenanceAsync` accept original options with explicit tokens. `await attest.AttestProvenanceAsync("bin/app")` attests files directly: it computes each SHA-256 digest, uses the file name as the subject name, and reads the token from `GITHUB_TOKEN`. Signing requires Actions OIDC configuration plus `id-token: write` and `attestations: write`.
+
+GitHub Actions does not put `GITHUB_TOKEN` in the environment automatically. Steps using the token-free overloads need `env: GITHUB_TOKEN: ${{ github.token }}`; a missing token fails with that instruction.
 
 Network/resource clients support both `using` and `await using`. Each owns only its module's service graph; unrelated modules are never initialized. Finish outstanding operations before disposing; do not retain advanced service references past their owner. Tokens are never mutated or cached globally. Dispose response messages yourself.
 
