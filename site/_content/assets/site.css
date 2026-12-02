@@ -351,7 +351,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 
 /* Primers: two small info buttons, each opening a popover beside it instead of taking up the column. */
-.primers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.primers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: -1rem 0 2.25rem; }
 .primer {
   display: inline-flex; align-items: center; gap: 0.45rem; height: 32px; padding: 0 0.8rem 0 0.65rem;
   border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text);
@@ -366,14 +366,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 }
 .primer-pop p { margin: 0; }
 .primer-pop:popover-open { animation: panel-in 0.25s var(--ease); }
-.needs-title { margin: 2.25rem 0 0; font-size: 1.1rem; font-weight: 650; }
-.run-grid .needs { margin-top: 1rem; gap: 1.1rem; }
-.run-grid .needs dt { font-size: 1rem; }
-.run-grid .needs dd { font-size: 0.925rem; }
-.needs { margin: 2.25rem 0 0; display: grid; gap: 1.75rem; }
-.needs dt { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; font-size: 1.1rem; }
-.needs dt .icon { color: var(--accent); font-size: 1.25rem; }
-.needs dd { margin: 0.35rem 0 0 1.85rem; color: var(--muted); max-width: 52ch; }
 
 .summary-preview { margin: 0; display: grid; gap: 0.75rem; }
 .summary-preview > figcaption { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
@@ -602,13 +594,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .hero-animate[aria-checked="true"] .switch-track { background: var(--accent); }
 .hero-animate[aria-checked="true"] .switch-thumb { transform: translateX(12px); }
 .hero-animate:active .switch-thumb { width: 17px; }
-/* What the workflow needs: a reference strip across both columns, one requirement per column. */
-.run-grid .needs-block { grid-column: 1 / -1; padding-top: 2.5rem; border-top: 1px solid var(--border); }
-.run-grid .needs-block .needs-title { margin: 0; }
-.run-grid .needs-block .needs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 1.25rem; }
-@media (max-width: 1023px) {
-  .run-grid .needs-block .needs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-}
 .primer-pop .primer-more { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border); }
 .primer-more a { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--accent); font-weight: 600; text-decoration: none; }
 .primer-more a:hover { text-decoration: underline; }
@@ -851,3 +836,10 @@ section[id] { scroll-margin-top: 72px; }
 }
 .toast[hidden] { display: none; }
 .toast.is-out { opacity: 0; translate: -50% 6px; }
+/* The run section's workflow carries its own requirements: three numbered lines in the file, and a compact legend
+   under it that lights up with them (the step outputs pattern, smaller). */
+.file-notes { gap: 0.25rem; }
+.file-notes li { padding: 0.6rem 0.85rem 0.6rem 2.75rem; gap: 0.1rem; }
+.file-notes li::before { left: 0.85rem; top: 0.65rem; width: 1.25rem; height: 1.25rem; font-size: 0.75rem; line-height: 1.25rem; }
+.file-notes strong { font-size: 0.95rem; }
+.file-notes span { font-size: 0.925rem; }

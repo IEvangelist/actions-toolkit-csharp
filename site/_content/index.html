@@ -259,6 +259,18 @@ var attestation = await attest.AttestProvenanceAsync(
         <div>
           <h2 class="anchored"><a class="anchor" href="#run" title="Copy a link to this section">See it run in your own repo.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
           <p class="section-lede">Three steps, nothing to install locally. GitHub shows you the file before anything is committed.</p>
+          <div class="primers">
+            <button class="primer" type="button" popovertarget="primer-actions">{% icon "info-16" %}New to GitHub Actions?</button>
+            <button class="primer" type="button" popovertarget="primer-csharp">{% icon "info-16" %}New to C#?</button>
+            <div class="primer-pop" id="primer-actions" popover>
+              <p>A workflow is a YAML file in <code>.github/workflows</code>. Each <code>run</code> step executes on a fresh runner, and anything it writes to the job summary shows on the run page. Pushing the file is all it takes to start it.</p>
+              <p class="primer-more">For more information, see <a href="https://docs.github.com/actions/get-started/understand-github-actions" target="_blank" rel="noopener">Understand GitHub Actions{% icon "link-external-16" %}</a>.</p>
+            </div>
+            <div class="primer-pop" id="primer-csharp" popover>
+              <p><code>shell: dotnet run --file {0}</code> runs the <code>run</code> block as a .NET file-based app: a full C# application in a single file, with no <code>.csproj</code>. <code>#:</code> lines at the top work like project settings, such as <code>#:sdk</code> for the toolkit.</p>
+              <p class="primer-more">For more information, see <a href="https://learn.microsoft.com/dotnet/core/sdk/file-based-apps" target="_blank" rel="noopener">File-based apps{% icon "link-external-16" %}</a>.</p>
+            </div>
+          </div>
           <ol class="steps" id="try" data-state="start">
             <li class="step" data-step="create">
               <h3>Create the workflow</h3>
@@ -298,44 +310,29 @@ var attestation = await attest.AttestProvenanceAsync(
               <p class="field-help" id="actions-help">Available after you enter a repository in step 1.</p>
             </li>
           </ol>
-          <div class="primers">
-            <button class="primer" type="button" popovertarget="primer-actions">{% icon "info-16" %}New to GitHub Actions?</button>
-            <button class="primer" type="button" popovertarget="primer-csharp">{% icon "info-16" %}New to C#?</button>
-            <div class="primer-pop" id="primer-actions" popover>
-              <p>A workflow is a YAML file in <code>.github/workflows</code>. Each <code>run</code> step executes on a fresh runner, and anything it writes to the job summary shows on the run page. Pushing the file is all it takes to start it.</p>
-              <p class="primer-more">For more information, see <a href="https://docs.github.com/actions/get-started/understand-github-actions" target="_blank" rel="noopener">Understand GitHub Actions{% icon "link-external-16" %}</a>.</p>
-            </div>
-            <div class="primer-pop" id="primer-csharp" popover>
-              <p><code>shell: dotnet run --file {0}</code> runs the <code>run</code> block as a .NET file-based app: a full C# application in a single file, with no <code>.csproj</code>. <code>#:</code> lines at the top work like project settings, such as <code>#:sdk</code> for the toolkit.</p>
-              <p class="primer-more">For more information, see <a href="https://learn.microsoft.com/dotnet/core/sdk/file-based-apps" target="_blank" rel="noopener">File-based apps{% icon "link-external-16" %}</a>.</p>
-            </div>
-          </div>
 
         </div>
         <figure class="summary-preview">
           <figcaption>The file GitHub opens for you</figcaption>
           <div id="starter-workflow">
-            {% code "snippets/quickstart.yml", title: ".github/workflows/hello.yml" %}
+            {% code "snippets/quickstart.yml", title: ".github/workflows/hello.yml", marks: "contents: read|setup-dotnet|#:sdk" %}
           </div>
+          <ol class="handoff-notes file-notes" aria-label="What the workflow needs">
+            <li data-mark="1" tabindex="0">
+              <strong>Least privilege</strong>
+              <span>Reading the repository is all this needs. Grant more only when a step calls an API that needs it.</span>
+            </li>
+            <li data-mark="2" tabindex="0">
+              <strong>.NET 11 SDK</strong>
+              <span>File-based apps and <code>#:sdk</code> need .NET 11 or later; <code>setup-dotnet</code> installs it.</span>
+            </li>
+            <li data-mark="3" tabindex="0">
+              <strong>A pinned toolkit</strong>
+              <span>Restores the SDK from NuGet and brings every module in by name. Always pin an exact version.</span>
+            </li>
+          </ol>
 
         </figure>
-        <div class="needs-block">
-          <h3 class="needs-title">What the workflow needs</h3>
-          <dl class="needs">
-            <div>
-              <dt>{% icon "download-16" %}.NET 11 SDK</dt>
-              <dd><code>actions/setup-dotnet</code> installs it. File-based apps and <code>#:sdk</code> need .NET 11 or later.</dd>
-            </div>
-            <div>
-              <dt>{% icon "pin-16" %}A pinned toolkit version</dt>
-              <dd><code>#:sdk ActionsToolkit.Sdk@{{ vars.sdk_version }}</code> restores the toolkit from NuGet and makes <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules available by name. Always pin an exact version.</dd>
-            </div>
-            <div>
-              <dt>{% icon "shield-check-16" %}Least privilege</dt>
-              <dd><code>contents: read</code> is enough here. Grant more only when a step calls an API that needs it.</dd>
-            </div>
-          </dl>
-        </div>
       </div>
     </section>
 

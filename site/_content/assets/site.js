@@ -887,9 +887,10 @@ if (carousel) {
 
   setTimeout(() => show(current()), animating ? 400 : 0);
 }
-// Handoff notes and their numbered lines light each other up on hover or focus, in either direction.
+// Numbered notes and their marked lines (step outputs, and the run section's workflow) light each other up on hover or
+// focus, in either direction.
 for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
-  const line = note.closest(".handoff")?.querySelector(`.ln[data-mark="${note.dataset.mark}"]`);
+  const line = note.closest(".handoff, .summary-preview")?.querySelector(`.ln[data-mark="${note.dataset.mark}"]`);
   if (!line) continue;
   const toggle = on => () => {
     line.classList.toggle("is-active", on);
