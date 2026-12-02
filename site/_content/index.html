@@ -252,7 +252,7 @@
             </li>
             <li data-mark="2" tabindex="0">
               <strong>YAML passes it forward.</strong>
-              <span>The producer's output becomes the next step's <code>INPUT_MESSAGE</code>.</span>
+              <span>Step one's <code>message</code> output becomes step two's <code>INPUT_MESSAGE</code> input.</span>
             </li>
             <li data-mark="3" tabindex="0">
               <strong>Step two reads it.</strong>
@@ -260,7 +260,7 @@
             </li>
           </ol>
           <figure class="handoff-result" aria-label="Example log of the second step">
-            <figcaption>{% icon "check-circle-fill-16" %}<span>Consume it</span><span class="muted">example log</span></figcaption>
+            <figcaption>{% icon "check-circle-fill-16" %}<span>Read it as an input</span><span class="muted">example log</span></figcaption>
             <pre class="run-log"><code>Step two received: Hello from step one</code></pre>
           </figure>
           </div>

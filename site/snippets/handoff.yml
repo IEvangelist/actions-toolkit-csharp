@@ -10,18 +10,18 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Produce a message
-        id: producer # later steps read its outputs by this id
+      - name: Set an output
+        id: first # later steps read its outputs by this id
         shell: dotnet run --file {0}
         run: |
           #:sdk ActionsToolkit.Sdk
 
           await Core.SetOutputAsync("message", "Hello from step one");
 
-      - name: Consume it
+      - name: Read it as an input
         shell: dotnet run --file {0}
         env:
-          INPUT_MESSAGE: ${{ steps.producer.outputs.message }}
+          INPUT_MESSAGE: ${{ steps.first.outputs.message }}
         run: |
           #:sdk ActionsToolkit.Sdk
 
