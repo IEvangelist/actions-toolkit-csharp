@@ -161,7 +161,7 @@
             </li>
             <li class="step" data-step="open">
               <h3>Open the run</h3>
-              <p>Open the latest <strong>Hello from C#</strong> run. Its job summary shows your heading, and the step log greets you by name</p>
+              <p>Open the latest <strong>Hello from C#</strong> run. Its job summary shows your heading, and the step log greets you by name.</p>
               <a class="btn btn-ghost" id="actions-link" href="#run" target="_blank" rel="noopener" aria-disabled="true" aria-describedby="actions-help">{% icon "workflow-16" %}<span>Open workflow runs</span></a>
               <p class="field-help" id="actions-help">Available after you enter a repository in step 1.</p>
             </li>
@@ -176,6 +176,16 @@
               <p><code>shell: dotnet run --file {0}</code> tells the runner to save the <code>run</code> block to a temporary file and run it with .NET as a file-based app. There is no <code>.csproj</code>, and <code>#:</code> lines at the top work like project settings.</p>
             </details>
           </div>
+
+        </div>
+        <figure class="summary-preview">
+          <figcaption>The file GitHub opens for you</figcaption>
+          <div id="starter-workflow">
+            {% code "snippets/quickstart.yml", title: ".github/workflows/hello.yml" %}
+          </div>
+
+        </figure>
+        <div class="needs-block">
           <h3 class="needs-title">What the workflow needs</h3>
           <dl class="needs">
             <div>
@@ -192,12 +202,6 @@
             </div>
           </dl>
         </div>
-        <figure class="summary-preview">
-          <figcaption>The file GitHub opens for you</figcaption>
-          <div id="starter-workflow">
-            {% code "snippets/quickstart.yml", title: ".github/workflows/hello.yml" %}
-          </div>
-        </figure>
       </div>
     </section>
 

@@ -158,7 +158,15 @@ if (tryRoot) {
     setStep(Math.max(1, Number(localStorage.getItem("try-step")) || 0));
   });
 
-  actionsLink.addEventListener("click", () => setStep(steps.length));
+  actionsLink.addEventListener("click", event => {
+    // Until a repository is known the link goes nowhere: no stray tab, no false progress.
+    if (actionsLink.getAttribute("aria-disabled") === "true") {
+      event.preventDefault();
+      repoInput.focus();
+      return;
+    }
+    setStep(steps.length);
+  });
 }
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -166,12 +174,15 @@ const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
 // One knob for the hero's pace: every wait and animation in its story is scaled by it (the timer is --slide-time).
 const tempo = 1.5;
 
-// The hero's pause button holds every part of its story: waits stop counting, typing stops between characters,
-// and running animations freeze where they are. The choice is remembered.
+// The hero's story can be held for several reasons at once: the pause button ("manual", remembered across visits),
+// the hero being scrolled out of view, or the browser tab being hidden. While held, waits stop counting, typing stops
+// between characters, and running animations freeze where they are; releasing every reason resumes in place.
 const hold = {
-  on: localStorage.getItem("hero-paused") === "1",
+  reasons: new Set(localStorage.getItem("hero-paused") === "1" ? ["manual"] : []),
   waiters: [],
   animations: new Set(),
+  get on() { return this.reasons.size > 0; },
+  get manual() { return this.reasons.has("manual"); },
   gate() {
     return this.on ? new Promise(resolve => this.waiters.push(resolve)) : Promise.resolve();
   },
@@ -181,11 +192,13 @@ const hold = {
     if (this.on) animation.pause();
     return animation;
   },
-  set(on) {
-    this.on = on;
-    localStorage.setItem("hero-paused", on ? "1" : "0");
-    for (const animation of this.animations) on ? animation.pause() : animation.play();
-    if (!on) this.waiters.splice(0).forEach(resolve => resolve());
+  set(reason, on) {
+    const was = this.on;
+    on ? this.reasons.add(reason) : this.reasons.delete(reason);
+    if (reason === "manual") localStorage.setItem("hero-paused", on ? "1" : "0");
+    if (was === this.on) return;
+    for (const animation of this.animations) this.on ? animation.pause() : animation.play();
+    if (!this.on) this.waiters.splice(0).forEach(resolve => resolve());
   },
 };
 const wait = async ms => {
@@ -358,12 +371,12 @@ if (carousel) {
     carousel.classList.remove("is-ready");
 
     // Held or reduced motion: show the example finished, folded, with its whole story.
-    if (hold.on || reduceMotion.matches) {
+    if (hold.manual || reduceMotion.matches) {
       figure.classList.remove("is-typing");
       events.forEach(event => event?.classList.remove("is-pending"));
       run.classList.remove("is-pending");
       if (details) setFolded(details, true, { instant: true });
-      await replays.get(run)?.({ instant: hold.on });
+      await replays.get(run)?.({ instant: hold.manual });
       if (still()) carousel.classList.add("is-ready");
       return;
     }
@@ -388,15 +401,15 @@ if (carousel) {
   };
 
   const setHeld = on => {
-    hold.set(on);
+    hold.set("manual", on);
     pause("held", on);
     pauseButton.setAttribute("aria-pressed", String(on));
     const label = on ? "Play the examples" : "Pause the examples";
     pauseButton.setAttribute("aria-label", label);
   };
-  pauseButton.addEventListener("click", () => setHeld(!hold.on));
+  pauseButton.addEventListener("click", () => setHeld(!hold.manual));
   pauseButton.hidden = reduceMotion.matches;
-  setHeld(hold.on);
+  setHeld(hold.manual);
 
   carousel.addEventListener("tabselect", event => {
     if (event.detail.user) carousel.classList.remove("is-autoplay");
@@ -415,8 +428,14 @@ if (carousel) {
   carousel.addEventListener("focusout", event => {
     if (!carousel.contains(event.relatedTarget)) pause("focus", false);
   });
-  document.addEventListener("visibilitychange", () => pause("hidden", document.hidden));
-  new IntersectionObserver(([entry]) => pause("offscreen", !entry.isIntersecting), { threshold: 0.25 }).observe(carousel);
+  document.addEventListener("visibilitychange", () => {
+    pause("hidden", document.hidden);
+    hold.set("hidden", document.hidden);
+  });
+  new IntersectionObserver(([entry]) => {
+    pause("offscreen", !entry.isIntersecting);
+    hold.set("offscreen", !entry.isIntersecting);
+  }, { threshold: 0.25 }).observe(carousel);
 
   if (!reduceMotion.matches) carousel.classList.add("is-autoplay");
   setTimeout(() => show(tabs.find(tab => tab.getAttribute("aria-selected") === "true") ?? tabs[0]), 400);

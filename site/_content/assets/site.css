@@ -305,7 +305,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 
 .run-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; align-items: start; }
 .run-grid .section-lede { margin-bottom: 2rem; }
-.run-grid .summary-preview { position: sticky; top: 104px; }
+
 
 /* Onboarding steps: the number carries real sequence, a check replaces it once done. */
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; }
@@ -590,3 +590,10 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .hero-pause[aria-pressed="true"] .icon-pause, .hero-pause[aria-pressed="true"] .pause-label { display: none; }
 .hero-pause[aria-pressed="true"] .icon-triangle-right, .hero-pause[aria-pressed="true"] .play-label { display: inline; }
 .hero-pause[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+/* What the workflow needs: a reference strip across both columns, one requirement per column. */
+.run-grid .needs-block { grid-column: 1 / -1; padding-top: 2.5rem; border-top: 1px solid var(--border); }
+.run-grid .needs-block .needs-title { margin: 0; }
+.run-grid .needs-block .needs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 1.25rem; }
+@media (max-width: 1023px) {
+  .run-grid .needs-block .needs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}
