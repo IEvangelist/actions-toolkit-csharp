@@ -353,8 +353,10 @@ if (carousel) {
     return still();
   };
 
+  // Examples whose story has played to the end; choosing one again shows it finished instead of replaying.
+  const played = new Set();
   let generation = 0;
-  const show = async tab => {
+  const show = async (tab, { user = false } = {}) => {
     const current = ++generation;
     const still = () => current === generation;
     const panel = panelOf(tab);
@@ -372,13 +374,16 @@ if (carousel) {
     };
     carousel.classList.remove("is-ready");
 
-    // Held or reduced motion: show the example finished, folded, with its whole story.
-    if (hold.manual || reduceMotion.matches) {
+    // Held, reduced motion, or a reader returning to an example they have seen: show it finished, folded, with its
+    // whole story.
+    const finished = hold.manual || reduceMotion.matches || (user && played.has(panel.id));
+    if (finished) {
+      panel.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
       figure.classList.remove("is-typing");
       events.forEach(event => event?.classList.remove("is-pending"));
       run.classList.remove("is-pending");
       if (details) setFolded(details, true, { instant: true });
-      await replays.get(run)?.({ instant: hold.manual });
+      await replays.get(run)?.({ instant: hold.manual || played.has(panel.id) });
       if (still()) carousel.classList.add("is-ready");
       return;
     }
@@ -399,7 +404,9 @@ if (carousel) {
     await reveal(running);
     run.classList.remove("is-pending");
     await replays.get(run)?.();
-    if (still()) carousel.classList.add("is-ready");
+    if (!still()) return;
+    played.add(panel.id);
+    carousel.classList.add("is-ready");
   };
 
   const setHeld = on => {
@@ -415,7 +422,7 @@ if (carousel) {
 
   carousel.addEventListener("tabselect", event => {
     if (event.detail.user) carousel.classList.remove("is-autoplay");
-    show(event.detail.tab);
+    show(event.detail.tab, { user: event.detail.user });
   });
   carousel.addEventListener("animationend", event => {
     if (!event.target.classList.contains("tab-progress") || !carousel.classList.contains("is-autoplay")) return;
