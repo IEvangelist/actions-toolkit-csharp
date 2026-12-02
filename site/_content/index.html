@@ -162,17 +162,25 @@
             <li class="step" data-step="create">
               <h3>Create the workflow</h3>
               <form class="repo-form" novalidate>
-                <div class="field">
+                <div class="field field-repo">
                   <label for="repo">Repository</label>
-                  <input id="repo" name="repo" type="text" placeholder="owner/name" autocomplete="off" spellcheck="false" aria-describedby="repo-help repo-error" required>
+                  <div class="combo">
+                    <input id="repo" name="repo" type="text" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="repo-options" aria-describedby="repo-status repo-error" required>
+                    <ul class="combo-list" id="repo-options" role="listbox" aria-label="Repositories" hidden></ul>
+                  </div>
+                  <p class="field-status" id="repo-status" aria-live="polite"></p>
                 </div>
                 <div class="field field-branch">
-                  <label for="branch">Branch</label>
-                  <input id="branch" name="branch" type="text" value="main" autocomplete="off" spellcheck="false">
+                  <label id="branch-label" for="branch">Branch</label>
+                  <div class="combo">
+                    <button class="select-trigger" id="branch" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="branch-options" aria-labelledby="branch-label branch" disabled><span class="select-value">Choose a repository first</span>{% icon "chevron-down-16" %}</button>
+                    <ul class="combo-list" id="branch-options" role="listbox" aria-labelledby="branch-label" hidden></ul>
+                  </div>
                 </div>
                 <button class="btn btn-primary" type="submit">{% icon "mark-github-24" %}<span>Open in GitHub</span></button>
                 <p class="field-help" id="repo-help">Opens GitHub's editor with <code>.github/workflows/hello.yml</code> filled in. You need write access to the repository.</p>
                 <p class="field-error" id="repo-error" role="alert" hidden>Enter a repository as owner/name, for example <code>contoso/build-tools</code>.</p>
+                <template id="branch-icons">{% icon "git-branch-16" %}</template>
               </form>
             </li>
             <li class="step" data-step="commit">

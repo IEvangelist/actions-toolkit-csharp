@@ -82,16 +82,85 @@ for (const tabs of document.querySelectorAll("[data-tabs]")) {
   select(list.find(tab => tab.getAttribute("aria-selected") === "true") ?? list[0], false);
 }
 
+// A tiny client for GitHub's public REST API, made for anonymous use (60 requests an hour per IP). Responses are kept
+// with their ETag, and a repeat request sends If-None-Match: a 304 answer costs nothing against the limit. Once the
+// limit is spent, it stops calling until GitHub's reset time instead of failing request after request.
+const github = (() => {
+  const prefix = "gh:";
+  const resetKey = "gh:reset";
+  class RateLimited extends Error {
+    constructor(reset) {
+      super("GitHub API rate limit reached");
+      this.reset = reset;
+    }
+  }
+  const limitedUntil = () => {
+    const reset = Number(localStorage.getItem(resetKey)) || 0;
+    return reset * 1000 > Date.now() ? new Date(reset * 1000) : null;
+  };
+  const read = key => {
+    try {
+      return JSON.parse(sessionStorage.getItem(prefix + key) ?? "null");
+    } catch {
+      return null;
+    }
+  };
+  const write = (key, value) => {
+    try {
+      sessionStorage.setItem(prefix + key, JSON.stringify(value));
+    } catch {
+      // Storage full or unavailable: the request still worked, it just will not be reused.
+    }
+  };
+
+  const get = async (path, { signal } = {}) => {
+    const until = limitedUntil();
+    const cached = read(path);
+    if (until) {
+      if (cached) return cached.data;
+      throw new RateLimited(until);
+    }
+    const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (cached?.etag) headers["If-None-Match"] = cached.etag;
+    const response = await fetch(`https://api.github.com${path}`, { headers, signal });
+    if (response.status === 304 && cached) return cached.data;
+    if ((response.status === 403 || response.status === 429) && response.headers.get("x-ratelimit-remaining") === "0") {
+      localStorage.setItem(resetKey, response.headers.get("x-ratelimit-reset") ?? String(Date.now() / 1000 + 60));
+      throw new RateLimited(limitedUntil());
+    }
+    if (!response.ok) {
+      const error = new Error(`GitHub API ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    if (response.headers.get("x-ratelimit-remaining") === "0") {
+      localStorage.setItem(resetKey, response.headers.get("x-ratelimit-reset") ?? "0");
+    }
+    const data = await response.json();
+    write(path, { etag: response.headers.get("etag"), data });
+    return data;
+  };
+
+  return { get, RateLimited, limitedUntil };
+})();
+
 const tryRoot = document.getElementById("try");
 if (tryRoot) {
   const form = tryRoot.querySelector(".repo-form");
   const repoInput = form.querySelector("#repo");
-  const branchInput = form.querySelector("#branch");
+  const list = form.querySelector("#repo-options");
+  const status = form.querySelector("#repo-status");
+  const branchButton = form.querySelector("#branch");
+  const branchValue = branchButton.querySelector(".select-value");
+  const branchList = form.querySelector("#branch-options");
+  const submit = form.querySelector("button[type=submit]");
   const error = form.querySelector("#repo-error");
   const actionsLink = document.getElementById("actions-link");
   const actionsHelp = document.getElementById("actions-help");
   const steps = [...tryRoot.querySelectorAll(".step")];
   const workflow = () => `${codeText(document.querySelector("#starter-workflow pre code")).trimEnd()}\n`;
+  const ownerPattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+  const time = date => date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
   // Accepts owner/name, a pasted github.com URL, or a .git clone URL.
   const parseRepo = value => {
@@ -110,8 +179,17 @@ if (tryRoot) {
     localStorage.setItem("try-step", String(done));
   };
 
-  const syncActions = () => {
-    const repo = parseRepo(repoInput.value);
+  const setStatus = (message, ok = false) => {
+    status.innerHTML = message;
+    status.classList.toggle("is-ok", ok);
+  };
+
+  const showError = show => {
+    error.hidden = !show;
+    repoInput.setAttribute("aria-invalid", String(show));
+  };
+
+  const syncActions = repo => {
     if (repo) {
       actionsLink.href = `https://github.com/${repo}/actions/workflows/hello.yml`;
       actionsLink.removeAttribute("aria-disabled");
@@ -121,23 +199,279 @@ if (tryRoot) {
       actionsLink.setAttribute("aria-disabled", "true");
       actionsHelp.hidden = false;
     }
-    return repo;
   };
 
-  const showError = show => {
-    error.hidden = !show;
-    repoInput.setAttribute("aria-invalid", String(show));
+  // Suggestions ----------------------------------------------------------------------------------------------------
+  let owner = null;
+  let ownerLoad = Promise.resolve();
+  let repos = [];
+  let options = [];
+  let active = -1;
+  let controller = null;
+  let debounce = 0;
+
+  const escapeHtml = text => text.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const highlight = (name, query) => {
+    const at = query ? name.toLowerCase().indexOf(query.toLowerCase()) : -1;
+    return at < 0 ? escapeHtml(name)
+      : `${escapeHtml(name.slice(0, at))}<mark>${escapeHtml(name.slice(at, at + query.length))}</mark>${escapeHtml(name.slice(at + query.length))}`;
   };
 
-  repoInput.value = localStorage.getItem("try-repo") ?? "";
-  branchInput.value = localStorage.getItem("try-branch") || "main";
-  syncActions();
-  setStep(Math.min(Number(localStorage.getItem("try-step")) || 0, steps.length));
+  const close = () => {
+    list.hidden = true;
+    repoInput.setAttribute("aria-expanded", "false");
+    repoInput.removeAttribute("aria-activedescendant");
+    active = -1;
+  };
 
-  repoInput.addEventListener("input", () => {
-    if (!error.hidden && parseRepo(repoInput.value)) showError(false);
-    syncActions();
+  const setActive = index => {
+    active = index;
+    [...list.children].forEach((item, i) => item.setAttribute("aria-selected", String(i === index)));
+    const item = list.children[index];
+    if (item) {
+      repoInput.setAttribute("aria-activedescendant", item.id);
+      item.scrollIntoView({ block: "nearest" });
+    } else {
+      repoInput.removeAttribute("aria-activedescendant");
+    }
+  };
+
+  const render = query => {
+    const q = query.toLowerCase();
+    options = repos
+      .filter(repo => repo.name.toLowerCase().includes(q))
+      .sort((a, b) => Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)))
+      .slice(0, 8);
+    list.innerHTML = options.map((repo, i) => `<li role="option" id="repo-option-${i}" aria-selected="false">
+      <span class="combo-name">${escapeHtml(repo.owner.login)}/${highlight(repo.name, query)}</span>
+      ${repo.description ? `<span class="combo-desc">${escapeHtml(repo.description)}</span>` : ""}</li>`).join("");
+    // Once the input names a repository exactly, there is nothing left to suggest.
+    const settled = options.some(repo => repo.name.toLowerCase() === q);
+    const open = options.length > 0 && !settled && document.activeElement === repoInput;
+    list.hidden = !open;
+    repoInput.setAttribute("aria-expanded", String(open));
+    if (open) setActive(0);
+  };
+
+  // Concurrent keystrokes share one request per owner.
+  const loadOwner = name => {
+    if (owner !== name) ownerLoad = fetchOwner(name);
+    return ownerLoad;
+  };
+  const fetchOwner = async name => {
+    owner = name;
+    repos = [];
+    controller?.abort();
+    controller = new AbortController();
+    setStatus("");
+    try {
+      const data = await github.get(`/users/${encodeURIComponent(name)}/repos?per_page=100&sort=pushed`, { signal: controller.signal });
+      if (owner !== name) return;
+      repos = data.filter(repo => !repo.archived);
+      setStatus(repos.length ? "" : `No public repositories for ${escapeHtml(name)}.`);
+    } catch (problem) {
+      if (problem.name === "AbortError" || owner !== name) return;
+      owner = null;
+      setStatus(problem instanceof github.RateLimited
+        ? `Suggestions pause until ${time(problem.reset)} (GitHub's limit for anonymous requests). Type the full name.`
+        : problem.status === 404 ? `No GitHub user or organization named ${escapeHtml(name)}.` : "Suggestions are unavailable. Type the full name.");
+    }
+  };
+
+  // Branches: a select-only combobox, the default branch first ----------------------------------------------------
+  const icon = name => document.getElementById("branch-icons")?.content.querySelector(`.icon-${name}`)?.outerHTML ?? "";
+  let branchFor = null;
+  let branches = [];
+  let branch = "";
+  let branchActive = -1;
+
+  const closeBranches = () => {
+    branchList.hidden = true;
+    branchButton.setAttribute("aria-expanded", "false");
+    branchButton.removeAttribute("aria-activedescendant");
+  };
+  const markBranch = index => {
+    branchActive = index;
+    [...branchList.children].forEach((item, i) => item.setAttribute("aria-selected", String(i === index)));
+    const item = branchList.children[index];
+    if (item) {
+      branchButton.setAttribute("aria-activedescendant", item.id);
+      item.scrollIntoView({ block: "nearest" });
+    }
+  };
+  const pickBranch = name => {
+    branch = name;
+    branchValue.textContent = name;
+    [...branchList.children].forEach(item => item.setAttribute("aria-checked", String(item.dataset.value === name)));
+  };
+  const openBranches = () => {
+    if (branchButton.disabled || !branches.length) return;
+    branchList.hidden = false;
+    branchButton.setAttribute("aria-expanded", "true");
+    markBranch(Math.max(0, branches.indexOf(branch)));
+  };
+
+  const setBranches = (names, preferred, note) => {
+    branches = names;
+    branchList.innerHTML = names.map((name, i) => `<li role="option" class="branch-option" id="branch-option-${i}" data-value="${escapeHtml(name)}" aria-selected="false" aria-checked="false">
+      ${icon("git-branch")}<span class="combo-name">${escapeHtml(name)}</span>${name === preferred ? '<span class="branch-default">default</span>' : ""}</li>`).join("");
+    const saved = localStorage.getItem("try-branch");
+    pickBranch(names.includes(saved) && branchFor === localStorage.getItem("try-repo") ? saved : preferred);
+    branchButton.disabled = false;
+    submit.disabled = false;
+    if (note) setStatus(note);
+  };
+
+  const loadBranches = async repo => {
+    if (branchFor === repo) return;
+    branchFor = repo;
+    const known = repos.find(r => r.full_name.toLowerCase() === repo.toLowerCase());
+    let fallback = known?.default_branch ?? "main";
+    branchButton.disabled = true;
+    branchValue.textContent = "Loading branches…";
+    try {
+      const info = known ?? await github.get(`/repos/${repo}`);
+      if (branchFor !== repo) return;
+      fallback = info.default_branch;
+      const list = await github.get(`/repos/${repo}/branches?per_page=100`);
+      if (branchFor !== repo) return;
+      setBranches([fallback, ...list.map(b => b.name).filter(name => name !== fallback)], fallback);
+      setStatus("");
+    } catch (problem) {
+      if (branchFor !== repo) return;
+      setBranches([fallback], fallback, problem instanceof github.RateLimited
+        ? `Branches pause until ${time(problem.reset)} (GitHub's anonymous limit). Using <code>${escapeHtml(fallback)}</code>.`
+        : problem.status === 404
+          ? `Can't see ${escapeHtml(repo)} publicly. If it's private, GitHub will open it for you; using <code>${escapeHtml(fallback)}</code>.`
+          : `Couldn't list branches. Using <code>${escapeHtml(fallback)}</code>.`);
+    }
+  };
+
+  const resetBranches = () => {
+    branchFor = null;
+    branches = [];
+    branch = "";
+    branchList.innerHTML = "";
+    branchValue.textContent = "Choose a repository first";
+    branchButton.disabled = true;
+    submit.disabled = true;
+    closeBranches();
+  };
+
+  branchButton.addEventListener("click", () => (branchList.hidden ? openBranches() : closeBranches()));
+  branchButton.addEventListener("blur", () => setTimeout(closeBranches, 150));
+  branchButton.addEventListener("keydown", event => {
+    const open = !branchList.hidden;
+    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      if (!open) return openBranches();
+      markBranch((branchActive + (event.key === "ArrowDown" ? 1 : -1) + branches.length) % branches.length);
+    } else if (event.key === "Home" || event.key === "End") {
+      if (!open) return;
+      event.preventDefault();
+      markBranch(event.key === "Home" ? 0 : branches.length - 1);
+    } else if ((event.key === "Enter" || event.key === " ") && open) {
+      event.preventDefault();
+      pickBranch(branches[branchActive]);
+      closeBranches();
+    } else if (event.key === "Escape" && open) {
+      event.preventDefault();
+      closeBranches();
+    } else if (event.key.length === 1 && /\S/.test(event.key)) {
+      // Type-ahead: jump to the next branch that starts with the typed character.
+      const from = open ? branchActive : branches.indexOf(branch);
+      const next = branches.findIndex((name, i) => i > from && name.toLowerCase().startsWith(event.key.toLowerCase()));
+      const index = next >= 0 ? next : branches.findIndex(name => name.toLowerCase().startsWith(event.key.toLowerCase()));
+      if (index < 0) return;
+      if (open) markBranch(index);
+      else pickBranch(branches[index]);
+    }
   });
+  branchList.addEventListener("pointerdown", event => event.preventDefault());
+  branchList.addEventListener("click", event => {
+    const item = event.target.closest('[role="option"]');
+    if (!item) return;
+    pickBranch(item.dataset.value);
+    closeBranches();
+    branchButton.focus();
+  });
+  // Typing ---------------------------------------------------------------------------------------------------------
+  const update = () => {
+    const value = repoInput.value.trim();
+    const slash = value.indexOf("/");
+    const repo = parseRepo(value);
+    syncActions(repo);
+    if (!error.hidden && repo) showError(false);
+    if (slash < 0) {
+      owner = null;
+      repos = [];
+      close();
+      resetBranches();
+      setStatus("");
+      return;
+    }
+    const name = value.slice(0, slash);
+    if (!ownerPattern.test(name)) {
+      close();
+      return;
+    }
+    const query = value.slice(slash + 1);
+    clearTimeout(debounce);
+    debounce = setTimeout(async () => {
+      await loadOwner(name);
+      render(query);
+      const exact = repos.some(r => r.name.toLowerCase() === query.toLowerCase());
+      // Branches load for an exact match here; a pick, leaving the field, or a full name pasted in covers the rest.
+      if (repo && exact) loadBranches(repo);
+      else if (branchFor && branchFor.toLowerCase() !== (repo ?? "").toLowerCase()) resetBranches();
+    }, 250);
+  };
+
+  const choose = index => {
+    const repo = options[index];
+    if (!repo) return;
+    repoInput.value = repo.full_name;
+    close();
+    update();
+    loadBranches(repo.full_name);
+  };
+
+  repoInput.addEventListener("input", update);
+  repoInput.addEventListener("focus", () => update());
+  repoInput.addEventListener("blur", () => setTimeout(() => {
+    close();
+    const repo = parseRepo(repoInput.value);
+    if (repo) loadBranches(repo);
+  }, 150));
+  repoInput.addEventListener("keydown", event => {
+    if (list.hidden) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActive((active + step + options.length) % options.length);
+    } else if (event.key === "Enter" && active >= 0) {
+      event.preventDefault();
+      choose(active);
+    } else if (event.key === "Tab" && active >= 0 && repoInput.value !== options[active].full_name) {
+      choose(active);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  });
+  list.addEventListener("pointerdown", event => event.preventDefault());
+  list.addEventListener("click", event => {
+    const item = event.target.closest('[role="option"]');
+    if (item) choose([...list.children].indexOf(item));
+  });
+
+  // Restore ---------------------------------------------------------------------------------------------------------
+  repoInput.value = localStorage.getItem("try-repo") ?? "";
+  resetBranches();
+  const restored = parseRepo(repoInput.value);
+  syncActions(restored);
+  if (restored) loadBranches(restored);
+  setStep(Math.min(Number(localStorage.getItem("try-step")) || 0, steps.length));
 
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -148,11 +482,10 @@ if (tryRoot) {
       return;
     }
     showError(false);
-    const branch = branchInput.value.trim() || "main";
     repoInput.value = repo;
     localStorage.setItem("try-repo", repo);
-    localStorage.setItem("try-branch", branch);
-    const url = `https://github.com/${repo}/new/${encodeURIComponent(branch)}` +
+    localStorage.setItem("try-branch", branch || "main");
+    const url = `https://github.com/${repo}/new/${encodeURIComponent(branch || "main")}` +
       `?filename=${encodeURIComponent(".github/workflows/hello.yml")}&value=${encodeURIComponent(workflow())}`;
     window.open(url, "_blank", "noopener");
     setStep(Math.max(1, Number(localStorage.getItem("try-step")) || 0));
@@ -168,7 +501,6 @@ if (tryRoot) {
     setStep(steps.length);
   });
 }
-
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
 // One knob for the hero's pace: every wait and animation in its story is scaled by it (the timer is --slide-time).
