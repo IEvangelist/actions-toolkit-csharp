@@ -5,29 +5,23 @@ using GitHub.Repos.Item.Item.Issues.Item.Comments;
 
 // On pull_request: comment with every file this change touches.
 // Needs `pull-requests: write` and GITHUB_TOKEN in the step's env.
-var baseRef = Environment.GetEnvironmentVariable("GITHUB_BASE_REF");
+var context = GitHubApi.Context;
+var (owner, repo, number) = context.Issue;
 
-await Exec.RunAsync("git", ["fetch", "--depth=1", "origin", baseRef!]);
+var github = GitHubApi.CreateClient(Environment.GetEnvironmentVariable("GITHUB_TOKEN")!);
+var files = await github.Repos[owner][repo].Pulls[(int)number].Files.GetAsync() ?? [];
 
-var diff = await Exec.GetOutputAsync(
-    "git",
-    ["diff", "--name-status", $"origin/{baseRef}...HEAD"]);
-
-var rows = diff.Stdout
-    .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-    .Select(line => line.Split('\t'))
-    .Select(parts => $"| {parts[0]} | `{parts[^1]}` |");
+var rows = files
+    .OrderByDescending(file => file.Changes)
+    .Select(file => $"| `{file.Filename}` | +{file.Additions} | -{file.Deletions} |");
 
 var body = $"""
-    ### Files changed
+    ### {files.Count} files changed by @{context.Actor}
 
-    | Status | File |
-    | --- | --- |
+    | File | Added | Removed |
+    | --- | ---: | ---: |
     {string.Join('\n', rows)}
     """;
-
-var (owner, repo, number) = GitHubApi.Context.Issue;
-var github = GitHubApi.CreateClient(Environment.GetEnvironmentVariable("GITHUB_TOKEN")!);
 
 await github.Repos[owner][repo].Issues[(int)number].Comments
     .PostAsync(new CommentsPostRequestBody { Body = body });

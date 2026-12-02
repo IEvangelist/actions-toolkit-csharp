@@ -157,6 +157,7 @@ pre, .tablist { scrollbar-width: thin; scrollbar-color: var(--border) transparen
 .hero h1 { text-wrap: balance; }
 .hero .lede { margin: 1.5rem 0 2rem; max-width: 38ch; }
 .hero-demo { display: grid; gap: 1rem; min-width: 0; }
+.hero-demo > *, .file-pair > * { min-width: 0; }
 
 .mode-switch {
   justify-self: start; display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px;

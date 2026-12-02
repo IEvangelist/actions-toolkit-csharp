@@ -30,8 +30,11 @@ foreach (var test in failures)
     Core.Error(message ?? "Test failed", new AnnotationProperties { Title = name });
 }
 
+var commit = GitHubApi.Context.Sha?[..7];
+
 await Core.Summary
-    .AddMarkdownHeading($"{tests.Count - failures.Count} of {tests.Count} tests passed")
+    .AddMarkdownHeading($"{tests.Count - failures.Count} of {tests.Count} tests passed at {commit}")
+    .AddNewLine()
     .AddMarkdownList(failures.Select(test => $"`{test.Attribute("testName")?.Value}`"))
     .WriteAsync();
 

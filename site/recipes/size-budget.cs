@@ -17,7 +17,8 @@ var sizeMb = files.Sum(file => file.Length) / 1_048_576.0;
 var overBudget = sizeMb > budgetMb;
 
 await Core.Summary
-    .AddMarkdownHeading($"Publish size: {sizeMb:F1} MB of {budgetMb} MB")
+    .AddMarkdownHeading($"{GitHubApi.Context.Ref} publishes {sizeMb:F1} MB of {budgetMb} MB")
+    .AddNewLine()
     .AddAlert(
         overBudget ? "Over budget. Start with the largest files." : "Within budget.",
         overBudget ? AlertType.Warning : AlertType.Tip)

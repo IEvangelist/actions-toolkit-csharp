@@ -14,10 +14,13 @@ jobs:
         run: |
           #:sdk ActionsToolkit.Sdk@{{version}}
 
-          Core.Info("Hello from C#!");
+          var context = GitHubApi.Context;
+          var (owner, repo) = context.Repo;
+
+          Core.Info($"Hello from C#, {context.Actor}!");
 
           await Core.Summary
               .AddMarkdownHeading("Hello from C#")
               .AddNewLine()
-              .AddRawMarkdown($"Ran on .NET `{Environment.Version}`.", true)
+              .AddRawMarkdown($"Run #{context.RunNumber} of `{owner}/{repo}` at `{context.Sha?[..7]}`.", true)
               .WriteAsync();

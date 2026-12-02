@@ -5,6 +5,9 @@ using ActionsToolkit.Exec;
 
 // Draft release notes from conventional commits since the last tag.
 // Check out with `fetch-depth: 0` so tags and history are available.
+var context = GitHubApi.Context;
+var (owner, repo) = context.Repo;
+
 var lastTag = await Exec.GetOutputAsync(
     "git",
     ["describe", "--tags", "--abbrev=0"],
@@ -16,15 +19,18 @@ var range = lastTag.ExitCode is 0
 
 var log = await Exec.GetOutputAsync(
     "git",
-    ["log", range, "--no-merges", "--pretty=format:%s (%h)"]);
+    ["log", range, "--no-merges", "--pretty=format:%h %s"]);
 
 var commits = log.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
 string Section(string title, string type)
 {
     var items = commits
-        .Where(commit => commit.StartsWith($"{type}:"))
-        .Select(commit => $"- {commit[(type.Length + 1)..].Trim()}");
+        .Select(line => (Sha: line[..line.IndexOf(' ')], Subject: line[(line.IndexOf(' ') + 1)..]))
+        .Where(commit => commit.Subject.StartsWith($"{type}:"))
+        .Select(commit =>
+            $"- {commit.Subject[(type.Length + 1)..].Trim()} " +
+            $"([{commit.Sha}]({context.ServerUrl}/{owner}/{repo}/commit/{commit.Sha}))");
 
     return items.Any() ? $"### {title}\n\n{string.Join('\n', items)}\n\n" : "";
 }
@@ -37,5 +43,6 @@ await Core.SetOutputAsync("notes", notes);
 
 await Core.Summary
     .AddMarkdownHeading($"Release notes for {range}")
+    .AddNewLine()
     .AddRawMarkdown(notes)
     .WriteAsync();
