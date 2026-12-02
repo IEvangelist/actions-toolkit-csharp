@@ -808,3 +808,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .module-pop-code code { padding: 0; border: 0; background: none; color: var(--text); font-size: 0.85rem; line-height: 1.5; }
 .module-pop-code .m { color: var(--tok-m); }
 @media (prefers-reduced-motion: reduce) { .module-chip:hover, .module-chip.is-open { transform: none; } }
+.module-strip-label { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.module-strip-sdk { padding: 0.2rem 0.5rem; border-radius: 5px; color: var(--text); font-size: 0.85rem; font-variant-ligatures: none; }
+.sdk-directive { color: var(--tok-d); }
