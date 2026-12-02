@@ -266,15 +266,15 @@ var attestation = await attest.AttestProvenanceAsync(
               <p class="pop-head" id="primer-actions-title">GitHub Actions in a minute</p>
               <ul class="pop-points">
                 <li>A workflow is a YAML file in <code>.github/workflows</code>.</li>
-                <li>Each job runs on a fresh runner, step by step.</li>
-                <li>Pushing the file starts it, and the job summary shows on the run page.</li>
+                <li>The events under <code>on:</code> start it: a push, a pull request, a schedule, or a manual run.</li>
+                <li>Each job gets a fresh virtual machine, a runner, and runs its steps in order.</li>
               </ul>
               <p class="primer-more"><a href="https://docs.github.com/actions/get-started/understand-github-actions" target="_blank" rel="noopener">Understand GitHub Actions{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
             <div class="primer-pop" id="primer-csharp" popover role="dialog" aria-labelledby="primer-csharp-title">
               <p class="pop-head" id="primer-csharp-title">C# without a project</p>
               <ul class="pop-points">
-                <li><code>dotnet run --file {0}</code> runs the <code>run</code> block as a file-based app.</li>
+                <li>GitHub saves the <code>run</code> block to a file; <code>dotnet run --file {0}</code> runs it.</li>
                 <li>A full C# program in one file, with no <code>.csproj</code>.</li>
                 <li><code>#:</code> lines work like project settings, such as <code>#:sdk</code> for the toolkit.</li>
               </ul>
