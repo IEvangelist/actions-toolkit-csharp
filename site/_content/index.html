@@ -59,6 +59,11 @@
               <ol class="run-timeline" aria-label="Example of this workflow in action">
                 <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>pr-size.yml</code> · a3f9c21</p></div></li>
                 <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "git-pull-request-16" %}</span><div class="tl-body"><p class="tl-title">Pull request #42 opened</p><p class="tl-meta">feat: invoice export · <code>on: pull_request</code></p></div></li>
+                <li class="tl-event" data-event="steps"><span class="tl-icon">{% icon "checklist-16" %}</span><div class="tl-body"><p class="tl-title">Job <code>check</code> · 2 steps</p>
+                <ol class="tl-steps">
+                  <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Set up .NET 11</span></li>
+                  <li class="tl-step is-csharp"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Review PR size <span class="step-lang">C#</span></span><span class="step-does">Fetches the PR's changed files, totals the lines, writes a summary, and warns over 500.</span></li>
+                </ol></div></li>
                 <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
                 <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
                 <div class="run-result-head">
@@ -84,6 +89,12 @@
               <ol class="run-timeline" aria-label="Example of this workflow in action">
                 <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>release-notes.yml</code> · 7d0e4b8</p></div></li>
                 <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "tag-16" %}</span><div class="tl-body"><p class="tl-title">Tag <code>v1.5.0</code> pushed</p><p class="tl-meta">Matches <code>tags: ["v*"]</code></p></div></li>
+                <li class="tl-event" data-event="steps"><span class="tl-icon">{% icon "checklist-16" %}</span><div class="tl-body"><p class="tl-title">Job <code>notes</code> · 3 steps</p>
+                <ol class="tl-steps">
+                  <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Check out with full history</span></li>
+                  <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Set up .NET 11</span></li>
+                  <li class="tl-step is-csharp"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Draft release notes <span class="step-lang">C#</span></span><span class="step-does">Finds the previous tag, groups feat and fix commits, writes a summary and a notes output.</span></li>
+                </ol></div></li>
                 <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
                 <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
                 <div class="run-result-head">
@@ -109,6 +120,12 @@
               <ol class="run-timeline" aria-label="Example of this workflow in action">
                 <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>size-budget.yml</code> · c51f2e9</p></div></li>
                 <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "git-pull-request-16" %}</span><div class="tl-body"><p class="tl-title">Pull request #57 opened</p><p class="tl-meta">Add PDF invoices · <code>on: pull_request</code></p></div></li>
+                <li class="tl-event" data-event="steps"><span class="tl-icon">{% icon "checklist-16" %}</span><div class="tl-body"><p class="tl-title">Job <code>budget</code> · 3 steps</p>
+                <ol class="tl-steps">
+                  <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Check out the repo</span></li>
+                  <li class="tl-step"><span class="step-status" aria-hidden="true">{% icon "check-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Set up .NET 11</span></li>
+                  <li class="tl-step is-csharp is-fail"><span class="step-status" aria-hidden="true">{% icon "x-circle-fill-16" %}<span class="spinner"></span></span><span class="step-name">Check publish size <span class="step-lang">C#</span></span><span class="step-does">Publishes the app, totals its size, and fails the job over 30 MB.</span></li>
+                </ol></div></li>
                 <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
                 <figure class="run-result" data-outcome="fail" aria-label="Example output of the workflow">
                 <div class="run-result-head">

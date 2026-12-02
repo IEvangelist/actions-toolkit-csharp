@@ -363,8 +363,16 @@ if (carousel) {
     const figure = panel.querySelector(".code");
     const details = figure.querySelector(".code-collapse");
     const run = panel.querySelector(".run-result");
-    const events = ["commit", "trigger", "run"].map(name => panel.querySelector(`.tl-event[data-event="${name}"]`));
-    const [committed, triggered, running] = events;
+    const events = ["commit", "trigger", "steps", "run"].map(name => panel.querySelector(`.tl-event[data-event="${name}"]`));
+    const [committed, triggered, stepping, running] = events;
+    const jobSteps = [...panel.querySelectorAll(".tl-step")];
+    const setStep = (step, state) => {
+      step.classList.toggle("is-queued", state === "queued");
+      step.classList.toggle("is-running", state === "running");
+    };
+    const pop = step => animate(step.querySelector(".step-status"),
+      [{ transform: "scale(0.6)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }],
+      { duration: 320, easing: ease }).finished.catch(() => {});
     const reveal = event => {
       if (!event) return Promise.resolve();
       event.classList.remove("is-pending");
@@ -381,6 +389,7 @@ if (carousel) {
       panel.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
       figure.classList.remove("is-typing");
       events.forEach(event => event?.classList.remove("is-pending"));
+      jobSteps.forEach(step => setStep(step, "done"));
       run.classList.remove("is-pending");
       if (details) setFolded(details, true, { instant: true });
       await replays.get(run)?.({ instant: !animating || played.has(panel.id) });
@@ -389,6 +398,7 @@ if (carousel) {
     }
 
     events.forEach(event => event?.classList.add("is-pending"));
+    jobSteps.forEach(step => setStep(step, "queued"));
     run.classList.add("is-pending");
     if (details) setFolded(details, false, { instant: true });
     if (!await typeIn(figure, still)) return;
@@ -399,12 +409,29 @@ if (carousel) {
     if (details) await setFolded(details, true);
     if (!still()) return;
     await reveal(triggered);
-    await wait(700);
+    await wait(600);
+    if (!still()) return;
+    // The job's steps run in order: setup steps tick off, then the C# step runs while its output plays beside it.
+    await reveal(stepping);
+    const csharpStep = jobSteps.at(-1);
+    for (const step of jobSteps.slice(0, -1)) {
+      setStep(step, "running");
+      await wait(500);
+      if (!still()) return;
+      setStep(step, "done");
+      pop(step);
+    }
+    if (csharpStep) setStep(csharpStep, "running");
+    await wait(500);
     if (!still()) return;
     await reveal(running);
     run.classList.remove("is-pending");
     await replays.get(run)?.();
     if (!still()) return;
+    if (csharpStep) {
+      setStep(csharpStep, "done");
+      pop(csharpStep);
+    }
     played.add(panel.id);
     carousel.classList.add("is-ready");
   };
