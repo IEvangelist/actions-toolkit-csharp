@@ -724,7 +724,45 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .combo-list::-webkit-scrollbar { width: 12px; }
 .combo-list::-webkit-scrollbar-track { margin-block: 12px; border-radius: 8px; }
 .combo-list::-webkit-scrollbar-thumb { border-width: 3px; border-radius: 8px; }
-/* The branch list sizes to its longest branch name rather than the trigger, never narrower than the trigger and never
-   wider than the page's content column (site.js sets --list-max on open), so it stays inside the page on tablet and mobile too. */
-#branch-options { right: auto; width: max-content; min-width: 100%; max-width: var(--list-max, 100%); }
+/* The branch popup sizes to its longest branch name rather than the trigger, never narrower than the trigger and never
+   wider than the page's content column (site.js sets --list-max on open), so it stays inside the page on tablet and mobile too.
+   A filter field sits above the list; only the list scrolls, and the width is locked on open so filtering doesn't jitter. */
+.branch-pop {
+  right: auto; width: max-content; min-width: 100%; max-width: var(--list-max, 100%);
+  display: flex; flex-direction: column; gap: 0.4rem; max-height: 22rem; overflow: hidden;
+}
+.branch-pop[hidden] { display: none; }
+.combo-filter { position: relative; flex: none; }
+.combo-filter .icon { position: absolute; left: 0.7rem; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.combo-filter input {
+  width: 100%; height: 38px; padding: 0 2.3rem 0 2.1rem; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); font: 0.925rem var(--font-mono); font-variant-ligatures: none;
+}
+.combo-filter input::placeholder { color: var(--muted); }
+.combo-filter input:focus { outline: none; border-color: var(--accent); }
+.combo-filter[hidden] { display: none; }
+#branch-options { --scroll-bg: var(--surface); min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: grid; align-content: start; gap: 0.25rem; }
+#branch-options::-webkit-scrollbar { width: 12px; }
+#branch-options::-webkit-scrollbar-track { margin-block: 4px; border-radius: 8px; }
+#branch-options::-webkit-scrollbar-thumb { border-width: 3px; border-radius: 8px; }
+.combo-empty { padding: 0.65rem 0.75rem; color: var(--muted); font-size: 0.85rem; }
 @media (max-width: 767px) { #branch-options .combo-name { font-size: 0.85rem; } }
+/* While an owner's repositories load, a small spinner sits at the input's right edge. It fades in after a beat, so a
+   cached lookup that answers at once never flashes it. */
+#repo { padding-right: 2.5rem; }
+.combo-spinner {
+  position: absolute; right: 0.9rem; top: 22px; width: 1rem; height: 1rem; margin-top: -0.5rem; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent);
+  opacity: 0; pointer-events: none; transition: opacity 0.15s var(--ease); animation: spin 0.8s linear infinite paused;
+}
+.combo.is-busy .combo-spinner { opacity: 1; transition-delay: 0.15s; animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .combo.is-busy .combo-spinner { animation-duration: 2.4s; } }
+/* The filter's clear button: a right-aligned X that appears once there's text to clear. */
+.combo-clear {
+  position: absolute; right: 0.35rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px;
+  padding: 0; border: 0; border-radius: 5px; background: none; color: var(--muted); cursor: pointer; transition: color 0.15s, background-color 0.15s;
+}
+.combo-clear:hover { color: var(--text); background: var(--accent-soft); }
+.combo-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.combo-clear[hidden] { display: none; }
+.combo-clear .icon { position: static; translate: none; color: inherit; }

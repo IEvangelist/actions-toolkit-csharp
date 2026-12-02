@@ -264,6 +264,8 @@ if (tryRoot) {
     controller?.abort();
     controller = new AbortController();
     setStatus("");
+    repoInput.closest(".combo").classList.add("is-busy");
+    repoInput.setAttribute("aria-busy", "true");
     try {
       const data = await github.get(`/users/${encodeURIComponent(name)}/repos?per_page=100&sort=pushed`, { signal: controller.signal });
       if (owner !== name) return;
@@ -275,6 +277,12 @@ if (tryRoot) {
       setStatus(problem instanceof github.RateLimited
         ? `Suggestions pause until ${time(problem.reset)} (GitHub's limit for anonymous requests). Type the full name.`
         : problem.status === 404 ? `No GitHub user or organization named ${escapeHtml(name)}.` : "Suggestions are unavailable. Type the full name.");
+    } finally {
+      // Only the latest owner lookup clears the spinner; an aborted one hands it over to its replacement.
+      if (owner === name || owner === null) {
+        repoInput.closest(".combo").classList.remove("is-busy");
+        repoInput.removeAttribute("aria-busy");
+      }
     }
   };
 
@@ -285,51 +293,89 @@ if (tryRoot) {
   let branch = "";
   let branchActive = -1;
 
+  const branchPop = form.querySelector("#branch-pop");
+  const branchFilter = form.querySelector("#branch-filter");
+  let shown = [];
+  const branchOptions = () => branchList.querySelectorAll('[role="option"]');
+
   const closeBranches = () => {
-    branchList.hidden = true;
+    branchPop.hidden = true;
+    branchPop.style.width = "";
     branchButton.setAttribute("aria-expanded", "false");
-    branchButton.removeAttribute("aria-activedescendant");
+    branchFilter.removeAttribute("aria-activedescendant");
   };
   const markBranch = index => {
     branchActive = index;
-    [...branchList.children].forEach((item, i) => item.setAttribute("aria-selected", String(i === index)));
-    const item = branchList.children[index];
+    branchOptions().forEach((item, i) => item.setAttribute("aria-selected", String(i === index)));
+    const item = branchOptions()[index];
     if (item) {
-      branchButton.setAttribute("aria-activedescendant", item.id);
+      branchFilter.setAttribute("aria-activedescendant", item.id);
       item.scrollIntoView({ block: "nearest" });
-    }
+    } else branchFilter.removeAttribute("aria-activedescendant");
   };
   const pickBranch = name => {
     branch = name;
     branchValue.textContent = name;
-    [...branchList.children].forEach(item => item.setAttribute("aria-checked", String(item.dataset.value === name)));
+    branchOptions().forEach(item => item.setAttribute("aria-checked", String(item.dataset.value === name)));
+  };
+  // Shows the branches whose names contain the filter text, with the match highlighted, keeping the recency order.
+  const branchClear = branchPop.querySelector(".combo-clear");
+  const renderBranches = () => {
+    const query = branchFilter.value.trim().toLowerCase();
+    branchClear.hidden = !branchFilter.value;
+    shown = query ? branches.filter(name => name.toLowerCase().includes(query)) : branches;
+    const label = name => {
+      const at = query ? name.toLowerCase().indexOf(query) : -1;
+      return at < 0 ? escapeHtml(name)
+        : `${escapeHtml(name.slice(0, at))}<mark>${escapeHtml(name.slice(at, at + query.length))}</mark>${escapeHtml(name.slice(at + query.length))}`;
+    };
+    branchList.innerHTML = shown.length
+      ? shown.map((name, i) => `<li role="option" class="branch-option" id="branch-option-${i}" data-value="${escapeHtml(name)}" aria-selected="false" aria-checked="${name === branch}">
+      ${icon("git-branch")}<span class="combo-name">${label(name)}</span>${name === branches[0] ? '<span class="branch-default">default</span>' : ""}</li>`).join("")
+      : `<li class="combo-empty" role="presentation">No branches match <code>${escapeHtml(branchFilter.value.trim())}</code></li>`;
+    markBranch(shown.length ? Math.max(0, shown.indexOf(branch)) : -1);
   };
   const fitBranches = () => {
     // Up to the right edge of the page's content column, so it may overlap the neighboring column but never the viewport.
     const edge = (branchButton.closest(".wrap") ?? document.documentElement).getBoundingClientRect().right;
     const room = Math.min(edge, document.documentElement.clientWidth - 16) - branchButton.getBoundingClientRect().left;
-    branchList.style.setProperty("--list-max", `${Math.max(room, branchButton.offsetWidth)}px`);
+    branchPop.style.setProperty("--list-max", `${Math.max(room, branchButton.offsetWidth)}px`);
   };
-  addEventListener("resize", () => branchList.hidden || fitBranches());
-  const openBranches = () => {
+  addEventListener("resize", () => {
+    if (branchPop.hidden) return;
+    branchPop.style.width = "";
+    fitBranches();
+  });
+  const openBranches = (seed = "") => {
     if (branchButton.disabled || !branches.length) return;
     fitBranches();
-    branchList.hidden = false;
+    branchFilter.value = seed;
+    branchFilter.parentElement.hidden = branches.length < 2;
+    // Size to every branch first, then hold that width so the popup doesn't jump around while filtering.
+    branchFilter.value = "";
+    renderBranches();
+    branchPop.hidden = false;
+    branchPop.style.width = `${branchPop.offsetWidth}px`;
+    branchFilter.value = seed;
+    if (seed) renderBranches();
     branchButton.setAttribute("aria-expanded", "true");
-    markBranch(Math.max(0, branches.indexOf(branch)));
+    (branches.length < 2 ? branchButton : branchFilter).focus();
+  };
+  const chooseBranch = name => {
+    pickBranch(name);
+    closeBranches();
+    branchButton.focus();
   };
 
   const setBranches = (names, preferred, note) => {
     branches = names;
-    branchList.innerHTML = names.map((name, i) => `<li role="option" class="branch-option" id="branch-option-${i}" data-value="${escapeHtml(name)}" aria-selected="false" aria-checked="false">
-      ${icon("git-branch")}<span class="combo-name">${escapeHtml(name)}</span>${name === preferred ? '<span class="branch-default">default</span>' : ""}</li>`).join("");
     const saved = localStorage.getItem("try-branch");
-    pickBranch(names.includes(saved) && branchFor === localStorage.getItem("try-repo") ? saved : preferred);
+    branch = names.includes(saved) && branchFor === localStorage.getItem("try-repo") ? saved : preferred;
+    branchValue.textContent = branch;
     branchButton.disabled = false;
     submit.disabled = false;
     if (note) setStatus(note);
   };
-
   const loadBranches = async repo => {
     if (branchFor === repo) return;
     branchFor = repo;
@@ -380,43 +426,51 @@ if (tryRoot) {
     closeBranches();
   };
 
-  branchButton.addEventListener("click", () => (branchList.hidden ? openBranches() : closeBranches()));
-  branchButton.addEventListener("blur", () => setTimeout(closeBranches, 150));
+  const branchCombo = branchButton.closest(".combo");
+  branchButton.addEventListener("click", () => (branchPop.hidden ? openBranches() : closeBranches()));
+  branchCombo.addEventListener("focusout", event => {
+    if (!branchCombo.contains(event.relatedTarget)) setTimeout(() => branchCombo.contains(document.activeElement) || closeBranches(), 150);
+  });
   branchButton.addEventListener("keydown", event => {
-    const open = !branchList.hidden;
+    if (!branchPop.hidden) {
+      if (event.key === "Escape") { event.preventDefault(); closeBranches(); }
+      return;
+    }
+    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      openBranches();
+    } else if (event.key.length === 1 && /\S/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Typing on the closed picker opens it already filtered by what was typed.
+      event.preventDefault();
+      openBranches(event.key);
+    }
+  });
+  branchFilter.addEventListener("input", renderBranches);
+  branchClear.addEventListener("pointerdown", event => event.preventDefault());
+  branchClear.addEventListener("click", () => {
+    branchFilter.value = "";
+    renderBranches();
+    branchFilter.focus();
+  });
+  branchFilter.addEventListener("keydown", event => {
     if (["ArrowDown", "ArrowUp"].includes(event.key)) {
       event.preventDefault();
-      if (!open) return openBranches();
-      markBranch((branchActive + (event.key === "ArrowDown" ? 1 : -1) + branches.length) % branches.length);
-    } else if (event.key === "Home" || event.key === "End") {
-      if (!open) return;
+      if (shown.length) markBranch((branchActive + (event.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length);
+    } else if (event.key === "Enter") {
       event.preventDefault();
-      markBranch(event.key === "Home" ? 0 : branches.length - 1);
-    } else if ((event.key === "Enter" || event.key === " ") && open) {
+      if (shown[branchActive]) chooseBranch(shown[branchActive]);
+    } else if (event.key === "Escape") {
       event.preventDefault();
-      pickBranch(branches[branchActive]);
-      closeBranches();
-    } else if (event.key === "Escape" && open) {
-      event.preventDefault();
-      closeBranches();
-    } else if (event.key.length === 1 && /\S/.test(event.key)) {
-      // Type-ahead: jump to the next branch that starts with the typed character.
-      const from = open ? branchActive : branches.indexOf(branch);
-      const next = branches.findIndex((name, i) => i > from && name.toLowerCase().startsWith(event.key.toLowerCase()));
-      const index = next >= 0 ? next : branches.findIndex(name => name.toLowerCase().startsWith(event.key.toLowerCase()));
-      if (index < 0) return;
-      if (open) markBranch(index);
-      else pickBranch(branches[index]);
-    }
+      if (branchFilter.value) { branchFilter.value = ""; renderBranches(); }
+      else { closeBranches(); branchButton.focus(); }
+    } else if (event.key === "Tab") closeBranches();
   });
   branchList.addEventListener("pointerdown", event => event.preventDefault());
   branchList.addEventListener("click", event => {
     const item = event.target.closest('[role="option"]');
-    if (!item) return;
-    pickBranch(item.dataset.value);
-    closeBranches();
-    branchButton.focus();
+    if (item) chooseBranch(item.dataset.value);
   });
+
   // Typing ---------------------------------------------------------------------------------------------------------
   const update = () => {
     const value = repoInput.value.trim();
