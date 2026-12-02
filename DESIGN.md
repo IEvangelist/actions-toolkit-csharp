@@ -45,13 +45,13 @@ typography:
     letterSpacing: "-0.025em"
   title:
     fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "1.1rem"
+    fontSize: "1.15rem"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.01em"
   body:
     fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "16px"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   lede:
@@ -61,7 +61,7 @@ typography:
     lineHeight: 1.6
   small:
     fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Helvetica Neue, sans-serif"
-    fontSize: "0.925rem"
+    fontSize: "0.95rem"
     fontWeight: 400
     lineHeight: 1.5
   summary-heading:
@@ -214,7 +214,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 ### Named Rules
 **The Literal Code Rule.** Code ligatures are disabled everywhere (`font-variant-ligatures: none`). `<<` must read as two characters because visitors copy it.
 
-**The Distinct Step Rule.** Adjacent roles differ by at least one clear step: body and buttons 1rem, small 0.925rem, label 0.85rem, code 0.95rem. Headings use 1.3 line height or tighter, never the body's 1.6. Selected state adds weight (600), not just color. Inputs stay at 1rem so mobile browsers do not zoom on focus.
+**The Distinct Step Rule.** Adjacent roles differ by at least one clear step: every size comes from the shared scale in `site.css` (`--text-caption` 0.85rem, the floor; `--text-sm` 0.95rem for secondary text and all code; `--text-base` 1rem; `--text-lg` 1.15rem; `--text-xl` 1.4rem; `--text-h2`; `--text-h1`; inline code `--text-code-inline` 0.9em of its text, never below the caption step), always in rem so it follows the reader's browser font size. Never a literal font size, never below the caption step. Headings use 1.3 line height or tighter, never the body's 1.6. Selected state adds weight (600), not just color. Inputs stay at 1rem so mobile browsers do not zoom on focus.
 
 **The No Eyebrow Rule.** Section headlines stand alone. No small uppercase labels above them.
 
