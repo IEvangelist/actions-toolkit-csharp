@@ -50,14 +50,14 @@
   pre { margin: 0; padding: 22px 24px 26px; font: 17.5px/1.65 "Cascadia Code", monospace; font-variant-ligatures: none; white-space: pre; }
   .k { color: var(--tok-k); } .m { color: var(--tok-m); font-weight: 600; } .t { color: var(--tok-t); } .s { color: var(--tok-s); }
   .c { color: var(--tok-c); font-style: italic; } .d { color: var(--tok-d); } .p { color: var(--muted); }
-  /* The author's X handle, bottom right under the card, balancing the brand mark top left. */
+  /* The author's handles, bottom right under the card, balancing the brand mark top left. */
+  .socials { position: absolute; z-index: 1; right: 64px; bottom: 34px; display: flex; gap: 10px; }
   .social {
-    position: absolute; z-index: 1; right: 64px; bottom: 30px; display: flex; align-items: center; gap: 10px;
-    padding: 8px 16px 8px 10px; border: 1px solid var(--border); border-radius: 999px; background: rgb(20 20 26 / 0.85);
-    color: var(--text); font-size: 19px; font-weight: 600; letter-spacing: -0.005em;
+    display: flex; align-items: center; gap: 8px; padding: 6px 13px 6px 7px; border: 1px solid var(--border); border-radius: 999px;
+    background: rgb(20 20 26 / 0.85); color: var(--text); font-size: 16px; font-weight: 600; letter-spacing: -0.005em;
   }
-  .social i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); }
-  .social svg { width: 14px; height: 14px; }
+  .social i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--bg); }
+  .social svg { width: 12px; height: 12px; }
 </style>
 </head>
 <body>
@@ -82,6 +82,9 @@
         .<span class="t">AddMarkdownHeading</span>(<span class="s">"Hello"</span>)
         .<span class="t">WriteAsync</span>();</pre>
   </div>
-  <div class="social"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></i>@davidpine7</div>
+  <div class="socials">
+    <div class="social"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></i>@davidpine7</div>
+    <div class="social"><i><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426.542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.353.552.714 1.192 1.436 2.874 1.58 4.948Z"/></svg></i>davidpine.dev</div>
+  </div>
 </body>
 </html>
