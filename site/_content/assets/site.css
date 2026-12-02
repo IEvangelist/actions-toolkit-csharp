@@ -573,3 +573,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .hero-demo .run-timeline .run-result { position: static; }
 /* Until the story reaches an event, it waits off the rail. */
 .run-timeline .tl-event.is-pending { opacity: 0; }
+.code-collapse > summary > .collapse-closed { min-width: 0; }
+.collapse-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.collapse-count { color: var(--text); font-weight: 600; }

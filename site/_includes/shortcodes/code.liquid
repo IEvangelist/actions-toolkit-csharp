@@ -8,7 +8,7 @@ args: [path]
   - drops `#!` lines and pins `#:sdk ActionsToolkit.Sdk` to vars.sdk_version;
   - `marks`: texts separated by `|`; the first line holding each one (in order) gets the numbered marker 1, 2...;
   - `dim`: the C# lines of `run: |` blocks get an `ins` marker, so the block template dims the other (YAML) lines, and
-    every line before the step that holds the C# is collapsed.
+    every line before the step that holds the C# is collapsed; `folded` is a one-line summary of those lines.
 {%- endcomment -%}
 {%- assign key = "/" | append: path -%}
 {%- assign item = snippets.all | where: "inputPath", key | first -%}
@@ -71,5 +71,6 @@ args: [path]
 {%- endfor -%}
 {%- assign meta = 'title="' | append: title | append: '"' | append: mark_meta -%}
 {%- if dim and collapse_end > 1 -%}{%- assign meta = meta | append: " collapse={1-" | append: collapse_end | append: "}" -%}{%- endif -%}
+{%- if folded -%}{%- assign meta = meta | append: ' folded="' | append: folded | append: '"' -%}{%- endif -%}
 {%- if dim and cs_meta != "" -%}{%- assign meta = meta | append: " ins={" | append: cs_meta | remove_last: "," | append: "}" -%}{%- endif -%}
 <pre data-lang="{{ lang }}" data-meta="{{ meta }}"><code class="language-{{ lang }}">{{ text | raw }}</code></pre>
