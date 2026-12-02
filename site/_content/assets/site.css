@@ -584,17 +584,23 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 /* The hero's tab row carries a pause button at its end. */
 .hero-tabs-row { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); }
 .hero-tabs-row .hero-tabs { flex: 1; border-bottom: 0; }
-.hero-pause {
-  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; height: 30px; padding: 0 0.7rem 0 0.55rem;
-  border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--muted); font: 500 0.85rem/1 var(--font-sans); cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+.hero-animate {
+  flex: none; display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.2rem; border: 0; background: none;
+  color: var(--muted); font: 500 0.85rem/1 var(--font-sans); cursor: pointer; transition: color 0.2s;
 }
-.hero-pause:hover { color: var(--text); border-color: var(--muted); background: var(--surface); }
-.hero-pause:active { transform: scale(0.96); }
-.hero-pause .icon-triangle-right, .hero-pause .play-label,
-.hero-pause[aria-pressed="true"] .icon-pause, .hero-pause[aria-pressed="true"] .pause-label { display: none; }
-.hero-pause[aria-pressed="true"] .icon-triangle-right, .hero-pause[aria-pressed="true"] .play-label { display: inline; }
-.hero-pause[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.hero-animate:hover, .hero-animate[aria-checked="true"] { color: var(--text); }
+.hero-animate:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.switch-track {
+  position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--border);
+  transition: background 0.25s var(--ease);
+}
+.switch-thumb {
+  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 1px 2px var(--shade); transition: transform 0.25s var(--ease);
+}
+.hero-animate[aria-checked="true"] .switch-track { background: var(--accent); }
+.hero-animate[aria-checked="true"] .switch-thumb { transform: translateX(12px); }
+.hero-animate:active .switch-thumb { width: 17px; }
 /* What the workflow needs: a reference strip across both columns, one requirement per column. */
 .run-grid .needs-block { grid-column: 1 / -1; padding-top: 2.5rem; border-top: 1px solid var(--border); }
 .run-grid .needs-block .needs-title { margin: 0; }

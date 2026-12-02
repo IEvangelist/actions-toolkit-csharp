@@ -174,15 +174,13 @@ const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
 // One knob for the hero's pace: every wait and animation in its story is scaled by it (the timer is --slide-time).
 const tempo = 1.5;
 
-// The hero's story can be held for several reasons at once: the pause button ("manual", remembered across visits),
-// the hero being scrolled out of view, or the browser tab being hidden. While held, waits stop counting, typing stops
+// The hero's story is held while the hero is scrolled out of view or the browser tab is hidden. While held, waits stop counting, typing stops
 // between characters, and running animations freeze where they are; releasing every reason resumes in place.
 const hold = {
-  reasons: new Set(localStorage.getItem("hero-paused") === "1" ? ["manual"] : []),
+  reasons: new Set(),
   waiters: [],
   animations: new Set(),
   get on() { return this.reasons.size > 0; },
-  get manual() { return this.reasons.has("manual"); },
   gate() {
     return this.on ? new Promise(resolve => this.waiters.push(resolve)) : Promise.resolve();
   },
@@ -195,7 +193,6 @@ const hold = {
   set(reason, on) {
     const was = this.on;
     on ? this.reasons.add(reason) : this.reasons.delete(reason);
-    if (reason === "manual") localStorage.setItem("hero-paused", on ? "1" : "0");
     if (was === this.on) return;
     for (const animation of this.animations) this.on ? animation.pause() : animation.play();
     if (!this.on) this.waiters.splice(0).forEach(resolve => resolve());
@@ -319,7 +316,10 @@ for (const details of document.querySelectorAll(".code-collapse")) {
 const carousel = document.querySelector("[data-carousel]");
 if (carousel) {
   const tabs = [...carousel.querySelectorAll('[role="tab"]')];
-  const pauseButton = carousel.querySelector(".hero-pause");
+  const toggle = carousel.querySelector(".hero-animate");
+  // The Animate switch: off shows every example finished, with no typing, folding motion or cycling. Remembered.
+  const stored = localStorage.getItem("hero-animate");
+  let animating = stored === null ? !reduceMotion.matches : stored === "1";
   const panelOf = tab => document.getElementById(tab.getAttribute("aria-controls"));
   const pauses = new Set();
   const pause = (reason, paused) => {
@@ -376,14 +376,14 @@ if (carousel) {
 
     // Held, reduced motion, or a reader returning to an example they have seen: show it finished, folded, with its
     // whole story.
-    const finished = hold.manual || reduceMotion.matches || (user && played.has(panel.id));
+    const finished = !animating || reduceMotion.matches || (user && played.has(panel.id));
     if (finished) {
       panel.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
       figure.classList.remove("is-typing");
       events.forEach(event => event?.classList.remove("is-pending"));
       run.classList.remove("is-pending");
       if (details) setFolded(details, true, { instant: true });
-      await replays.get(run)?.({ instant: hold.manual || played.has(panel.id) });
+      await replays.get(run)?.({ instant: !animating || played.has(panel.id) });
       if (still()) carousel.classList.add("is-ready");
       return;
     }
@@ -409,17 +409,19 @@ if (carousel) {
     carousel.classList.add("is-ready");
   };
 
-  const setHeld = on => {
-    hold.set("manual", on);
-    pause("held", on);
-    pauseButton.setAttribute("aria-pressed", String(on));
-    const label = on ? "Play the examples" : "Pause the examples";
-    pauseButton.setAttribute("aria-label", label);
+  const current = () => tabs.find(tab => tab.getAttribute("aria-selected") === "true") ?? tabs[0];
+  const setAnimating = on => {
+    animating = on;
+    localStorage.setItem("hero-animate", on ? "1" : "0");
+    toggle.setAttribute("aria-checked", String(on));
+    carousel.classList.toggle("is-autoplay", on);
   };
-  pauseButton.addEventListener("click", () => setHeld(!hold.manual));
-  pauseButton.hidden = reduceMotion.matches;
-  setHeld(hold.manual);
-
+  toggle.addEventListener("click", () => {
+    setAnimating(!animating);
+    played.clear();
+    show(current());
+  });
+  setAnimating(animating);
   carousel.addEventListener("tabselect", event => {
     if (event.detail.user) carousel.classList.remove("is-autoplay");
     show(event.detail.tab, { user: event.detail.user });
@@ -432,7 +434,7 @@ if (carousel) {
   carousel.addEventListener("pointerenter", () => pause("hover", true));
   carousel.addEventListener("pointerleave", () => pause("hover", false));
   carousel.addEventListener("focusin", event => {
-    if (event.target !== pauseButton) pause("focus", true);
+    if (event.target !== toggle) pause("focus", true);
   });
   carousel.addEventListener("focusout", event => {
     if (!carousel.contains(event.relatedTarget)) pause("focus", false);
@@ -446,8 +448,7 @@ if (carousel) {
     hold.set("offscreen", !entry.isIntersecting);
   }, { threshold: 0.25 }).observe(carousel);
 
-  if (!reduceMotion.matches) carousel.classList.add("is-autoplay");
-  setTimeout(() => show(tabs.find(tab => tab.getAttribute("aria-selected") === "true") ?? tabs[0]), 400);
+  setTimeout(() => show(current()), animating ? 400 : 0);
 }
 // Handoff notes and their numbered lines light each other up on hover or focus, in either direction.
 for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
