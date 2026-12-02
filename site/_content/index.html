@@ -53,7 +53,11 @@
           <div class="hero-slides" id="quick-start" data-workflow>
             <div class="hero-slide" role="tabpanel" id="ex-size" aria-labelledby="ex-size-tab">
               {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", dim: true %}
-              <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
+              <ol class="run-timeline" aria-label="Example of this workflow in action">
+                <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>pr-size.yml</code> · a3f9c21</p></div></li>
+                <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "git-pull-request-16" %}</span><div class="tl-body"><p class="tl-title">Pull request #42 opened</p><p class="tl-meta">feat: invoice export · <code>on: pull_request</code></p></div></li>
+                <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
+                <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
                 <div class="run-result-head">
                   <span class="run-status">{% icon "check-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
                   <span class="run-step">Review PR size</span>
@@ -69,10 +73,16 @@
                   </div>
                 </div>
               </figure>
+                </div></li>
+              </ol>
             </div>
             <div class="hero-slide" role="tabpanel" id="ex-notes" aria-labelledby="ex-notes-tab" hidden>
               {% code "snippets/hero-notes.yml", title: ".github/workflows/release-notes.yml", dim: true %}
-              <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
+              <ol class="run-timeline" aria-label="Example of this workflow in action">
+                <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>release-notes.yml</code> · 7d0e4b8</p></div></li>
+                <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "tag-16" %}</span><div class="tl-body"><p class="tl-title">Tag <code>v1.5.0</code> pushed</p><p class="tl-meta">Matches <code>tags: ["v*"]</code></p></div></li>
+                <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
+                <figure class="run-result" data-outcome="ok" aria-label="Example output of the workflow">
                 <div class="run-result-head">
                   <span class="run-status">{% icon "check-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
                   <span class="run-step">Draft release notes</span>
@@ -88,10 +98,16 @@
                   </div>
                 </div>
               </figure>
+                </div></li>
+              </ol>
             </div>
             <div class="hero-slide" role="tabpanel" id="ex-budget" aria-labelledby="ex-budget-tab" hidden>
               {% code "snippets/hero-budget.yml", title: ".github/workflows/size-budget.yml", dim: true %}
-              <figure class="run-result" data-outcome="fail" aria-label="Example output of the workflow">
+              <ol class="run-timeline" aria-label="Example of this workflow in action">
+                <li class="tl-event" data-event="commit"><span class="tl-icon">{% icon "git-commit-16" %}</span><div class="tl-body"><p class="tl-title">Workflow committed to <code>main</code></p><p class="tl-meta"><code>size-budget.yml</code> · c51f2e9</p></div></li>
+                <li class="tl-event" data-event="trigger"><span class="tl-icon">{% icon "git-pull-request-16" %}</span><div class="tl-body"><p class="tl-title">Pull request #57 opened</p><p class="tl-meta">Add PDF invoices · <code>on: pull_request</code></p></div></li>
+                <li class="tl-event" data-event="run"><span class="tl-icon">{% icon "workflow-16" %}</span><div class="tl-body">
+                <figure class="run-result" data-outcome="fail" aria-label="Example output of the workflow">
                 <div class="run-result-head">
                   <span class="run-status">{% icon "x-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
                   <span class="run-step">Check publish size</span>
@@ -107,6 +123,8 @@
                   </div>
                 </div>
               </figure>
+                </div></li>
+              </ol>
             </div>
           </div>
         </div>

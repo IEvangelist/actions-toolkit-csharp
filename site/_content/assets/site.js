@@ -311,19 +311,35 @@ if (carousel) {
     const run = panel.querySelector(".run-result");
     carousel.classList.remove("is-ready");
 
+    // The activity beside the code tells the story: committed, then triggered, then the run.
+    const [committed, triggered, running] = ["commit", "trigger", "run"].map(name => panel.querySelector(`.tl-event[data-event="${name}"]`));
+    const reveal = event => {
+      if (!event) return Promise.resolve();
+      event.classList.remove("is-pending");
+      return event.animate(
+        [{ opacity: 0, transform: "translateY(10px) scale(0.98)" }, { opacity: 1, transform: "none" }],
+        { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      ).finished.catch(() => {});
+    };
+
     if (!reduceMotion.matches) {
+      [committed, triggered, running].forEach(event => event?.classList.add("is-pending"));
       run.classList.add("is-pending");
       if (details) {
         details.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
         details.open = true;
       }
       if (!await typeIn(figure, still)) return;
+      await reveal(committed);
       // Give readers a moment with the whole workflow before folding the scaffolding away.
-      await wait(2200);
+      await wait(2000);
       if (!still()) return;
       if (details) await setFolded(details, true);
-      await wait(250);
       if (!still()) return;
+      await reveal(triggered);
+      await wait(700);
+      if (!still()) return;
+      await reveal(running);
       run.classList.remove("is-pending");
     }
     await replays.get(run)?.();

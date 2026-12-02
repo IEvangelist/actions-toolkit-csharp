@@ -550,3 +550,26 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .run-result.is-pending .log-line, .run-result.is-pending .run-summary { opacity: 0; }
 .run-result.is-pending .run-status .icon { display: none; }
 .run-result.is-pending .run-status .spinner { display: block; animation: spin 0.8s linear infinite; }
+
+/* The hero's activity: the workflow is committed, an event triggers it, then its run plays. Bubbles hang off one rail. */
+.run-timeline { position: sticky; top: 88px; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.tl-event { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.tl-event:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(1rem - 1px); top: 2.2rem; bottom: calc(-0.9rem - 0.2rem); width: 2px;
+  background: var(--border);
+}
+.tl-icon {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; margin-top: 0.2rem;
+  border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--muted);
+}
+.tl-event[data-event="commit"] .tl-icon { color: var(--accent); }
+.tl-event[data-event="trigger"] .tl-icon { color: var(--ok); }
+.tl-event[data-event="run"] .tl-icon { color: var(--text); }
+.tl-body { min-width: 0; }
+.tl-event:not([data-event="run"]) .tl-body { padding: 0.6rem 0.85rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.tl-title { margin: 0; color: var(--text); font-size: 0.925rem; font-weight: 600; }
+.tl-meta { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.tl-meta code, .tl-title code { font-size: 0.9em; }
+.hero-demo .run-timeline .run-result { position: static; }
+/* Until the story reaches an event, it waits off the rail. */
+.run-timeline .tl-event.is-pending { opacity: 0; }
