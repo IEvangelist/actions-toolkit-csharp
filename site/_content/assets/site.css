@@ -849,4 +849,5 @@ section[id] { scroll-margin-top: 72px; }
 .pop-points li { position: relative; padding-left: 1rem; }
 .pop-points li::before { content: ""; position: absolute; left: 0.1rem; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .primer-pop .primer-more a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
-.primer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }/* Primers size to their longest point so short lists stay one line per point, capped by the viewport on tablet and mobile. */
+.primer-pop:not(.module-pop) { width: max-content; max-width: min(46rem, calc(100vw - 2rem)); }
