@@ -243,7 +243,7 @@ Surfaces are flat at rest and get their structure from hairlines and tonal bands
 
 ## Shapes
 
-A three-step radius scale applied by role: **panels** 12px (code panels, summary card, log), **controls** 8px (buttons, inputs, tabs, icon buttons, the brand mark), **inline** 5px (inline code chips). Onboarding step markers are the only circles. Borders are 1px hairlines throughout. Accent edges use inset box-shadows (2px), never thick colored borders.
+A three-step radius scale applied by role: **panels** 12px (code panels, summary card, log), **controls** 8px (buttons, inputs, tabs, icon buttons, the brand mark), **inline** 5px (inline code chips). Onboarding step markers are the only circles, apart from the Animate switch: its track is a full pill (9px on an 18px track) and its thumb a circle, because that is what reads as a switch. Borders are 1px hairlines throughout. Accent edges use inset box-shadows (2px), never thick colored borders.
 
 ## Components
 

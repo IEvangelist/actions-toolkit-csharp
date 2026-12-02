@@ -1,0 +1,13 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-radius",
+        "value": "9px",
+        "createdAt": "2026-12-02T14:35:41.114Z"
+      }
+    ]
+  }
+}
