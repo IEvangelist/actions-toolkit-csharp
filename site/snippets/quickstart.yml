@@ -12,7 +12,7 @@ jobs:
       - name: Run inline C#
         shell: dotnet run --file {0}
         run: |
-          #:sdk ActionsToolkit.Sdk@{{version}}
+          #:sdk ActionsToolkit.Sdk
 
           var context = GitHubApi.Context;
           var (owner, repo) = context.Repo;

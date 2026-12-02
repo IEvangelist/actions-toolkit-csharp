@@ -1,0 +1,19 @@
+name: Release notes
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet run --file .github/scripts/release-notes.cs
+        id: notes
+      - run: echo "$NOTES" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          NOTES: ${{ steps.notes.outputs.notes }}

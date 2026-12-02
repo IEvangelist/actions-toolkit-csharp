@@ -209,7 +209,7 @@ Code highlighting uses a fixed token palette defined in `site/assets/site.css` (
 - **Summary Heading**: only inside the job summary preview, mirroring how GitHub renders a summary heading.
 - **Icon**: Octicon size in nav buttons, list markers, and flow arrows.
 - **Code**: all code, paths, commands, and inputs that take code-like values. Ligatures are off.
-- **Footer**: a closing call to action, then a brand column with 8px icon buttons and three Octicon link columns (Learn, Project, Community), then the legal line plus a mono build-metadata strip (SDK version, commit, build date) stamped by `build.cs` from `SITE_SDK_VERSION`, `GITHUB_SHA` (or `git rev-parse HEAD`) and the UTC build time.
+- **Footer**: a closing call to action, then a brand column with 8px icon buttons and three Octicon link columns (Learn, Project, Community), then the legal line plus a mono build-metadata strip (SDK version, commit, build date) stamped by Douze from the `sdk_version` and `commit` vars (`--var`/`--env`, e.g. `--env commit=GITHUB_SHA`) and the build time.
 
 ### Named Rules
 **The Literal Code Rule.** Code ligatures are disabled everywhere (`font-variant-ligatures: none`). `<<` must read as two characters because visitors copy it.
@@ -255,7 +255,7 @@ A three-step radius scale applied by role: **panels** 12px (code panels, summary
 
 ### Code Panel (signature)
 - Figure with a caption bar (path or title in mono, optional Source link, Copy button) and a highlighted `pre`.
-- Highlighting happens at build time in `site/build.cs`; snippets are pulled from real samples via `{{code lang path "title"}}` and the `#:sdk` line is rewritten to the pinned version.
+- The site is built with [Douze](https://github.com/sebastienros/douze) (`site/douze.yml`). Highlighting happens at build time with TextMate grammars (`site/highlight`: `actions-yaml` embeds C# in `run: |` blocks; both grammars scope SDK module names) and two themes carrying the token palette. Snippets and recipes are real files pulled in with `{% code "recipes/x.cs", title: "...", marks: "a|b", dim: true %}`; the `#:sdk` line is pinned to `vars.sdk_version`. Recipes pair the C# file with the workflow that runs it, its `run:` line marked.
 - Copy swaps its icon to a check and its label to "Copied" in Run Success for 1.6s.
 
 ### Inputs / Fields

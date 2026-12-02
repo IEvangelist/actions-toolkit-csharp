@@ -1,0 +1,42 @@
+{
+  "name": "actions-yaml",
+  "scopeName": "source.actions-yaml",
+  "comment": "GitHub Actions workflow YAML for the site's snippets: keys, comments, strings, ${{ }} expressions, and C# in `run: |` block scalars (the site only shows those in `shell: dotnet run --file {0}` steps).",
+  "patterns": [
+    { "include": "#csharp-run" },
+    { "include": "#comment" },
+    { "include": "#key" },
+    { "include": "#expression" },
+    { "include": "#string" },
+    { "match": "(?<=^|\\s)-(?=\\s)", "name": "punctuation.definition.block.sequence.item.yaml" }
+  ],
+  "injections": {
+    "L:meta.embedded.block.csharp - string - comment": { "patterns": [{ "match": "\\b(?:Core|Exec|IO|Glob|Http|GitHubApi|ToolCache|Cache|Artifact|Attest)\\b(?=\\s*\\.)", "name": "support.class.module.actions" }] }
+  },
+  "repository": {
+    "csharp-run": {
+      "begin": "^(\\s*)(?:(-)\\s+)?(run)(:)\\s*(\\|)\\s*$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.block.sequence.item.yaml" },
+        "3": { "name": "entity.name.tag.yaml" },
+        "4": { "name": "punctuation.separator.key-value.mapping.yaml" },
+        "5": { "name": "keyword.control.flow.block-scalar.literal.yaml" }
+      },
+      "end": "^(?!\\1\\s|\\s*$)",
+      "contentName": "meta.embedded.block.csharp",
+      "patterns": [{ "include": "source.cs" }]
+    },
+    "comment": { "match": "(?:^|\\s)(#.*)$", "captures": { "1": { "name": "comment.line.number-sign.yaml" } } },
+    "key": {
+      "match": "^(\\s*(?:-\\s+)?)([\\w.-]+)(:)(?=\\s|$)",
+      "captures": { "2": { "name": "entity.name.tag.yaml" }, "3": { "name": "punctuation.separator.key-value.mapping.yaml" } }
+    },
+    "expression": { "match": "\\$\\{\\{.*?\\}\\}", "name": "entity.name.function.expression.actions" },
+    "string": {
+      "patterns": [
+        { "match": "\"(?:[^\"\\\\]|\\\\.)*\"", "name": "string.quoted.double.yaml" },
+        { "match": "'(?:[^']|'')*'", "name": "string.quoted.single.yaml" }
+      ]
+    }
+  }
+}

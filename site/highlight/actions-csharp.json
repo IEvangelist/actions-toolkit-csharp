@@ -1,0 +1,9 @@
+{
+  "name": "actions-csharp",
+  "scopeName": "source.actions-csharp",
+  "comment": "C# with the ActionsToolkit.Sdk module names scoped, so the theme can show the SDK surface.",
+  "patterns": [{ "include": "source.cs" }],
+  "injections": {
+    "L:source.actions-csharp - string - comment": { "patterns": [{ "match": "\\b(?:Core|Exec|IO|Glob|Http|GitHubApi|ToolCache|Cache|Artifact|Attest)\\b(?=\\s*\\.)", "name": "support.class.module.actions" }] }
+  }
+}

@@ -1,0 +1,16 @@
+name: PR comment
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet run --file .github/scripts/pr-comment.cs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1,0 +1,20 @@
+name: Build provenance
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet publish src/App -c Release -o publish
+      - run: dotnet run --file .github/scripts/attest.cs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

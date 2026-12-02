@@ -1,0 +1,64 @@
+---
+args: [path]
+---
+{%- comment -%}
+  {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", marks: "SetOutputAsync|GetInput", dim: true %}
+
+  Writes a snippet or recipe (read by the `snippets` collect step) as a fence for the highlight step:
+  - drops `#!` lines and pins `#:sdk ActionsToolkit.Sdk` to vars.sdk_version;
+  - `marks`: texts separated by `|`; the first line holding each one (in order) gets the numbered marker 1, 2...;
+  - `dim`: the C# lines of `run: |` blocks get an `ins` marker, so the block template dims the other (YAML) lines.
+{%- endcomment -%}
+{%- assign key = "/" | append: path -%}
+{%- assign item = snippets.all | where: "inputPath", key | first -%}
+{%- unless item -%}{%- error "snippet not found: " | append: path -%}{%- endunless -%}
+{%- assign ext = path | split: "." | last -%}
+{%- if ext == "cs" -%}{%- assign lang = "actions-csharp" -%}{%- else -%}{%- assign lang = "actions-yaml" -%}{%- endif -%}
+{%- capture nl_capture %}
+{% endcapture -%}
+{%- comment -%} The capture holds the template file's line ending; split on its last character, "\n". {%- endcomment -%}
+{%- assign nl = nl_capture | slice: -1, 1 -%}
+{%- assign all_marks = marks | split: "|" -%}
+{%- assign used_marks = "|" -%}
+{%- assign lines = item.content | split: nl -%}
+{%- assign mark_meta = "" -%}
+{%- assign cs_meta = "" -%}
+{%- assign run_indent = -1 -%}
+{%- assign number = 0 -%}
+{%- capture text -%}
+{%- for raw in lines -%}
+{%- assign line = raw | rstrip -%}
+{%- assign head = line | slice: 0, 2 -%}
+{%- if head == "#!" -%}{%- continue -%}{%- endif -%}
+{%- assign trimmed = line | strip -%}
+{%- if trimmed == "#:sdk ActionsToolkit.Sdk" -%}{%- assign line = line | append: "@" | append: vars.sdk_version -%}{%- endif -%}
+{%- assign number = number | plus: 1 -%}
+{%- assign indent = line | size | minus: trimmed.size -%}
+{%- if run_indent >= 0 and trimmed != "" -%}
+  {%- if indent > run_indent -%}
+    {%- assign cs_meta = cs_meta | append: number | append: "," -%}
+  {%- else -%}
+    {%- assign run_indent = -1 -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if trimmed == "run: |" -%}{%- assign run_indent = indent -%}{%- endif -%}
+{%- assign label = nil -%}
+{%- for mark in all_marks -%}
+  {%- assign probe = "|" | append: mark | append: "|" -%}
+  {%- if line contains mark -%}{%- unless used_marks contains probe -%}
+    {%- assign label = forloop.index -%}
+    {%- assign used_marks = used_marks | append: mark | append: "|" -%}
+    {%- break -%}
+  {%- endunless -%}{%- endif -%}
+{%- endfor -%}
+{%- if label -%}{%- assign mark_meta = mark_meta | append: ' {"' | append: label | append: '":' | append: number | append: '}' -%}{%- endif -%}
+{%- if number > 1 %}{{ nl }}{% endif %}{{ line }}
+{%- endfor -%}
+{%- endcapture -%}
+{%- for mark in all_marks -%}
+  {%- assign probe = "|" | append: mark | append: "|" -%}
+  {%- unless used_marks contains probe -%}{%- error "code mark not found in " | append: path | append: ": " | append: mark -%}{%- endunless -%}
+{%- endfor -%}
+{%- assign meta = 'title="' | append: title | append: '"' | append: mark_meta -%}
+{%- if dim and cs_meta != "" -%}{%- assign meta = meta | append: " ins={" | append: cs_meta | remove_last: "," | append: "}" -%}{%- endif -%}
+<pre data-lang="{{ lang }}" data-meta="{{ meta }}"><code class="language-{{ lang }}">{{ text | raw }}</code></pre>

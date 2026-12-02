@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C# for GitHub Actions | ActionsToolkit.Sdk</title>
+  <meta name="description" content="Write GitHub Actions steps in top-level C#. One #:sdk line brings the whole Actions toolkit, with no project file.">
+  <link rel="icon" href="assets/csharp.svg" type="image/svg+xml">
+  <meta name="color-scheme" content="light dark">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "";</script>
+  <link rel="stylesheet" href="assets/site.css?v={{ vars.commit | slice: 0, 7 }}">
+  <script src="assets/site.js?v={{ vars.commit | slice: 0, 7 }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="ActionsToolkit.Sdk home">
+        <img class="brand-mark" src="assets/csharp.svg" alt="" width="32" height="32">
+        <span>ActionsToolkit<span class="brand-dim">.Sdk</span></span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#run">Run it</a></li>
+          <li><a href="#handoff">Step outputs</a></li>
+          <li><a href="#recipes">Recipes</a></li>
+          <li><a href="#file-based">File-based apps</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme" type="button" aria-label="Toggle color theme">{% icon "moon-16" %}{% icon "sun-16" %}</button>
+        <a class="icon-btn" href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository">{% icon "mark-github-24" %}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>GitHub Actions steps, written in&nbsp;C#.</h1>
+          <p class="lede">The whole Actions toolkit, typed, in a <code>run</code> block. No project, no JavaScript, no bash.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#run">Run it in your repo</a>
+            <a class="btn btn-ghost" href="#recipes">Browse recipes</a>
+          </div>
+        </div>
+        <div class="hero-demo">
+          <div id="quick-start" data-workflow>
+            {% code "snippets/hero.yml", title: ".github/workflows/pr-size.yml", dim: true %}
+          </div>
+          <figure class="run-result" aria-label="Example output of the workflow">
+            <div class="run-result-head">
+              <span class="run-status">{% icon "check-circle-fill-16" %}<span class="spinner" aria-hidden="true"></span></span>
+              <span class="run-step">Review PR size</span>
+              <span class="muted run-note">example run</span>
+              <button class="run-replay icon-btn" type="button" aria-label="Replay the example run">{% icon "sync-16" %}</button>
+            </div>
+            <div class="run-result-body">
+              <pre class="run-log"><code><span class="log-line run-warning">{% icon "alert-16" %}<span>This PR changes 734 lines. Consider splitting it up.</span></span></code></pre>
+              <div class="run-summary">
+                <span class="run-summary-label">{% icon "checklist-16" %}Job summary</span>
+                <p class="summary-title">12 files, 734 lines changed</p>
+                <ul class="run-summary-list"><li><code>src/Billing/Invoice.cs</code> 318 lines</li><li><code>src/Billing/TaxRules.cs</code> 201 lines</li><li><code>tests/InvoiceTests.cs</code> 96 lines</li></ul>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section class="section section-wash" id="run">
+      <div class="wrap run-grid">
+        <div>
+          <h2>See it run in your own repo.</h2>
+          <p class="section-lede">Three steps, nothing to install locally. GitHub shows you the file before anything is committed.</p>
+          <ol class="steps" id="try" data-state="start">
+            <li class="step" data-step="create">
+              <h3>Create the workflow</h3>
+              <form class="repo-form" novalidate>
+                <div class="field">
+                  <label for="repo">Repository</label>
+                  <input id="repo" name="repo" type="text" placeholder="owner/name" autocomplete="off" spellcheck="false" aria-describedby="repo-help repo-error" required>
+                </div>
+                <div class="field field-branch">
+                  <label for="branch">Branch</label>
+                  <input id="branch" name="branch" type="text" value="main" autocomplete="off" spellcheck="false">
+                </div>
+                <button class="btn btn-primary" type="submit">{% icon "mark-github-24" %}<span>Open in GitHub</span></button>
+                <p class="field-help" id="repo-help">Opens GitHub's editor with <code>.github/workflows/hello.yml</code> filled in. You need write access to the repository.</p>
+                <p class="field-error" id="repo-error" role="alert" hidden>Enter a repository as owner/name, for example <code>contoso/build-tools</code>.</p>
+              </form>
+            </li>
+            <li class="step" data-step="commit">
+              <h3>Commit it</h3>
+              <p>Choose <strong>Commit changes</strong> in GitHub's editor. The <code>push</code> trigger starts the first run.</p>
+            </li>
+            <li class="step" data-step="open">
+              <h3>Open the run</h3>
+              <p>Open the latest <strong>Hello from C#</strong> run. Its job summary shows your heading, and the step log greets you by name</p>
+              <a class="btn btn-ghost" id="actions-link" href="#run" target="_blank" rel="noopener" aria-disabled="true" aria-describedby="actions-help">{% icon "workflow-16" %}<span>Open workflow runs</span></a>
+              <p class="field-help" id="actions-help">Available after you enter a repository in step 1.</p>
+            </li>
+          </ol>
+          <div class="primers">
+            <details>
+              <summary>New to GitHub Actions?</summary>
+              <p>A workflow is a YAML file in <code>.github/workflows</code>. Each <code>run</code> step executes on a fresh runner, and anything it writes to the job summary shows on the run page. Pushing the file is all it takes to start it.</p>
+            </details>
+            <details>
+              <summary>New to C# scripts?</summary>
+              <p><code>shell: dotnet run --file {0}</code> tells the runner to save the <code>run</code> block to a temporary file and run it with .NET as a file-based app. There is no <code>.csproj</code>, and <code>#:</code> lines at the top work like project settings.</p>
+            </details>
+          </div>
+          <h3 class="needs-title">What the workflow needs</h3>
+          <dl class="needs">
+            <div>
+              <dt>{% icon "download-16" %}.NET 11 SDK</dt>
+              <dd><code>actions/setup-dotnet</code> installs it. File-based apps and <code>#:sdk</code> need .NET 11 or later.</dd>
+            </div>
+            <div>
+              <dt>{% icon "pin-16" %}A pinned toolkit version</dt>
+              <dd><code>#:sdk ActionsToolkit.Sdk@{{ vars.sdk_version }}</code> restores the toolkit from NuGet and makes <code>Core</code>, <code>Exec</code>, <code>Glob</code> and the other modules available by name. Always pin an exact version.</dd>
+            </div>
+            <div>
+              <dt>{% icon "shield-check-16" %}Least privilege</dt>
+              <dd><code>contents: read</code> is enough here. Grant more only when a step calls an API that needs it.</dd>
+            </div>
+          </dl>
+        </div>
+        <figure class="summary-preview">
+          <figcaption>The file GitHub opens for you</figcaption>
+          <div id="starter-workflow">
+            {% code "snippets/quickstart.yml", title: ".github/workflows/hello.yml" %}
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="handoff">
+      <div class="wrap">
+        <h2>Pass values between C# steps.</h2>
+        <p class="section-lede">Each step runs in its own process, so nothing in memory carries over. Values move through step outputs.</p>
+        <div class="handoff">
+          {% code "snippets/handoff.yml", title: ".github/workflows/handoff.yml", marks: "SetOutputAsync|INPUT_MESSAGE|GetInput" %}
+          <ol class="handoff-notes">
+            <li data-mark="1" tabindex="0">
+              <strong>Step one sets an output.</strong>
+              <span><code>Core.SetOutputAsync</code> writes it to the runner, so it outlives the process.</span>
+            </li>
+            <li data-mark="2" tabindex="0">
+              <strong>YAML passes it forward.</strong>
+              <span>The producer's output becomes the next step's <code>INPUT_MESSAGE</code>.</span>
+            </li>
+            <li data-mark="3" tabindex="0">
+              <strong>Step two reads it.</strong>
+              <span><code>Core.GetInput("message")</code> picks it up like any action input.</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="recipes">
+      <div class="wrap">
+        <h2>Real jobs, in a page of C#.</h2>
+        <p class="section-lede">Each recipe is one C# file in <code>.github/scripts</code>, next to the workflow that runs it with <code>dotnet run --file</code>.</p>
+        <div class="explorer" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Recipes">
+            <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="true">Test report</button>
+            <button role="tab" id="tab-pr" aria-controls="panel-pr" aria-selected="false">PR comment</button>
+            <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Release notes</button>
+            <button role="tab" id="tab-size" aria-controls="panel-size" aria-selected="false">Size budget</button>
+            <button role="tab" id="tab-attest" aria-controls="panel-attest" aria-selected="false">Build provenance</button>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-tests" aria-labelledby="tab-tests">
+            <div class="recipe">
+              {% code "recipes/test-report.cs", title: ".github/scripts/test-report.cs" %}
+              <div class="recipe-side">
+                <p class="recipe-lede">Turn test failures into annotations on the run page and a pass/fail summary.</p>
+                <p class="chips"><code>Exec</code><code>Core</code></p>
+                {% code "recipes/test-report.yml", title: ".github/workflows/test-report.yml", marks: "test-report.cs" %}
+                <p class="recipe-needs">{% icon "shield-check-16" %}<span>Needs <code>contents: read</code>.</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-pr" aria-labelledby="tab-pr" hidden>
+            <div class="recipe">
+              {% code "recipes/pr-comment.cs", title: ".github/scripts/pr-comment.cs" %}
+              <div class="recipe-side">
+                <p class="recipe-lede">Comment on a pull request with every file it changes.</p>
+                <p class="chips"><code>Exec</code><code>GitHubApi</code></p>
+                {% code "recipes/pr-comment.yml", title: ".github/workflows/pr-comment.yml", marks: "pr-comment.cs" %}
+                <p class="recipe-needs">{% icon "shield-check-16" %}<span>Needs <code>pull-requests: write</code> and <code>GITHUB_TOKEN</code> mapped into <code>env</code>.</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
+            <div class="recipe">
+              {% code "recipes/release-notes.cs", title: ".github/scripts/release-notes.cs" %}
+              <div class="recipe-side">
+                <p class="recipe-lede">Group conventional commits since the last tag into release notes.</p>
+                <p class="chips"><code>Exec</code><code>Core</code></p>
+                {% code "recipes/release-notes.yml", title: ".github/workflows/release-notes.yml", marks: "release-notes.cs" %}
+                <p class="recipe-needs">{% icon "shield-check-16" %}<span>Needs <code>contents: read</code> and a checkout with <code>fetch-depth: 0</code> for tags and history.</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-size" aria-labelledby="tab-size" hidden>
+            <div class="recipe">
+              {% code "recipes/size-budget.cs", title: ".github/scripts/size-budget.cs" %}
+              <div class="recipe-side">
+                <p class="recipe-lede">Fail the build when the published app outgrows its budget.</p>
+                <p class="chips"><code>Exec</code><code>Core</code></p>
+                {% code "recipes/size-budget.yml", title: ".github/workflows/size-budget.yml", marks: "size-budget.cs" %}
+                <p class="recipe-needs">{% icon "shield-check-16" %}<span>Needs <code>contents: read</code>. The budget comes from the <code>budget-mb</code> input.</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-attest" aria-labelledby="tab-attest" hidden>
+            <div class="recipe">
+              {% code "recipes/attest.cs", title: ".github/scripts/attest.cs" %}
+              <div class="recipe-side">
+                <p class="recipe-lede">Sign build provenance for a binary with the job's OIDC identity.</p>
+                <p class="chips"><code>Attest</code><code>Core</code></p>
+                {% code "recipes/attest.yml", title: ".github/workflows/attest.yml", marks: "attest.cs" %}
+                <p class="recipe-needs">{% icon "shield-check-16" %}<span>Needs <code>id-token: write</code>, <code>attestations: write</code> and <code>GITHUB_TOKEN</code> mapped into <code>env</code>.</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a class="text-link" href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">Every toolkit module, with tested samples{% icon "link-external-16" %}</a>
+      </div>
+    </section>
+    <section class="section section-alt" id="file-based">
+      <div class="wrap">
+        <h2>Outgrow the inline step. Keep the code.</h2>
+        <p class="section-lede">When a step grows, move its <code>run</code> block into a <code>.cs</code> file unchanged. Same directives and modules, plus editor support and <code>#:include</code> for shared helpers.</p>
+        <div class="compare">
+          {% code "snippets/hello.cs", title: ".github/scripts/hello.cs" %}
+          <div class="compare-arrow" aria-hidden="true">{% icon "arrow-right-16" %}</div>
+          {% code "snippets/file-based.yml", title: "Workflow step" %}
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-cta">
+        <h2>Your next step can be C#.</h2>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#run">{% icon "rocket-16" %}<span>Run it in your repo</span></a>
+          <a class="btn btn-ghost" href="https://github.com/IEvangelist/actions-toolkit-csharp">{% icon "mark-github-16" %}<span>Star on GitHub</span></a>
+        </div>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="ActionsToolkit.Sdk home">
+            <img class="brand-mark" src="assets/csharp.svg" alt="" width="32" height="32">
+            <span>ActionsToolkit<span class="brand-dim">.Sdk</span></span>
+          </a>
+          <p>Inputs, outputs, summaries, the GitHub API, cache, artifacts and attestations, in top-level C#.</p>
+          <ul class="footer-social" aria-label="Elsewhere">
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp" aria-label="GitHub repository" title="GitHub">{% icon "mark-github-16" %}</a></li>
+            <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk" aria-label="NuGet package" title="NuGet">{% icon "package-16" %}</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues" aria-label="Issues" title="Issues">{% icon "issue-opened-16" %}</a></li>
+          </ul>
+        </div>
+        <nav aria-label="Learn">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="#run">{% icon "rocket-16" %}Run it in your repo</a></li>
+            <li><a href="#handoff">{% icon "arrow-right-16" %}Step outputs</a></li>
+            <li><a href="#recipes">{% icon "code-square-16" %}Recipes</a></li>
+            <li><a href="#file-based">{% icon "file-code-16" %}File-based apps</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Project">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp">{% icon "mark-github-16" %}Source</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">{% icon "book-16" %}Samples</a></li>
+            <li><a href="https://www.nuget.org/packages/ActionsToolkit.Sdk">{% icon "package-16" %}NuGet</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/releases">{% icon "tag-16" %}Releases</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Community">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues">{% icon "issue-opened-16" %}Issues</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/issues/new">{% icon "comment-discussion-16" %}Request a recipe</a></li>
+            <li><a href="https://github.com/IEvangelist/actions-toolkit-csharp/blob/main/LICENSE">{% icon "law-16" %}MIT License</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-legal">
+        <p>A community project by David Pine. Not an official GitHub or Microsoft product.</p>
+        <dl class="build-meta" aria-label="Build">
+          <div><dt>{% icon "tag-16" %}<span class="visually-hidden">SDK version</span></dt><dd>v{{ vars.sdk_version }}</dd></div>
+          <div><dt>{% icon "git-commit-16" %}<span class="visually-hidden">Commit</span></dt><dd>{% if vars.commit == "local" %}local{% else %}<a href="https://github.com/IEvangelist/actions-toolkit-csharp/commit/{{ vars.commit }}">{{ vars.commit | slice: 0, 7 }}</a>{% endif %}</dd></div>
+          <div><dt>{% icon "clock-16" %}<span class="visually-hidden">Built</span></dt><dd><time datetime="{{ "now" | date: "%Y-%m-%dT%H:%M:%SZ" }}">{{ "now" | date: "%b %-d, %Y" }}</time></dd></div>
+          <div><a class="to-top" href="#top">{% icon "arrow-up-16" %}<span>Top</span></a></div>
+        </dl>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

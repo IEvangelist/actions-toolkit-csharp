@@ -1,0 +1,6 @@
+---
+args: [name]
+---
+{%- comment -%} {% icon "rocket-16" %}: inlines a vendored Octicon from _includes/icons. {%- endcomment -%}
+{%- assign file = "icons/" | append: name | append: ".svg" -%}
+{%- include file -%}

@@ -1,0 +1,16 @@
+{%- comment -%}
+  The highlight step's block template: the site's `figure.code` markup. A labeled line (from the `code` shortcode's
+  `marks`) gets `data-mark`; when a block has `ins` lines (the C# of `run: |` blocks, with `dim`), the other lines are
+  wrapped in `.yl` so the hero can dim the YAML around the C#.
+{%- endcomment -%}
+{%- assign has_marks = false -%}
+{%- assign has_cs = false -%}
+{%- for line in code.lines -%}
+  {%- if line.label -%}{%- assign has_marks = true -%}{%- endif -%}
+  {%- if line.marker == "ins" -%}{%- assign has_cs = true -%}{%- endif -%}
+{%- endfor -%}
+<figure class="code{% if has_marks %} has-marks{% endif %}" data-lang="{{ code.language }}"><figcaption><span class="code-title">{{ code.title }}</span><button class="copy" type="button" aria-label="Copy {{ code.title }}">{% include "icons/copy-16.svg" %}{% include "icons/check-16.svg" %}<span>Copy</span></button></figcaption><pre><code>
+{%- for line in code.lines -%}
+<span class="ln"{% if line.label %} data-mark="{{ line.label }}"{% endif %}>{% if has_cs and line.marker != "ins" %}<span class="yl">{{ line.html }}</span>{% else %}{{ line.html }}{% endif %}</span>
+{%- endfor -%}
+</code></pre></figure>

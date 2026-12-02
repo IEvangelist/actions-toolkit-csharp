@@ -1,0 +1,61 @@
+# The ActionsToolkit.Sdk site, built by Douze (https://github.com/sebastienros/douze).
+#
+#   douze serve -s site --port 5179     http://localhost:5179/ with live reload
+#   douze -s site                       writes artifacts/site
+#
+# Snippets and recipes are real files: the collect step reads them, the `code` shortcode turns one into a fence, and the
+# highlight step renders it with the `code/block.liquid` template.
+
+site:
+  output: ../artifacts/site
+
+vars:
+  sdk_version: "1.0.0"
+  commit: local
+
+steps:
+  # Douze reads .cs files as binary, so the collect step would give them no `content`. A worker's utf8 answer is text:
+  # this one hands each file back unchanged.
+  csharp-as-text:
+    inputs: ["snippets/**/*.cs", "recipes/**/*.cs"]
+    mode: worker
+    # Douze's cache restores this step's output without its text flag, so it runs on every build.
+    incremental: false
+    shell: false
+    sources: ["scripts/csharp-as-text.ps1"]
+    run: pwsh -NoProfile -NonInteractive -File scripts/csharp-as-text.ps1
+  snippets:
+    inputs: ["snippets/**/*.yml", "recipes/**/*.yml"]
+    needs: csharp-as-text
+    incremental: false
+    match: "**"
+    uses: collect
+    with:
+      name: snippets
+      content: true
+  pages:
+    inputs: "_content/**"
+    uses: frontmatter
+  permalink:
+    needs: pages
+    uses: permalink
+    with:
+      root: _content
+  render:
+    needs: [permalink, snippets]
+    uses: liquid
+  highlight:
+    needs: render
+    uses: highlight
+    with:
+      themes: [highlight/runner-light.json, highlight/runner-dark.json]
+      min-contrast: 0
+      title-from-comment: false
+      grammars:
+        actions-yaml: highlight/actions-yaml.json
+        actions-csharp: highlight/actions-csharp.json
+      templates:
+        block: code/block.liquid
+  write:
+    needs: highlight
+    uses: write
