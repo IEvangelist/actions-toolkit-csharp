@@ -344,15 +344,22 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .field-error { color: var(--danger); }
 .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 
-.primers { display: grid; gap: 0.25rem; margin: 2.5rem 0 0; border-top: 1px solid var(--border); padding-top: 1.25rem; }
-.primers summary {
-  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.5rem;
-  padding: 0.4rem 0; font-weight: 600; color: var(--text);
+/* Primers: two small info buttons, each opening a popover beside it instead of taking up the column. */
+.primers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.primer {
+  display: inline-flex; align-items: center; gap: 0.45rem; height: 32px; padding: 0 0.8rem 0 0.65rem;
+  border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text);
+  font: 500 0.925rem/1 var(--font-sans); cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
-.primers summary::-webkit-details-marker { display: none; }
-.primers summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.25rem; color: var(--accent); font-weight: 700; }
-.primers details[open] summary::before { content: "\2212"; }
-.primers details p { margin: 0.25rem 0 0.75rem 1.75rem; color: var(--muted); max-width: 60ch; }
+.primer .icon { color: var(--accent); }
+.primer:hover, .primer[aria-expanded="true"], .primer.is-open { border-color: var(--accent); background: var(--accent-soft); }
+.primer-pop {
+  position: fixed; inset: auto; margin: 0; max-width: min(24rem, calc(100vw - 2rem)); padding: 0.9rem 1rem;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--muted);
+  box-shadow: var(--lift-hi); font-size: 0.925rem; line-height: 1.55;
+}
+.primer-pop p { margin: 0; }
+.primer-pop:popover-open { animation: panel-in 0.25s var(--ease); }
 .needs-title { margin: 2.25rem 0 0; font-size: 1.1rem; font-weight: 650; }
 .run-grid .needs { margin-top: 1rem; gap: 1.1rem; }
 .run-grid .needs dt { font-size: 1rem; }
@@ -403,7 +410,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 
 /* Tactile layer: interactive elements lift on hover and press down on :active (The Press Rule). */
 :root { --ease: cubic-bezier(0.16, 1, 0.3, 1); --lift: 0 1px 1px var(--shade), 0 8px 18px -8px var(--shade); --lift-hi: 0 2px 2px var(--shade), 0 14px 28px -10px var(--shade); }
-.btn, .copy, .icon-btn, .primers summary, .text-link, .code-source {
+.btn, .copy, .icon-btn, .text-link, .code-source {
   transition: transform 0.18s var(--ease), box-shadow 0.25s var(--ease), background 0.2s, border-color 0.2s, color 0.2s;
 }
 .btn-primary { box-shadow: var(--lift); }
@@ -424,10 +431,6 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .nav-links a:hover::after { transform: scaleX(1); }
 .text-link .icon, .code-source .icon { transition: transform 0.25s var(--ease); }
 .text-link:hover .icon, .code-source:hover .icon { transform: translate(2px, -2px); }
-.primers summary:hover { color: var(--accent); }
-.primers summary::before { transition: transform 0.3s var(--ease); }
-.primers details[open] summary::before { transform: rotate(180deg); }
-.primers details[open] p { animation: panel-in 0.35s var(--ease); }
 .step::before { transition: background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.35s var(--ease); }
 .step.is-current::before { box-shadow: var(--lift); }
 .step.is-done::before { animation: pop 0.4s var(--ease); }

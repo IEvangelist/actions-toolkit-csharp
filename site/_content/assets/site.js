@@ -452,3 +452,28 @@ for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
   note.addEventListener("focusin", toggle(true));
   note.addEventListener("focusout", toggle(false));
 }
+// Primer popovers open just below their button (flipping above when there is no room) and track it while open.
+for (const button of document.querySelectorAll("[popovertarget].primer")) {
+  const pop = document.getElementById(button.getAttribute("popovertarget"));
+  const place = () => {
+    const anchor = button.getBoundingClientRect();
+    const width = pop.offsetWidth;
+    const height = pop.offsetHeight;
+    const left = Math.min(Math.max(16, anchor.left), innerWidth - width - 16);
+    const below = anchor.bottom + 8;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${below + height > innerHeight - 8 ? anchor.top - height - 8 : below}px`;
+  };
+  pop.addEventListener("toggle", event => {
+    const open = event.newState === "open";
+    button.classList.toggle("is-open", open);
+    if (open) {
+      place();
+      addEventListener("scroll", place, { passive: true });
+      addEventListener("resize", place);
+    } else {
+      removeEventListener("scroll", place);
+      removeEventListener("resize", place);
+    }
+  });
+}

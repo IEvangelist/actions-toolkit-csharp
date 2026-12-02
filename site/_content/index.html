@@ -167,14 +167,14 @@
             </li>
           </ol>
           <div class="primers">
-            <details>
-              <summary>New to GitHub Actions?</summary>
+            <button class="primer" type="button" popovertarget="primer-actions">{% icon "info-16" %}New to GitHub Actions?</button>
+            <button class="primer" type="button" popovertarget="primer-csharp">{% icon "info-16" %}New to C#?</button>
+            <div class="primer-pop" id="primer-actions" popover>
               <p>A workflow is a YAML file in <code>.github/workflows</code>. Each <code>run</code> step executes on a fresh runner, and anything it writes to the job summary shows on the run page. Pushing the file is all it takes to start it.</p>
-            </details>
-            <details>
-              <summary>New to C# scripts?</summary>
-              <p><code>shell: dotnet run --file {0}</code> tells the runner to save the <code>run</code> block to a temporary file and run it with .NET as a file-based app. There is no <code>.csproj</code>, and <code>#:</code> lines at the top work like project settings.</p>
-            </details>
+            </div>
+            <div class="primer-pop" id="primer-csharp" popover>
+              <p><code>shell: dotnet run --file {0}</code> runs the <code>run</code> block as a .NET file-based app: a full C# application in a single file, with no <code>.csproj</code>. <code>#:</code> lines at the top work like project settings, such as <code>#:sdk</code> for the toolkit.</p>
+            </div>
           </div>
 
         </div>
