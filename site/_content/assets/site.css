@@ -176,7 +176,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; font-variant-ligatures: 
 .tab-fail { color: var(--danger); }
 .tab-progress { position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .is-autoplay .hero-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent-soft); }
-.is-autoplay.is-ready .hero-tabs [aria-selected="true"] .tab-progress { animation: slide-progress var(--slide-time, 9s) linear forwards; }
+.is-autoplay.is-ready .hero-tabs [aria-selected="true"] .tab-progress { animation: slide-progress var(--slide-time, 13.5s) linear forwards; }
 .is-autoplay.is-paused .tab-progress { animation-play-state: paused; }
 @keyframes slide-progress { to { transform: scaleX(1); } }
 .hero-slide:not([hidden]) { animation: panel-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }

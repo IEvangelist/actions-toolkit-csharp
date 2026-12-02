@@ -163,6 +163,8 @@ if (tryRoot) {
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
+// One knob for the hero's pace: every wait and animation in its story is scaled by it (the timer is --slide-time).
+const tempo = 1.5;
 
 // The hero's pause button holds every part of its story: waits stop counting, typing stops between characters,
 // and running animations freeze where they are. The choice is remembered.
@@ -189,10 +191,14 @@ const hold = {
 const wait = async ms => {
   for (let left = ms; left > 0; left -= 50) {
     await hold.gate();
-    await new Promise(resolve => setTimeout(resolve, Math.min(50, left)));
+    await new Promise(resolve => setTimeout(resolve, Math.min(50, left) * tempo));
   }
 };
-const animate = (element, keyframes, options) => hold.track(element.animate(keyframes, options));
+const animate = (element, keyframes, options) => hold.track(element.animate(keyframes, {
+  ...options,
+  duration: (options.duration ?? 0) * tempo,
+  delay: (options.delay ?? 0) * tempo,
+}));
 
 // Each hero example run plays like a real one: spinner, streamed output, status, then the summary.
 // Markup ships in its finished state, so content stays visible if this never runs.
