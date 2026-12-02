@@ -810,5 +810,5 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 650; }
 .module-strip-label { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
 .module-strip-sdk { padding: 0.2rem 0.5rem; border-radius: 5px; color: var(--text); font-size: 0.85rem; font-variant-ligatures: none; }
 .sdk-directive { color: var(--tok-d); }
-.footer-legal p a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); text-underline-offset: 3px; }
-.footer-legal p a:hover { text-decoration-color: var(--accent); }
+.footer .footer-legal p a:not(.btn) { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); text-underline-offset: 3px; }
+.footer .footer-legal p a:not(.btn):hover { text-decoration-color: var(--accent); }
