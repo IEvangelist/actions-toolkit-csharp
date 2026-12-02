@@ -903,8 +903,7 @@ for (const note of document.querySelectorAll(".handoff-notes [data-mark]")) {
   note.addEventListener("focusin", toggle(true));
   note.addEventListener("focusout", toggle(false));
 }
-// Popovers anchor to their button and track it while open: primers open below (flipping above when there is no room),
-// module chips open above (flipping below when the header is in the way).
+// Popovers anchor to their button and track it while open: above it, flipping below when the header is in the way.
 for (const button of document.querySelectorAll("[popovertarget].primer, [popovertarget].module-chip")) {
   const pop = document.getElementById(button.getAttribute("popovertarget"));
   const place = () => {
@@ -915,15 +914,13 @@ for (const button of document.querySelectorAll("[popovertarget].primer, [popover
     const below = anchor.bottom + 8;
     pop.style.left = `${left}px`;
     const above = anchor.top - height - 8;
-    // Module chips prefer above (the popover stays clear of the content that follows); primers prefer below.
-    const top = button.classList.contains("module-chip")
-      ? (above < 72 ? below : above)
-      : (below + height > innerHeight - 8 ? above : below);
-    pop.style.top = `${top}px`;
+    // Above the button, unless the sticky header would cover it.
+    pop.style.top = `${above < 72 ? below : above}px`;
   };
   pop.addEventListener("toggle", event => {
     const open = event.newState === "open";
     button.classList.toggle("is-open", open);
+    button.setAttribute("aria-expanded", String(open));
     if (open) {
       place();
       addEventListener("scroll", place, { passive: true });
@@ -934,9 +931,10 @@ for (const button of document.querySelectorAll("[popovertarget].primer, [popover
     }
   });
 }
-// Module chips also open on hover with a mouse, and close when the pointer leaves both chip and popover. A click or
-// tap pins it open (until a click outside, Escape, or another click on the chip), which is all touch gets.
-for (const chip of document.querySelectorAll(".module-chip")) {
+// Primers and module chips also open on hover with a mouse, and close when the pointer leaves both button and popover
+// (so it can move into the popover to follow a link). A click, tap, Enter or Space pins it open until Escape, a click
+// outside, or another activation of the button; that is all touch and keyboard need.
+for (const chip of document.querySelectorAll(".primer, .module-chip")) {
   const pop = document.getElementById(chip.getAttribute("popovertarget"));
   let pinned = false;
   let timer = 0;

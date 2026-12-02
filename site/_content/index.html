@@ -53,88 +53,88 @@
           <div class="module-strip">
             <span class="module-strip-label"><code class="module-strip-sdk"><span class="sdk-directive">#:sdk</span> ActionsToolkit.Sdk</code> brings in</span>
             <ul aria-label="Modules the SDK brings in">
-              <li><button class="module-chip" type="button" popovertarget="mod-core">Core</button></li><li><button class="module-chip" type="button" popovertarget="mod-exec">Exec</button></li><li><button class="module-chip" type="button" popovertarget="mod-io">IO</button></li><li><button class="module-chip" type="button" popovertarget="mod-glob">Glob</button></li><li><button class="module-chip" type="button" popovertarget="mod-http">Http</button></li><li><button class="module-chip" type="button" popovertarget="mod-githubapi">GitHubApi</button></li><li><button class="module-chip" type="button" popovertarget="mod-cache">Cache</button></li><li><button class="module-chip" type="button" popovertarget="mod-artifact">Artifact</button></li><li><button class="module-chip" type="button" popovertarget="mod-toolcache">ToolCache</button></li><li><button class="module-chip" type="button" popovertarget="mod-attest">Attest</button></li>
+              <li><button class="module-chip" type="button" popovertarget="mod-core" aria-expanded="false">Core</button></li><li><button class="module-chip" type="button" popovertarget="mod-exec" aria-expanded="false">Exec</button></li><li><button class="module-chip" type="button" popovertarget="mod-io" aria-expanded="false">IO</button></li><li><button class="module-chip" type="button" popovertarget="mod-glob" aria-expanded="false">Glob</button></li><li><button class="module-chip" type="button" popovertarget="mod-http" aria-expanded="false">Http</button></li><li><button class="module-chip" type="button" popovertarget="mod-githubapi" aria-expanded="false">GitHubApi</button></li><li><button class="module-chip" type="button" popovertarget="mod-cache" aria-expanded="false">Cache</button></li><li><button class="module-chip" type="button" popovertarget="mod-artifact" aria-expanded="false">Artifact</button></li><li><button class="module-chip" type="button" popovertarget="mod-toolcache" aria-expanded="false">ToolCache</button></li><li><button class="module-chip" type="button" popovertarget="mod-attest" aria-expanded="false">Attest</button></li>
             </ul>
-            <div class="primer-pop module-pop" id="mod-core" popover>
-              <p class="module-pop-head"><code>Core</code><span>ActionsToolkit.Core</span></p>
+            <div class="primer-pop module-pop" id="mod-core" popover role="dialog" aria-labelledby="mod-core-title">
+              <p class="module-pop-head" id="mod-core-title"><code>Core</code><span>ActionsToolkit.Core</span></p>
               <p>Inputs, outputs, log groups, annotations, and the job summary.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var name = Core.GetInput("name", required: true);
 Core.Info($"Hello, {name}!");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Core#readme" target="_blank" rel="noopener">ActionsToolkit.Core{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Core#readme" target="_blank" rel="noopener">ActionsToolkit.Core{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-exec" popover>
-              <p class="module-pop-head"><code>Exec</code><span>ActionsToolkit.Exec</span></p>
+            <div class="primer-pop module-pop" id="mod-exec" popover role="dialog" aria-labelledby="mod-exec-title">
+              <p class="module-pop-head" id="mod-exec-title"><code>Exec</code><span>ActionsToolkit.Exec</span></p>
               <p>Run any command, stream it into the log, or capture its output.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var exitCode = await Exec.RunAsync(
     "dotnet",
     ["test", "--configuration", "Release"]);</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Exec#readme" target="_blank" rel="noopener">ActionsToolkit.Exec{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Exec#readme" target="_blank" rel="noopener">ActionsToolkit.Exec{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-io" popover>
-              <p class="module-pop-head"><code>IO</code><span>ActionsToolkit.IO</span></p>
+            <div class="primer-pop module-pop" id="mod-io" popover role="dialog" aria-labelledby="mod-io-title">
+              <p class="module-pop-head" id="mod-io-title"><code>IO</code><span>ActionsToolkit.IO</span></p>
               <p>Copy, move, and remove files, and find tools on the PATH.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">IO.MakeDirectory("publish");
 IO.Copy("README.md", "publish/README.md");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.IO#readme" target="_blank" rel="noopener">ActionsToolkit.IO{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.IO#readme" target="_blank" rel="noopener">ActionsToolkit.IO{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-glob" popover>
-              <p class="module-pop-head"><code>Glob</code><span>ActionsToolkit.Glob</span></p>
+            <div class="primer-pop module-pop" id="mod-glob" popover role="dialog" aria-labelledby="mod-glob-title">
+              <p class="module-pop-head" id="mod-glob-title"><code>Glob</code><span>ActionsToolkit.Glob</span></p>
               <p>Match files with glob patterns, including <code>**</code> and exclusions.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var reports = Glob.Create("**/*.trx")
     .GlobFiles()
     .ToList();</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Glob#readme" target="_blank" rel="noopener">ActionsToolkit.Glob{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Glob#readme" target="_blank" rel="noopener">ActionsToolkit.Glob{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-http" popover>
-              <p class="module-pop-head"><code>Http</code><span>ActionsToolkit.HttpClient</span></p>
+            <div class="primer-pop module-pop" id="mod-http" popover role="dialog" aria-labelledby="mod-http-title">
+              <p class="module-pop-head" id="mod-http-title"><code>Http</code><span>ActionsToolkit.HttpClient</span></p>
               <p>An HTTP client with basic, bearer, and token auth ready to go.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var http = Http.CreateBearerTokenClient();
 using var response = await http.HeadAsync(
     "https://api.github.com/rate_limit");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.HttpClient#readme" target="_blank" rel="noopener">ActionsToolkit.HttpClient{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.HttpClient#readme" target="_blank" rel="noopener">ActionsToolkit.HttpClient{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-githubapi" popover>
-              <p class="module-pop-head"><code>GitHubApi</code><span>ActionsToolkit.Octokit</span></p>
+            <div class="primer-pop module-pop" id="mod-githubapi" popover role="dialog" aria-labelledby="mod-githubapi-title">
+              <p class="module-pop-head" id="mod-githubapi-title"><code>GitHubApi</code><span>ActionsToolkit.Octokit</span></p>
               <p>The run's context, plus a typed client for the GitHub REST API.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">var (owner, repo) = GitHubApi.Context.Repo;
 var issues = await GitHubApi.CreateClient()
     .Repos[owner][repo].Issues
     .GetAsync();</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Octokit#readme" target="_blank" rel="noopener">ActionsToolkit.Octokit{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Octokit#readme" target="_blank" rel="noopener">ActionsToolkit.Octokit{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-cache" popover>
-              <p class="module-pop-head"><code>Cache</code><span>ActionsToolkit.Cache</span></p>
+            <div class="primer-pop module-pop" id="mod-cache" popover role="dialog" aria-labelledby="mod-cache-title">
+              <p class="module-pop-head" id="mod-cache-title"><code>Cache</code><span>ActionsToolkit.Cache</span></p>
               <p>Save and restore dependencies between runs, like <code>actions/cache</code>.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var cache = Cache.CreateClient();
 var hit = await cache.RestoreCacheAsync(
     ["~/.nuget/packages"],
     primaryKey: "nuget-linux");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Cache#readme" target="_blank" rel="noopener">ActionsToolkit.Cache{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Cache#readme" target="_blank" rel="noopener">ActionsToolkit.Cache{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-artifact" popover>
-              <p class="module-pop-head"><code>Artifact</code><span>ActionsToolkit.Artifact</span></p>
+            <div class="primer-pop module-pop" id="mod-artifact" popover role="dialog" aria-labelledby="mod-artifact-title">
+              <p class="module-pop-head" id="mod-artifact-title"><code>Artifact</code><span>ActionsToolkit.Artifact</span></p>
               <p>Upload files that outlive the job, and download them later.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var artifacts = Artifact.CreateClient();
 await artifacts.UploadArtifactAsync(
     "test-results",
     Glob.Create("results/*.trx").GlobFiles(),
     rootDirectory: "results");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Artifact#readme" target="_blank" rel="noopener">ActionsToolkit.Artifact{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Artifact#readme" target="_blank" rel="noopener">ActionsToolkit.Artifact{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-toolcache" popover>
-              <p class="module-pop-head"><code>ToolCache</code><span>ActionsToolkit.ToolCache</span></p>
+            <div class="primer-pop module-pop" id="mod-toolcache" popover role="dialog" aria-labelledby="mod-toolcache-title">
+              <p class="module-pop-head" id="mod-toolcache-title"><code>ToolCache</code><span>ActionsToolkit.ToolCache</span></p>
               <p>Download, extract, and cache tools on the runner.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var tools = ToolCache.CreateClient();
 var node = tools.Find("node", "22.x");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.ToolCache#readme" target="_blank" rel="noopener">ActionsToolkit.ToolCache{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.ToolCache#readme" target="_blank" rel="noopener">ActionsToolkit.ToolCache{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop module-pop" id="mod-attest" popover>
-              <p class="module-pop-head"><code>Attest</code><span>ActionsToolkit.Attest</span></p>
+            <div class="primer-pop module-pop" id="mod-attest" popover role="dialog" aria-labelledby="mod-attest-title">
+              <p class="module-pop-head" id="mod-attest-title"><code>Attest</code><span>ActionsToolkit.Attest</span></p>
               <p>Sign build provenance for what the workflow produced.</p>
               <pre data-lang="actions-csharp" data-meta="bare wrap hangingIndent=4"><code class="language-actions-csharp">using var attest = Attest.CreateClient();
 var attestation = await attest.AttestProvenanceAsync(
     "publish/app");</code></pre>
-              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Attest#readme" target="_blank" rel="noopener">ActionsToolkit.Attest{% icon "link-external-16" %}</a></p>
+              <p class="primer-more"><a href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/src/ActionsToolkit.Attest#readme" target="_blank" rel="noopener">ActionsToolkit.Attest{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
           </div>
         </div>
@@ -260,15 +260,25 @@ var attestation = await attest.AttestProvenanceAsync(
           <h2 class="anchored"><a class="anchor" href="#run" title="Copy a link to this section">See it run in your own repo.<span class="anchor-icon" aria-hidden="true">{% icon "link-16" %}</span></a></h2>
           <p class="section-lede">Three steps, nothing to install locally. GitHub shows you the file before anything is committed.</p>
           <div class="primers">
-            <button class="primer" type="button" popovertarget="primer-actions">{% icon "info-16" %}New to GitHub Actions?</button>
-            <button class="primer" type="button" popovertarget="primer-csharp">{% icon "info-16" %}New to C#?</button>
-            <div class="primer-pop" id="primer-actions" popover>
-              <p>A workflow is a YAML file in <code>.github/workflows</code>. Each <code>run</code> step executes on a fresh runner, and anything it writes to the job summary shows on the run page. Pushing the file is all it takes to start it.</p>
-              <p class="primer-more">For more information, see <a href="https://docs.github.com/actions/get-started/understand-github-actions" target="_blank" rel="noopener">Understand GitHub Actions{% icon "link-external-16" %}</a>.</p>
+            <button class="primer" type="button" popovertarget="primer-actions" aria-expanded="false">{% icon "info-16" %}New to GitHub Actions?</button>
+            <button class="primer" type="button" popovertarget="primer-csharp" aria-expanded="false">{% icon "info-16" %}New to C#?</button>
+            <div class="primer-pop" id="primer-actions" popover role="dialog" aria-labelledby="primer-actions-title">
+              <p class="pop-head" id="primer-actions-title">GitHub Actions in a minute</p>
+              <ul class="pop-points">
+                <li>A workflow is a YAML file in <code>.github/workflows</code>.</li>
+                <li>Each job runs on a fresh runner, step by step.</li>
+                <li>Pushing the file starts it, and the job summary shows on the run page.</li>
+              </ul>
+              <p class="primer-more"><a href="https://docs.github.com/actions/get-started/understand-github-actions" target="_blank" rel="noopener">Understand GitHub Actions{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
-            <div class="primer-pop" id="primer-csharp" popover>
-              <p><code>shell: dotnet run --file {0}</code> runs the <code>run</code> block as a .NET file-based app: a full C# application in a single file, with no <code>.csproj</code>. <code>#:</code> lines at the top work like project settings, such as <code>#:sdk</code> for the toolkit.</p>
-              <p class="primer-more">For more information, see <a href="https://learn.microsoft.com/dotnet/core/sdk/file-based-apps" target="_blank" rel="noopener">File-based apps{% icon "link-external-16" %}</a>.</p>
+            <div class="primer-pop" id="primer-csharp" popover role="dialog" aria-labelledby="primer-csharp-title">
+              <p class="pop-head" id="primer-csharp-title">C# without a project</p>
+              <ul class="pop-points">
+                <li><code>dotnet run --file {0}</code> runs the <code>run</code> block as a file-based app.</li>
+                <li>A full C# program in one file, with no <code>.csproj</code>.</li>
+                <li><code>#:</code> lines work like project settings, such as <code>#:sdk</code> for the toolkit.</li>
+              </ul>
+              <p class="primer-more"><a href="https://learn.microsoft.com/dotnet/core/sdk/file-based-apps" target="_blank" rel="noopener">File-based apps{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </div>
           </div>
           <ol class="steps" id="try" data-state="start">
@@ -435,7 +445,7 @@ var attestation = await attest.AttestProvenanceAsync(
             </div>
           </div>
         </div>
-        <a class="text-link" href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">Every toolkit module, with tested samples{% icon "link-external-16" %}</a>
+        <a class="text-link" href="https://github.com/IEvangelist/actions-toolkit-csharp/tree/main/samples">Every toolkit module, with tested samples{% icon "link-external-16" %}<span class="visually-hidden"> (opens in a new tab)</span></a>
       </div>
     </section>
 
