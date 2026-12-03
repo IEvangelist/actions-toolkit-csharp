@@ -13,33 +13,35 @@
 
 The .NET equivalent of the official GitHub [actions/toolkit](https://github.com/actions/toolkit) repository, and is currently a work in progress. While there isn't currently 100% feature complete compatibility between these two repositories, that is the eventual goal.
 
-> [!IMPORTANT]
-> This repository is in the middle of a rename and feature-parity initiative ([#5][issue-5]).
-> NuGet package IDs are moving from `GitHub.Actions.*` to `ActionsToolkit.*`, and all ten
-> upstream `@actions/toolkit` packages will ship together as **v1.0.0** of `ActionsToolkit.*`
-> once each row in [PACKAGES.md](PACKAGES.md) is fully ✅. Native AOT correctness is verified per
-> package via dedicated `tests/<pkg>.Aot.Tests` projects.
+> [!NOTE]
+> Package IDs moved from `GitHub.Actions.*` to `ActionsToolkit.*` ([#5][issue-5]). Starting with
+> **11.0.0**, `ActionsToolkit.*` versions track the .NET major version they target. All ten upstream
+> `@actions/toolkit` packages, plus `ActionsToolkit.Scripting` and `ActionsToolkit.Sdk`, release together
+> under one version. Native AOT correctness is verified per package via dedicated `tests/<pkg>.Aot.Tests` projects.
 
 [issue-5]: https://github.com/IEvangelist/actions-toolkit-csharp/issues/5
 
 ## File-based C# Actions
 
-Use the .NET SDK installed by `actions/setup-dotnet`, then run a checked-in C#
-file or pipe inline source to `dotnet run -`. Our MSBuild SDK supplies all ten
-toolkit libraries and clean module imports:
+Install the .NET SDK with `actions/setup-dotnet`, then write a step's C# inline with
+`shell: dotnet run --file {0}`, or run a checked-in file with `dotnet run --file app.cs`.
+Our MSBuild SDK supplies all ten toolkit libraries and clean module imports:
 
-```csharp
-#:sdk ActionsToolkit.Sdk@<version>
+```yaml
+- uses: actions/setup-dotnet@v6
+  with:
+    dotnet-version: 11.0.x
+- shell: dotnet run --file {0}
+  run: |
+    #:sdk ActionsToolkit.Sdk@11.0.0
 
-var name = Core.GetInput("name", required: true);
-Core.Info($"Hello, {name}!");
-await Core.SetOutputAsync("greeting", $"Hello, {name}!");
+    var name = GitHubApi.Context.Actor;
+    Core.Info($"Hello, {name}!");
+    await Core.SetOutputAsync("greeting", $"Hello, {name}!");
 ```
 
-Replace `<version>` with an actual toolkit release. To try the unreleased SDK
-from this checkout, run `pwsh ./eng/Stage-SdkShowcase.ps1`, then
+To try unreleased changes from this checkout, run `pwsh ./eng/Stage-SdkShowcase.ps1`, then
 `cd .showcase`; its generated `global.json` pins the exact locally packed version.
-No NuGet publication is required.
 
 The [13 independent showcase workflows](samples/ActionsToolkit.Sdk.Sample/README.md)
 demonstrate inline scripts, C#-to-C# step outputs, summaries, verified files,
