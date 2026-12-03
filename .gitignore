@@ -341,8 +341,3 @@ docs/.hugo_build.lock
 
 # Douze cache
 .douze/
-
-# Kiota output: GitHub API paths reuse build-output names (Artifacts, Packages, Releases, Publish).
-!src/ActionsToolkit.Octokit/Generated/**/
-!src/ActionsToolkit.Octokit/Generated/**
-src/ActionsToolkit.Octokit/Generated/.kiota.log
