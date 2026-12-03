@@ -7,11 +7,11 @@ support to demonstrate the API exposed by
 
 Each script mirrors a section of the upstream
 [`@actions/github` README](https://github.com/actions/toolkit/tree/main/packages/github).
-Under the hood the package includes a GitHub REST client that
-[Kiota](https://learn.microsoft.com/openapi/kiota/) generates from GitHub's
-official [OpenAPI description](https://github.com/github/rest-api-description),
-and registers a hydrated `GitHubClient` plus a `Context` materialized from
-the workflow's environment variables.
+Under the hood the package wraps
+[`GitHub.Octokit.SDK`](https://www.nuget.org/packages/GitHub.Octokit.SDK)
+(the Kiota-generated GitHub REST client) and registers a hydrated
+`GitHubClient` plus a `Context` materialized from the workflow's
+environment variables.
 
 The `#:package ActionsToolkit.Octokit@*` directive at the top of
 each script declares an inline NuGet reference, so no `.csproj` is

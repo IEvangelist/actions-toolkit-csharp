@@ -13,23 +13,15 @@ public static class GitHubClientFactory
     /// </summary>
     /// <param name="token">The token used to initialize the client.</param>
     /// <returns>A new <see cref="GitHubClient"/> instance.</returns>
-    public static GitHubClient Create(string token) => Create(token, finalHandler: null);
-
-    internal static GitHubClient Create(string token, HttpMessageHandler? finalHandler)
+    public static GitHubClient Create(string token)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
-        IList<DelegatingHandler> handlers =
-        [
-            .. KiotaClientFactory.CreateDefaultHandlers(),
-            new GitHubHeadersHandler(),
-            new GitHubRateLimitHandler(),
-        ];
-        var httpClient = KiotaClientFactory.Create(handlers, finalHandler);
-        var adapter = new HttpClientRequestAdapter(
-            new BaseBearerTokenAuthenticationProvider(new StaticTokenProvider(token)),
-            httpClient: httpClient);
+        var tokenProvider = new TokenProvider(token);
 
-        return new GitHubClient(adapter);
+        var request = RequestAdapter.Create(
+            new TokenAuthProvider(tokenProvider));
+
+        return new GitHubClient(request);
     }
 }

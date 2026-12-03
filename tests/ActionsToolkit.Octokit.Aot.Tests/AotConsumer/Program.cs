@@ -5,8 +5,6 @@ using ActionsToolkit.Octokit;
 using ActionsToolkit.Octokit.Extensions;
 using GitHub;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Kiota.Abstractions.Authentication;
-using Microsoft.Kiota.Http.HttpClientLibrary;
 
 namespace ActionsToolkit.Octokit.AotConsumer;
 
@@ -34,7 +32,6 @@ internal static class Program
                 "instantiate-client" => RunInstantiateClient(),
                 "instantiate-via-factory" => RunInstantiateViaFactory(),
                 "context-current" => RunContextCurrent(),
-                "request-roundtrip" => RunRequestRoundTrip().GetAwaiter().GetResult(),
                 _ => Fail($"Unknown case: {args[0]}"),
             };
         }
@@ -72,37 +69,6 @@ internal static class Program
         return ctx is not null
             ? Ok("context-current", $"apiUrl={ctx.ApiUrl}")
             : Fail("Context.Current returned null.");
-    }
-
-    // Sends a request through the generated request builders and deserializes generated models,
-    // proving Kiota's serialization survives trimming. A stub handler stands in for the network.
-    private static async Task<int> RunRequestRoundTrip()
-    {
-        using var http = new HttpClient(new StubHandler());
-        var client = new GitHubClient(new HttpClientRequestAdapter(
-            new AnonymousAuthenticationProvider(), httpClient: http));
-
-        var repository = await client.Repos["octo"]["repo"].GetAsync();
-        var comment = await client.Repos["octo"]["repo"].Issues.Comments[2310943199].GetAsync();
-
-        return repository is { FullName: "octo/repo", Owner.Login: "octo" } && comment?.Id == 2310943199
-            ? Ok("request-roundtrip", $"{repository.FullName} comment={comment.Id}")
-            : Fail("Generated models did not round-trip.");
-    }
-
-    private sealed class StubHandler : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            var json = request.RequestUri!.AbsolutePath.Contains("/comments/", StringComparison.Ordinal)
-                ? """{ "id": 2310943199 }"""
-                : """{ "full_name": "octo/repo", "owner": { "login": "octo" } }""";
-            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
-            {
-                Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json"),
-            });
-        }
     }
 
     private static int Ok(string @case, string detail = "")

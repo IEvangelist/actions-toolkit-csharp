@@ -86,13 +86,8 @@ string GetEventBulletPointText(Event @event)
 
     var payload = @event.Payload;
 
-    var (action, url) = payload switch
-    {
-        { IssueCommentEvent: { } comment } => (comment.Action, comment.Comment?.HtmlUrl ?? comment.Issue?.HtmlUrl),
-        { IssuesEvent: { } issue } => (issue.Action, issue.Issue?.HtmlUrl),
-        _ => (null, null),
-    };
+    var url = payload.Comment?.HtmlUrl ?? payload.Issue?.HtmlUrl;
     var details = "TODO: get the details";
 
-    return $"- [{@event.Type}: {action} {details}]({url})";
+    return $"- [{@event.Type}: {payload.Action} {details}]({url})";
 }
