@@ -1,2 +1,0 @@
-# Kiota output; regenerate with eng/Update-GitHubClient.ps1 instead of editing.
-src/ActionsToolkit.Octokit/Generated/** linguist-generated=true
