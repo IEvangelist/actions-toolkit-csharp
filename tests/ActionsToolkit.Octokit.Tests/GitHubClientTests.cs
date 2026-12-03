@@ -62,7 +62,7 @@ public class GitHubClientTests
         }
     }
 
-    [Fact(Skip = "Upstream GitHub issue: https://github.com/octokit/dotnet-sdk/issues/117")]
+    [Fact]
     public async Task GitHubClientGetsIssueCommentTest()
     {
         var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
@@ -81,7 +81,7 @@ public class GitHubClientTests
         try
         {
             var issueComment =
-            await client.Repos[owner][repo].Issues.Comments[(int)issueCommentId].GetAsync();
+            await client.Repos[owner][repo].Issues.Comments[issueCommentId].GetAsync();
 
             Assert.NotNull(issueComment);
         }

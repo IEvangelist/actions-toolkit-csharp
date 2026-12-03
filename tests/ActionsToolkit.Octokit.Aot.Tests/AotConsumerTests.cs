@@ -27,6 +27,10 @@ public sealed class AotConsumerTests(AotPublishFixture fixture)
     public void AccessContextCurrentRunsCleanlyUnderAot() =>
         AssertCase("context-current");
 
+    [Fact]
+    public void GeneratedClientRoundTripsRequestsUnderAot() =>
+        AssertCase("request-roundtrip");
+
     private void AssertCase(string @case, params string[] extraArgs)
     {
         if (!fixture.PublishSucceeded)
