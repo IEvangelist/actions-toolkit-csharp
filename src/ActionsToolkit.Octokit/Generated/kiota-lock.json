@@ -1,0 +1,35 @@
+{
+  "descriptionHash": "8F53928E9EA4D58FC9A7FF77585B9637A2A8F6E572955A6C859D23528DBDE4C6F2D055D1A761926355192C0447D19BEC92296AD83D68785D619BD14E19C7BAF9",
+  "descriptionLocation": "https://raw.githubusercontent.com/github/rest-api-description/6d14f829a5e25c8b6952129874d5eb990de5563f/descriptions/api.github.com/api.github.com.json",
+  "lockFileVersion": "1.0.0",
+  "kiotaVersion": "1.39.0",
+  "clientClassName": "GitHubClient",
+  "typeAccessModifier": "Public",
+  "clientNamespaceName": "GitHub",
+  "language": "CSharp",
+  "usesBackingStore": false,
+  "excludeBackwardCompatible": true,
+  "includeAdditionalData": true,
+  "disableSSLValidation": false,
+  "serializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Text.TextSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Form.FormSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Multipart.MultipartSerializationWriterFactory"
+  ],
+  "deserializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Text.TextParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Form.FormParseNodeFactory"
+  ],
+  "structuredMimeTypes": [
+    "application/json",
+    "text/plain;q=0.9",
+    "application/x-www-form-urlencoded;q=0.2",
+    "multipart/form-data;q=0.1"
+  ],
+  "includePatterns": [],
+  "excludePatterns": [],
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
+}
