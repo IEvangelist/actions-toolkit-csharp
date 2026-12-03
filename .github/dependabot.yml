@@ -16,6 +16,11 @@ updates:
       interval: "weekly"
       day: "wednesday"
     open-pull-requests-limit: 5
+    ignore:
+      # GitHub.Octokit.SDK is built against Kiota 1.x; a 2.x Kiota.Abstractions breaks it at runtime
+      # (TypeLoadException, see #134). Take Kiota majors only alongside a compatible Octokit SDK.
+      - dependency-name: "Microsoft.Kiota.*"
+        update-types: ["version-update:semver-major"]
     groups:
       # Group .NET updates together for solutions.
       dotnet:
