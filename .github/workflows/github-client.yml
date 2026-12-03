@@ -1,0 +1,89 @@
+name: github-client
+
+# Regenerates the GitHub REST API client (src/ActionsToolkit.Octokit/Generated) with Kiota from the latest
+# github/rest-api-description, and opens or updates a pull request only when the generated code changes.
+#
+# Pull requests opened with the default GITHUB_TOKEN don't trigger other workflows, so CI won't run on them
+# automatically. Add a GITHUB_CLIENT_PR_TOKEN secret (a GitHub App or fine-grained token with contents and
+# pull-requests write) to have CI run, or push an empty commit to the PR branch to start it.
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-client
+  cancel-in-progress: true
+
+env:
+  BRANCH: automation/github-client
+  GENERATED: src/ActionsToolkit.Octokit/Generated
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.GITHUB_CLIENT_PR_TOKEN || github.token }}
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Regenerate the client
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./eng/Update-GitHubClient.ps1
+
+      # The lock file records the description commit, which moves daily even when the generated code doesn't.
+      - name: Detect generated code changes
+        id: diff
+        run: |
+          git add --all -- "$GENERATED"
+          if git diff --cached --quiet -- "$GENERATED" ":(exclude)$GENERATED/kiota-lock.json"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The generated client is unchanged." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --cached --stat -- "$GENERATED" | tail -n 1 >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build and test the client
+        if: steps.diff.outputs.changed == 'true'
+        run: dotnet test tests/ActionsToolkit.Octokit.Tests --configuration Release --filter "Category!=RequiresEnvVar"
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_CLIENT_PR_TOKEN || github.token }}
+        run: |
+          description=$(jq -r .descriptionLocation "$GENERATED/kiota-lock.json")
+          commit=$(echo "$description" | cut -d/ -f6)
+          kiota=$(jq -r .kiotaVersion "$GENERATED/kiota-lock.json")
+          stat=$(git diff --cached --stat -- "$GENERATED" | tail -n 1)
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git commit --quiet --message "Regenerate GitHub client from rest-api-description@${commit:0:7}"
+          git push --force origin "$BRANCH"
+
+          body="Regenerated with Kiota $kiota from [github/rest-api-description@${commit:0:7}](https://github.com/github/rest-api-description/tree/$commit).
+
+          $stat
+
+          Review the diff for breaking changes to request builders or models before merging."
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --head "$BRANCH" --title "Regenerate GitHub client" --body "$body"
+          else
+            gh pr edit "$BRANCH" --body "$body"
+          fi
