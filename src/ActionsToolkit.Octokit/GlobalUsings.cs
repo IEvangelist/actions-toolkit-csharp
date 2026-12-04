@@ -10,8 +10,6 @@ global using ActionsToolkit.Octokit.Interfaces;
 global using ActionsToolkit.Octokit.Serialization;
 
 global using GitHub;
-global using GitHub.Octokit.Client.Authentication;
-global using GitHub.Octokit.Client;
 
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.DependencyInjection.Extensions;

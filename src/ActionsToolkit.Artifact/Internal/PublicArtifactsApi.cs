@@ -7,7 +7,7 @@ namespace ActionsToolkit.Artifact.Internal;
 /// Lightweight, AOT-clean wrapper around the small subset of the GitHub
 /// public REST API the artifact client needs for cross-workflow
 /// (<see cref="FindBy"/>) operations. Avoids taking a dependency on the
-/// generated <c>GitHub.Octokit.SDK</c> for these handful of endpoints —
+/// generated <c>Kiota.GitHub</c> client for these handful of endpoints —
 /// the wire shapes are stable and source-gen JSON keeps the entire path
 /// AOT-compatible.
 /// </summary>
