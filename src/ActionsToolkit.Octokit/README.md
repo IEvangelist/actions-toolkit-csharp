@@ -1,4 +1,4 @@
-﻿# `ActionsToolkit.Octokit` package
+# `ActionsToolkit.Octokit` package
 
 To install the [`ActionsToolkit.Octokit`](https://www.nuget.org/packages/ActionsToolkit.Octokit) NuGet package:
 
@@ -43,4 +43,4 @@ Console.WriteLine(pullRequest.Title);
 
 ## Attribution
 
-This package is a .NET port of the official [`@actions/github`](https://github.com/actions/toolkit/tree/main/packages/github) Node.js package by GitHub, licensed under the [MIT License](https://github.com/actions/toolkit/blob/main/LICENSE.md). The underlying GitHub API client is provided by the [GitHub.Octokit.SDK](https://www.nuget.org/packages/GitHub.Octokit.SDK) NuGet package.
+This package is a .NET port of the official [`@actions/github`](https://github.com/actions/toolkit/tree/main/packages/github) Node.js package by GitHub, licensed under the [MIT License](https://github.com/actions/toolkit/blob/main/LICENSE.md). The underlying GitHub API client is provided by the [Kiota.GitHub](https://www.nuget.org/packages/Kiota.GitHub) NuGet package, generated daily with Kiota from GitHub's official OpenAPI description.

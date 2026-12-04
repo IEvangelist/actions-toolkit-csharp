@@ -7,7 +7,7 @@
 // https://github.com/actions/toolkit/tree/main/packages/github
 //
 // Reads a GitHub token from the `myToken` action input, registers a
-// hydrated `GitHubClient` (from the `GitHub.Octokit.SDK` package) with
+// hydrated `GitHubClient` (from the `Kiota.GitHub` package) with
 // the DI container, and uses it to fetch a pull request from a public
 // repository.
 //

@@ -10,9 +10,8 @@ The following table tracks the various packages' development progress. Each pack
 - **AOT-tested**: The package has a dedicated AOT consumer test project (`tests/<pkg>.Aot.Tests`) that publishes a tiny consumer with `PublishAot=true` + `TreatWarningsAsErrors=true` and asserts on its native binary output, proving the SDK is Native AOT-clean for end consumers.
 
 > [!NOTE]
-> The packages listed below are part of the in-progress rename to `ActionsToolkit.*` ([#5][issue-5]). The previously published packages
-> `GitHub.Actions.Core` and `GitHub.Actions.Glob` will receive a final v10.x release with `[Obsolete]` annotations,
-> and the new `ActionsToolkit.*` packages will ship together as **v1.0.0** once every row below is fully ✅.
+> Package IDs moved from `GitHub.Actions.*` to `ActionsToolkit.*` ([#5][issue-5]). Starting with **11.0.0**,
+> `ActionsToolkit.*` versions track the .NET major version they target, and every package releases together.
 
 [issue-5]: https://github.com/IEvangelist/actions-toolkit-csharp/issues/5
 
@@ -20,13 +19,13 @@ The following table tracks the various packages' development progress. Each pack
 |--|--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | `@actions/attest` | `ActionsToolkit.Attest` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `@actions/cache` | `ActionsToolkit.Cache` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `@actions/core` | `ActionsToolkit.Core` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🔳 |
+| `@actions/core` | `ActionsToolkit.Core` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `@actions/artifact` | `ActionsToolkit.Artifact` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `@actions/exec` | `ActionsToolkit.Exec` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `@actions/github` | `ActionsToolkit.Octokit` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🔳 |
-| `@actions/glob` | `ActionsToolkit.Glob` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🔳 |
-| `@actions/http-client` | `ActionsToolkit.HttpClient` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🔳 |
-| `@actions/io` | `ActionsToolkit.IO` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🔳 |
+| `@actions/github` | `ActionsToolkit.Octokit` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `@actions/glob` | `ActionsToolkit.Glob` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `@actions/http-client` | `ActionsToolkit.HttpClient` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `@actions/io` | `ActionsToolkit.IO` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `@actions/tool-cache` | `ActionsToolkit.ToolCache` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 **Legend**

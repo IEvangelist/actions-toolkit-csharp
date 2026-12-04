@@ -72,7 +72,7 @@
 <pre><span class="p">- </span><span class="k">uses</span><span class="p">:</span> actions/setup-dotnet@v6
 <span class="p">- </span><span class="k">shell</span><span class="p">:</span> dotnet run --file {0}
   <span class="k">run</span><span class="p">:</span> <span class="k">|</span>
-    <span class="d">#:sdk ActionsToolkit.Sdk</span>@1.0.0
+    <span class="d">#:sdk ActionsToolkit.Sdk</span>@11.0.0
 
     <span class="k">var</span> actor <span class="k">=</span> <span class="m">GitHubApi</span>.<span class="t">Context</span>.<span class="t">Actor</span>;
     <span class="m">Core</span>.<span class="t">Info</span>(<span class="s">$"Hello from C#, </span>{actor}<span class="s">!"</span>);

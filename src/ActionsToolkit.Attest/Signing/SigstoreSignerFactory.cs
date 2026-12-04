@@ -87,10 +87,28 @@ public sealed class SigstoreSignerFactory
         var rekorBaseUrl = endpoints.RekorUrl ?? endpoints.FulcioUrl;
         var rekor = new RekorHttpClient(_httpClientFactory(), rekorBaseUrl);
 
-        var tsaBaseUrl = endpoints.TsaServerUrl ?? endpoints.FulcioUrl;
-        var tsa = new HttpTimestampAuthority(_httpClientFactory(), tsaBaseUrl);
+        var tsa = CreateTimestampAuthority(endpoints, _httpClientFactory);
 
         return new SigstoreSigner(fulcio, rekor, tsa, _tokenProvider, _trustRootProvider);
+    }
+
+    /// <summary>
+    /// Creates the RFC 3161 timestamp witness for <paramref name="endpoints"/>. Mirrors upstream
+    /// <c>sign.ts</c>: when no TSA is configured (public-good), Rekor is the sole witness, so no
+    /// timestamp is requested. Otherwise requests go to the TSA's <c>/api/v1/timestamp</c> endpoint.
+    /// </summary>
+    internal static ITimestampAuthority CreateTimestampAuthority(
+        SigstoreEndpoints endpoints, Func<NetClient> httpClientFactory) =>
+        endpoints.TsaServerUrl is { } tsaBaseUrl
+            ? new HttpTimestampAuthority(httpClientFactory(),
+                new Uri($"{tsaBaseUrl.AbsoluteUri.TrimEnd('/')}/api/v1/timestamp"))
+            : new RekorOnlyTimestampAuthority();
+
+    private sealed class RekorOnlyTimestampAuthority : ITimestampAuthority
+    {
+        public Task<TimestampResponse> GetTimestampAsync(
+            ReadOnlyMemory<byte> signature, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new TimestampResponse { RawBytes = ReadOnlyMemory<byte>.Empty });
     }
 
     /// <summary>

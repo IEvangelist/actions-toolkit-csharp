@@ -21,8 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOUZE_VERSION: '0.5.3'
-  DOUZE_SHA256: 'f0593f84b49d99e709e9c3f94ae6249f94561cb93c12d3212f999cf1885f436b'
+  DOUZE_VERSION: '0.5.4'
+  DOUZE_SHA256: 'ee63a43251e3ea5e83d8856f37b877021392b658ae758bbff96d898dbf9861f3'
 
 jobs:
   build:

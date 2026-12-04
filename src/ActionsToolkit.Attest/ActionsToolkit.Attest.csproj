@@ -16,5 +16,6 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="actions-toolkit-attest-aot-consumer" />
+        <InternalsVisibleTo Include="ActionsToolkit.Attest.Tests" />
     </ItemGroup>
 </Project>
