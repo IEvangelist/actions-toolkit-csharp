@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # Trusted publishing: nuget.org exchanges the workflow's OIDC token for a short-lived API key.
+  id-token: write
 
 jobs:
   publish:
@@ -21,7 +23,16 @@ jobs:
       - name: Build
         uses: ./.github/actions/build
 
+      # Matches the nuget.org trusted publishing policy (owner dpine, IEvangelist/actions-toolkit-csharp, publish.yml).
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: dpine
+
       - name: Publish
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push --skip-duplicate artifacts/package/release/*.nupkg \
-            --source "https://api.nuget.org/v3/index.json" --api-key "${{ secrets.NUGET_API_KEY }}"
+            --source "https://api.nuget.org/v3/index.json" --api-key "$NUGET_API_KEY"
